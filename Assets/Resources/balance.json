@@ -1,0 +1,7 @@
+{
+  "profiles": [
+    {"id":"normal","name":"Thường","version":1,"enemyHp":1.0,"enemyDamage":1.0,"adaptationCooldown":1,"adaptationNewMoves":2},
+    {"id":"easy","name":"Luyện Tập","version":1,"enemyHp":0.72,"enemyDamage":0.7,"adaptationCooldown":1,"adaptationNewMoves":2},
+    {"id":"hard","name":"Khó","version":1,"enemyHp":1.15,"enemyDamage":1.10,"adaptationCooldown":1,"adaptationNewMoves":2}
+  ]
+}

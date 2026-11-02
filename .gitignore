@@ -1,0 +1,24 @@
+# Unity: thư mục tự sinh, không đưa vào Git
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+.vs/
+.idea/
+.vscode/
+# file tạm và log build
+build.log
+build-status.txt
+work/
+# bản sao lưu cũ (chuyển sang luu-tru sau khi có commit mốc)
+backup-code/

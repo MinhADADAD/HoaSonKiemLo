@@ -1,0 +1,1 @@
+cd /home/claude/hs && mcs -langversion:7.2 -target:library -out:/tmp/core.dll sim/UnityStub.cs Assets/Scripts/Core/*.cs 2>&1 | grep -v warning; mcs -langversion:7.2 -out:/tmp/sim.exe -r:/tmp/core.dll sim/Sim.cs 2>&1 | grep -v warning; cd /tmp && mono sim.exe /home/claude/hs/Assets/Resources "$@"
