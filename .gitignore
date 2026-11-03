@@ -22,3 +22,8 @@ build-status.txt
 work/
 # bản sao lưu cũ (chuyển sang luu-tru sau khi có commit mốc)
 backup-code/
+# file sinh tự động khi chạy Tools/sim-beat/run-tests.sh
+Tools/sim-beat/t/BuildGameT.cs
+Tools/sim-beat/t/BalanceTests.cs
+Tools/sim-beat/t/CombatUpgradeTests.cs
+Tools/sim-beat/t/CardTests.cs

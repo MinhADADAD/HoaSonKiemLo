@@ -86,3 +86,103 @@ public static class CardTests
         Debug.Log("Card checks passed: "+passed);
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Tests for the 5-beat frame (BeatEngine) — the system the game actually runs.
+// Called by BuildGame (menu "Run regression tests" and every build); a failure stops the build.
+// Same file as CardTests on purpose: a brand-new .cs file can miss Unity's first compile pass.
+// ---------------------------------------------------------------------------------------------
+public static class BeatTests
+{
+    static int passed;
+    static GameData d;
+    static void Check(bool ok,string name){if(!ok)throw new System.Exception("BEAT TEST FAILED: "+name);passed++;Debug.Log("PASS (5 nhịp): "+name);}
+    static Journey NewJourney(int seed){var j=new Journey(d,System.IO.Path.Combine(System.IO.Path.GetTempPath(),"hoason-beattest"));j.New(seed);return j;}
+    // a fight with fixed, harmless enemies (5000 HP, posture 999, no telegraphed hits) and the given v3 items in the bag
+    static BeatEngine Make(string grp,int seed,int chapter,params int[] items)
+    {
+        var r=NewJourney(seed).run;r.chapter=chapter;r.gear.Clear();
+        int x=0;foreach(var n in items){r.gear.Add(new Gear(ItemsV3.Id(n),x,3));x+=2;}
+        var c=CombatEngine.Start(d,r,grp.Split('+'));var b=new BeatEngine(d,r,c);b.Begin();
+        foreach(var e in b.s.enemies){e.hp=e.maxHp=5000;e.posture=e.maxPosture=999;e.block=0;e.dodge=0;}
+        b.hits.Clear();b.secret.Clear();return b;
+    }
+    static void Hand(BeatEngine b,params string[] ids){b.s.hand.Clear();foreach(var id in ids)b.s.hand.Add(new Card(id));}
+    static void PlayAll(BeatEngine b){while(b.s.hand.Count>0)if(!b.Place(0))throw new System.Exception("cannot place "+b.s.hand[0].id+": "+b.CanPlace(0));}
+    static int Dealt(BeatEngine b,int j){int hp=b.s.enemies[j].hp;b.Execute();return hp-b.s.enemies[j].hp;}
+
+    public static void Run()
+    {
+        passed=0;d=GameData.Load();BeatEngine.RegisterCards(d);
+
+        // ---- 30/10 fixes ---------------------------------------------------------------------
+        foreach(var id in new[]{"thoai","phi","tulang","bo","diem","tamnhan"})
+            Check(BeatEngine.Text(id,false)!=BeatEngine.Text(id,true),"nâng cấp "+id+" có tác dụng");
+        Check(BeatEngine.Stat("tulang",true).reflect==.75f&&BeatEngine.Stat("bo",true).bpMul==1.75f&&BeatEngine.Stat("diem",true).weaken==4,"số liệu nâng cấp Tứ Lạng / Hoành Bộ / Điểm Kiếm");
+        {var b=Make("bandit",5,0);Hand(b,"thoai");b.s.hand[0].upgraded=true;PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=10,kind="area",name="t"});int hp=b.s.hp;b.Execute();Check(hp-b.s.hp==6,"Thoái Bộ+ đỡ 4 trước đòn diện rộng");}
+        {
+            System.Func<int,int> run=blk=>{var b=Make("bandit",7,0);b.run.learned.Add("trieu");b.s.enemies[0].block=blk;Hand(b,"dieu","tan","truc","ha");PlayAll(b);b.Execute();return b.lastEvents.Where(e=>e.kind=="move").Sum(e=>e.amount);};
+            Check(run(0)>0&&run(100000)==0,"xuyên 30% không còn xuyên trọn giáp");
+        }
+        {
+            System.Func<bool,int> run=learn=>{var b=Make("bandit",9,0);if(learn)b.run.learned.Add("vu");Hand(b,"hoanh","hoi","lientram","diem");PlayAll(b);int p=b.s.enemies[0].posture;b.Execute();return p-b.s.enemies[0].posture;};
+            Check(run(true)-run(false)==9,"Mai Vũ Tán Hoa gây đủ Phá Thế 9");
+        }
+        {var b=Make("bandit",11,0);b.run.learned.Add("trieu");b.maxQi=0;Hand(b,"dieu","tan","kiemkhi","ha");PlayAll(b);Check(b.Moves().Any(m=>m.move.id=="trieu")&&b.QiShort,"cảnh báo thiếu Nội Lực khi ghép Triều Dương");}
+        {var b=Make("bandit",11,0);b.run.learned.Add("trieu");Hand(b,"dieu","tan","truc","ha");PlayAll(b);Check(!b.QiShort,"đủ Nội Lực thì không cảnh báo");}
+        {
+            System.Func<int,int> run=cancel=>{var b=Make("bandit",13,0,26);Hand(b,"truc");PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=5,kind="attack",name="t"});b.cancel[0]=cancel;return Dealt(b,0);};
+            Check(run(0)>run(1)*1.8f,"Trống Trận chỉ ×2 khi đòn địch thật sự diễn ra");
+        }
+        {var r=NewJourney(3).run;r.gear.Clear();r.gear.Add(new Gear(ItemsV3.Id(23),0,0));r.gear.Add(new Gear(ItemsV3.Id(8),1,0));r.gear.Add(new Gear(ItemsV3.Id(2),0,1));Check(ItemsV3.Holders(d,r,8).Count==2,"Kính sao chép tính được Chuỗi Hạt Gỗ");}
+        {
+            System.Func<int[],int> run=items=>{var b=Make("bandit",15,0,items);Hand(b,"ha");PlayAll(b);return Dealt(b,0);};
+            Check(run(new[]{63,39})*2<run(new[]{63}),"Trọng Kiếm Hoàn không cộng dồn với Thời Sa Lậu");
+        }
+        {var b=Make("bandit+bandit",17,0,45);Hand(b,"hoanh");PlayAll(b);int h0=b.s.enemies[0].hp,h1=b.s.enemies[1].hp;b.Execute();Check(h0-b.s.enemies[0].hp==h1-b.s.enemies[1].hp,"đòn diện rộng tăng bộ đếm 'đòn thứ n' một lần mỗi nhát");}
+        {var b=Make("bandit",19,0);b.s.draw.Clear();b.s.discard.Clear();Hand(b,"tamnhan","truc");for(int i=0;i<10;i++)b.s.discard.Add(new Card("tamnhan"));b.Place(0);b.Execute();Check(b.eyeUsed&&!b.s.hand.Concat(b.s.draw).Any(c=>c.id=="tamnhan"),"trận thường: Tâm Nhãn rời bộ bài sau khi dùng");}
+        Check(d.moves.All(m=>m.slots.Sum(sl=>sl.Split('|').Min(id=>BeatEngine.Stat(id,false).beats))<=5),"16/16 kiếm pháp vừa khung 5 nhịp");
+        {var r=NewJourney(4).run;int ok=0;for(int i=0;i<30;i++){foreach(var c in r.deck)c.sealed1=false;r.rng=i*7919+1;ItemsV3.SealRandom(r);if(BeatEngine.Stat(r.deck.First(c=>c.sealed1).id,false).dmg>0)ok++;}Check(ok==30,"Ấn Kim chỉ rơi vào lá gây sát thương");}
+
+        // ---- 03/11 fixes ---------------------------------------------------------------------
+        // L3: against the final boss Tâm Nhãn stays in the deck — it is the only way to reveal the hidden blows
+        {var b=Make("boss5",21,4);Check(BeatEngine.Tier(b.s.enemies[0],d,b.run)=="final","L3: trận thử là boss cuối");
+         b.s.draw.Clear();b.s.discard.Clear();Hand(b,"tamnhan","truc");for(int i=0;i<10;i++)b.s.discard.Add(new Card("tamnhan"));b.Place(0);b.Execute();
+         Check(b.eyeUsed&&b.s.hand.Concat(b.s.draw).Any(c=>c.id=="tamnhan"),"L3: đánh boss cuối, Tâm Nhãn vẫn ở lại để lộ đòn mỗi lượt");}
+        // L4: a hidden blow never enters the preview — neither "nhận" nor "gây" (Trống Trận) may move
+        {
+            System.Func<bool,BeatEngine.Outcome> prev=withHit=>{var b=Make("boss5",23,4,26);Hand(b,"truc");PlayAll(b);if(withHit)b.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});Check(b.Hidden(0),"L4: đòn boss cuối đang ẩn");return b.Preview();};
+            var with=prev(true);var without=prev(false);
+            Check(with.taken==0&&with.dealt==without.dealt,"L4: bản xem trước không lộ đòn ẩn (nhận "+with.taken+", gây "+with.dealt+" = "+without.dealt+")");
+            var bx=Make("boss5",23,4,26);Hand(bx,"truc");PlayAll(bx);bx.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});int hp=bx.s.hp;bx.Execute();
+            Check(hp-bx.s.hp>0,"L4: khi ra đòn thật, đòn ẩn vẫn đánh trúng");
+        }
+        // L5: the starting deck holds Hoành Bộ, so the starting ultimate Ngũ Phong can be assembled
+        {var r=NewJourney(25).run;Check(r.deck.Any(c=>c.id=="bo")&&r.ultimate=="ngu","L5: bộ bài khởi đầu có Hoành Bộ cho Ngũ Phong");
+         var ngu=d.moves.First(m=>m.id=="ngu");Check(ngu.slots.All(sl=>sl.Split('|').Any(id=>r.deck.Any(c=>c.id==id))),"L5: bộ bài khởi đầu đủ lá ghép Ngũ Phong");}
+        // L6: statuses — dodge avoids, a fully blocked damaging blow avoids, a 0-damage status blow can only be dodged
+        {
+            System.Func<string,string,int,int> st=(card,kind,dmg)=>{var b=Make("poison",27,0);if(card!="")Hand(b,card);else Hand(b);PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=dmg,amount=2,kind=kind,name="t"});b.Execute();return kind=="poison"?b.s.poison:b.s.bleed;};
+            Check(st("phi","poison",0)==0,"L6: né tránh được Pha độc (0 sát thương)");
+            Check(st("gat","poison",0)>0,"L6: đỡ không tránh được Pha độc (0 sát thương)");
+            Check(st("gat","bleed",5)==0,"L6: đỡ trọn đòn Xuất Huyết có sát thương thì không dính");
+            Check(st("","bleed",5)>0,"L6: đứng yên thì dính Xuất Huyết");
+        }
+        // L7: the preview never rolls Xúc Xắc Gỗ Đào, so reordering cannot fish for a ×2
+        {
+            System.Func<int[],int> prev=items=>{var b=Make("bandit",29,0,items);Hand(b,"truc","diem","thuong");PlayAll(b);return b.Preview().dealt;};
+            int plain=prev(new int[0]);bool same=true;for(int s=0;s<5;s++)if(prev(new[]{9})!=plain)same=false;
+            Check(same,"L7: bản xem trước không tung xúc xắc");
+        }
+        // L10: huge numbers are capped instead of overflowing into negative damage (which healed the enemy)
+        {var b=Make("bandit",31,0,53);b.run.v3knife=int.MaxValue;Hand(b,"truc");PlayAll(b);var o=b.Execute();Check(b.s.enemies[0].hp<=0&&o.dealt>0,"L10: sát thương vượt giới hạn số nguyên không tràn thành số âm");}
+        // Thôn Thiên Hồ Lô: never eats the starting Kiếm Gỗ, takes the cheapest white/blue item first
+        {var r=NewJourney(33).run;r.gear.Clear();
+         r.gear.Add(new Gear(ItemsV3.Id(55),0,0));r.gear.Add(new Gear(ItemsV3.Id(12),2,0));r.gear.Add(new Gear(ItemsV3.Id(1),3,0));r.gear.Add(new Gear(ItemsV3.Id(3),4,0));
+         ItemsV3.AfterWin(d,r,null);
+         Check(r.gear.Any(g=>g.id==ItemsV3.Id(1))&&!r.gear.Any(g=>g.id==ItemsV3.Id(3))&&r.gear.Any(g=>g.id==ItemsV3.Id(12)),"Thôn Thiên Hồ Lô không nuốt Kiếm Gỗ khởi đầu, nuốt món rẻ nhất");}
+
+        Debug.Log("5-beat checks passed: "+passed);
+        System.Console.WriteLine("5-beat checks passed: "+passed);
+    }
+}

@@ -15,6 +15,7 @@ public static class BuildGame
         Tests();
         bool beat=Journey.BeatMode;Journey.BeatMode=false;
         try{CombatUpgradeTests.Run();BalanceTests.Run();CardTests.Run();}finally{Journey.BeatMode=beat;}
+        BeatTests.Run(); // the 5-beat frame (the system the game runs) — a failure stops the build
     }
     [MenuItem("Hoa Son/Build Windows player")] public static void BuildMenu()
     {
@@ -34,6 +35,7 @@ public static class BuildGame
             Tests();
             bool beat=Journey.BeatMode;Journey.BeatMode=false;
             try{CombatUpgradeTests.Run();BalanceTests.Run();CardTests.Run();}finally{Journey.BeatMode=beat;}
+        BeatTests.Run(); // the 5-beat frame (the system the game runs) — a failure stops the build
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             new GameObject("Game").AddComponent<HoaSon.UI.GameUI>();
             Directory.CreateDirectory("Assets/Scenes");

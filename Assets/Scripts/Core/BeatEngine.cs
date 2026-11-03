@@ -224,7 +224,9 @@ namespace HoaSon
             // the whole deck comes back and is reshuffled every turn
             s.draw.AddRange(s.hand);s.draw.AddRange(s.discard);s.draw.AddRange(s.chain);
             s.hand.Clear();s.discard.Clear();s.chain.Clear();
-            if(eyeUsed)s.draw.RemoveAll(c=>c.id=="tamnhan"); // fix: Tâm Nhãn works once per fight, so it leaves the deck instead of clogging later hands
+            // Tâm Nhãn's opening works once per fight, so it leaves the deck instead of clogging later hands —
+            // except against the final boss, whose hidden blows only Tâm Nhãn can reveal, every turn (fix L3, 03/11)
+            if(eyeUsed&&!s.enemies.Any(e=>e.hp>0&&Tier(e,data,run)=="final"))s.draw.RemoveAll(c=>c.id=="tamnhan");
             for(int i=s.draw.Count-1;i>0;i--){int j=Dice.Next(ref s.rng,i+1);var t=s.draw[i];s.draw[i]=s.draw[j];s.draw[j]=t;}
             for(int i=0;i<HandSize&&s.draw.Count>0;i++){s.hand.Add(s.draw[0]);s.draw.RemoveAt(0);}
             act=ItemsV3.Active(data,run);
@@ -460,7 +462,9 @@ namespace HoaSon
             clone.turn=turn;clone.maxQi=maxQi;clone.revealed=revealed;clone.eyeUsed=eyeUsed;clone.cancel=(int[])cancel.Clone();
             clone.Frame=Frame;clone.HiddenBeat=HiddenBeat;clone.act=act;clone.tome=tome;clone.unbeat=unbeat;clone.bloodMul=bloodMul;clone.revived=revived;
             foreach(var p in plan)clone.plan.Add(new BeatSlot{kind=p.kind,card=p.card,start=p.start,beats=p.beats});
-            foreach(var h in hits)clone.hits.Add(new BeatHit{enemy=h.enemy,beat=h.beat,damage=h.damage,amount=h.amount,kind=h.kind,name=h.name});
+            // fix L4 (03/11): a hidden blow stays out of the preview entirely — otherwise "nhận", and also "gây"
+            // (Trống Trận ×2, counters ×2 on a trade), would show where it lands
+            foreach(var h in hits)if(!Hidden(h.enemy))clone.hits.Add(new BeatHit{enemy=h.enemy,beat=h.beat,damage=h.damage,amount=h.amount,kind=h.kind,name=h.name});
             return clone.Run(false);
         }
         public Outcome Execute()
@@ -546,7 +550,8 @@ namespace HoaSon
             // raw damage onto an enemy (block, HP, events) — no item scaling
             Func<int,float,int,float,int> hurt=(j,amount,bp,pierce)=>{
                 var e=s.enemies[j];if(e.hp<=0)return 0;lastT=j;
-                int d=Mathf.RoundToInt(amount);
+                if(float.IsNaN(amount))amount=0;
+                int d=Mathf.RoundToInt(Mathf.Clamp(amount,0f,999999f)); // fix L10 (03/11): stacked multipliers could overflow int and turn negative
                 if(pierce<1&&e.block>0){int a=Math.Min(Mathf.RoundToInt(e.block*(1-pierce)),d);e.block-=a;d-=a;} // fix: pierce is a share, not all-or-nothing
                 int real0=Math.Min(e.hp,d);e.hp-=d;o.dealt+=real0;
                 if(d>0)Ev(new BeatEvent{kind="dmg",enemy=j,amount=d});
@@ -575,7 +580,7 @@ namespace HoaSon
                 if(hitn>=3&&C(37)>0)d*=Mathf.Pow(2,C(37));
                 d+=2*hitn*C(28);
                 if(C(45)>0)d*=Mathf.Pow(hitn,C(45));
-                if(diceP>0)for(int roll=0;roll<1+C(66);roll++)if(rng.NextDouble()<diceP)d*=2; // Bát Quái Quy Giáp: every chance item rolls again
+                if(diceP>0&&real)for(int roll=0;roll<1+C(66);roll++)if(rng.NextDouble()<diceP)d*=2; // Bát Quái Quy Giáp: every chance item rolls again · fix L7 (03/11): the preview never rolls, so it cannot be used to fish for a ×2
                 if(C(64)>0&&!bigDone&&d>=20){d*=Mathf.Pow(3,C(64));bigDone=true;}                        // Tuyệt Kích Ấn
                 int dealt=hurt(j,d,bp,pierce);
                 lastHit=d;log.Add(new KeyValuePair<int,float>(j,d));
@@ -732,8 +737,11 @@ namespace HoaSon
                     if(dmg>0&&C(58)>0&&e.hp>0)hurt(h.enemy,dmg*C(58),0,1f); // Tâm Ma Kính
                     s.hp-=dmg;o.taken+=dmg;
                     if(dmg>0&&C(50)>0)bloodMul=Mathf.Min(8,bloodMul*2);
-                    if(h.kind=="poison")s.poison+=Math.Max(1,h.amount);
-                    if(h.kind=="bleed")s.bleed+=Math.Max(1,h.amount);
+                    // fix L6 (03/11): a dodge avoids the status; a fully blocked blow that deals damage avoids it too;
+                    // a 0-damage status blow (Pha độc, Pha sương độc) can only be dodged — blocking it still poisons
+                    bool shrugged=how=="dodge"||(how=="block"&&h.damage>0);
+                    if(h.kind=="poison"&&!shrugged)s.poison+=Math.Max(1,h.amount);
+                    if(h.kind=="bleed"&&!shrugged)s.bleed+=Math.Max(1,h.amount);
                     Ev(new BeatEvent{beat=beat,kind=how,enemy=h.enemy,amount=dmg,text=h.name,id=h.kind});
                     if(s.hp<=0&&C(48)>0&&!revived){revived=true;s.hp=Mathf.RoundToInt(run.maxHp*.3f);Ev(new BeatEvent{beat=beat,kind="revive",text="Bất Tử Hoàng Phù"});}
                 }

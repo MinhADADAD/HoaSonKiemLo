@@ -79,7 +79,7 @@ namespace HoaSon
             new V3(52,"Thất Bảo Khắc Đao",5,1,2,"Ấn khắc lên lá bài","item_plum","Đầu mỗi chương khắc Ấn Kim (sát thương ×1,5) lên một lá tấn công chưa có ấn"),
             new V3(53,"Thiên Ma Giải Thể Kiếm",6,1,4,"Ba tầng số","item_quiet","Mọi sát thương của bạn ×3, sát thương bạn nhận ×2"),
             new V3(54,"Vô Gian Luân Hồi Châu",6,1,1,"Lặp lại","item_jade","Sau đòn thứ 5: lặp lại toàn bộ các đòn của lượt một lần. Khung lượt −1 nhịp"),
-            new V3(55,"Thôn Thiên Hồ Lô",6,2,2,"Hiến tế","item_belt","Mỗi trận thắng nuốt 1 món Trắng hoặc Xanh dương trong balo: +5% sát thương vĩnh viễn mỗi món"),
+            new V3(55,"Thôn Thiên Hồ Lô",6,2,2,"Hiến tế","item_belt","Mỗi trận thắng nuốt 1 món Trắng hoặc Xanh dương rẻ nhất trong balo (trừ Kiếm Gỗ khởi đầu): +5% sát thương vĩnh viễn mỗi món"),
             new V3(56,"Hắc Thiên Ma Điển",6,2,3,"Tích lũy","item_book","Mỗi đòn đã đánh trong trận: mọi đòn sau +1 sát thương (cộng dồn). Đỡ nhận −50%"),
             new V3(57,"Âm Dương Tiền",6,1,1,"Kinh tế","item_pouch","Mỗi Bạc tiêu ở cửa hàng: +0,2% sát thương vĩnh viễn. Giá cửa hàng +50%"),
             new V3(58,"Tâm Ma Kính",6,1,2,"Phá luật","item_mirror","Phản 100% sát thương địch lên chính nó, nhưng khung lượt −1 nhịp"),
@@ -195,7 +195,8 @@ namespace HoaSon
             if(b!=null&&!b.usedPotion&&Count(act,36)>0)r.v3streak+=.05f;
             if(Count(act,55)>0)
             {
-                var food=r.gear.FirstOrDefault(g=>g.x>=0&&Is(g.id)&&Get(Num(g.id)).tier<=1);
+                // fix (03/11): never the starting Kiếm Gỗ Luyện Tập (#1), and the cheapest candidate first
+                var food=r.gear.Where(g=>g.x>=0&&Is(g.id)&&Num(g.id)!=1&&Num(g.id)!=55&&Get(Num(g.id)).tier<=1).OrderBy(g=>Get(Num(g.id)).tier).FirstOrDefault();
                 if(food!=null){r.gear.Remove(food);r.v3gourd+=.05f;notes.Add("Thôn Thiên Hồ Lô nuốt "+Get(Num(food.id)).name);}
             }
             return string.Join(" · ",notes);

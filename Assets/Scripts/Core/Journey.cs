@@ -111,7 +111,7 @@ namespace HoaSon
             }
             ;
             run.deck=ids.Select(x=>new Card(x)).ToList();
-            if(BeatMode){run.deck[10].id="truc";run.deck[6].id="ha";} // 5-beat starter: fewer Bộ cards, one more strike
+            if(BeatMode)run.deck[6].id="ha"; // 5-beat starter: one more strike · fix L5 (03/11): Hoành Bộ stays — the starting ultimate Ngũ Phong (and Liên Hoa, Phá Vân) need it
             if(pack==1&&meta.runs>0)
             {
                 run.deck[0].id="hoi";

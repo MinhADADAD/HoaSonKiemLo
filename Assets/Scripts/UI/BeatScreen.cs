@@ -224,7 +224,9 @@ namespace HoaSon.UI
             if(forecast!=null)
             {
                 bool danger=forecast.taken>=s.hp;
-                string f="Dự kiến: gây "+forecast.dealt+" · nhận "+forecast.taken+(forecast.breaks>0?" · Thất Thế":"");
+                // L4/L7 (03/11): the preview leaves out hidden blows and dice rolls, so say so instead of showing a false certainty
+                bool hiddenFoe=Enumerable.Range(0,s.enemies.Count).Any(j=>s.enemies[j].hp>0&&b.Hidden(j));
+                string f="Dự kiến: gây "+forecast.dealt+" · nhận "+forecast.taken+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
                 K.Txt(hudRoot,f,ax-40,774,aw+60,32,17,danger?Art.Hex(0xFF8070):Art.Paper,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
             }
             var exec=K.Button(hudRoot,"XUẤT CHIÊU",ax,812,aw,84,Btn.Red,Execute5,!animating,34);

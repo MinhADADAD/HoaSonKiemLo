@@ -1,0 +1,1 @@
+public static class TMain{public static void Main(string[] a){UnityEngine.Resources.Root=a[0];var dir=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"hoason-tests","proj");System.IO.Directory.CreateDirectory(dir);System.IO.Directory.SetCurrentDirectory(dir);BuildGameT.TestMenu();System.Console.WriteLine("ALL TESTS PASSED");}}
