@@ -172,14 +172,14 @@ namespace HoaSon.UI
                     else
                     {
                         // review: "N2·6" was cryptic → one seal per hit (icon + damage) with "Nhịp 2" written under it
-                        float gap=64,x0=feet.x-(mine.Count-1)*gap/2f;
+                        float gap=76,x0=feet.x-(mine.Count-1)*gap/2f;
                         for(int k=0;k<mine.Count;k++)
                         {
                             var h=mine[k];float cx=x0+k*gap;
-                            var sl=K.Img(d,Art.UI("seal_red"),cx-22,iy-4,44,44,h.Harms?new Color(.85f,.2f,.15f,.95f):new Color(.3f,.5f,.8f,.9f));
-                            K.Img(sl.transform,Art.UI(Art.IntentIcon(new Enemy{kind=h.kind,hp=1})),6,6,32,32);
-                            if(h.Harms)K.Txt(sl.transform,h.damage.ToString(),18,18,30,24,19,Color.white,TextAnchor.MiddleCenter,Art.Title,2.2f);
-                            K.Txt(d,"Nhịp "+h.beat,cx-34,iy+40,68,20,14,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
+                            // 04/11 UX: ấn Ý Đồ to 60 px, số sát thương 26 px, chữ Nhịp rõ hơn (trước: ấn 32 px chồng trong ấn đỏ, số 19 px)
+                            var sl=K.Img(d,Art.UI(Art.IntentIcon(new Enemy{kind=h.kind,hp=1})),cx-30,iy-22,60,60);
+                            if(h.Harms)K.Txt(sl.transform,h.damage.ToString(),30,32,38,30,26,Color.white,TextAnchor.MiddleCenter,Art.Title,2.8f);
+                            K.Txt(d,"Nhịp "+h.beat,cx-36,iy+40,72,22,16,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.6f);
                             Tip.Attach(sl.gameObject,"Nhịp "+h.beat+" · "+h.name+"|"+(h.Harms?h.damage+" sát thương nếu Nhịp "+h.beat+" không có lá Thủ/Bộ.":h.kind=="guard"?"+"+h.amount+" Đỡ cho địch.":"Né đòn kế của bạn."));
                         }
                     }

@@ -77,13 +77,14 @@ namespace HoaSon.UI
                 for(int k=0;k<here.Count;k++)
                 {
                     var h=here[k];var foe=s.enemies[h.enemy];
-                    float ix=x+(BCW-4)/2-here.Count*20+k*40+2,iy=BY+8;
+                    float ix=x+(BCW-4)/2-here.Count*23+k*46+2,iy=BY+3;
                     string oc=HitOutcome(c,h.enemy);
                     Color back=oc=="block"||oc=="dodge"?new Color(.3f,.8f,.45f,.95f):oc=="trade"?new Color(1f,.6f,.2f,.95f):oc=="cancel"?new Color(.5f,.5f,.5f,.8f):h.Harms?new Color(.85f,.2f,.15f,.95f):new Color(.3f,.5f,.8f,.9f);
-                    K.Img(tl,Art.UI("seal_red"),ix-2,iy-2,40,40,back);
+                    // 04/11 UX: Ý Đồ mới đã là ấn tròn → bỏ ấn đỏ chồng phía sau; màu kết quả là vòng sáng sau ấn, số sát thương to hơn
+                    K.Img(tl,Art.UI("dot"),ix-3,iy-3,48,48,back);
                     string icon=Art.IntentIcon(new Enemy{kind=h.kind,hp=1});
-                    var mk=K.Img(tl,Art.UI(icon),ix+2,iy+2,32,32);
-                    if(h.Harms)K.Txt(mk.transform,h.damage.ToString(),14,14,26,22,18,Color.white,TextAnchor.MiddleCenter,Art.Title,2.2f);
+                    var mk=K.Img(tl,Art.UI(icon),ix,iy,42,42);
+                    if(h.Harms)K.Txt(mk.transform,h.damage.ToString(),20,20,30,26,22,Color.white,TextAnchor.MiddleCenter,Art.Title,2.6f);
                     if(alive(s)>1)K.Txt(mk.transform,(h.enemy+1).ToString(),-8,-8,16,16,12,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
                     string res=oc=="block"?"Đỡ trọn":oc=="dodge"?"Né được":oc=="trade"?"Đổi đòn: cả hai cùng trúng":oc=="cancel"?"Bị hủy (Thất Thế)":oc=="hit"?"Trúng đòn":"";
                     Tip.Attach(mk.gameObject,data.Enemy(foe.id).name+" · Nhịp "+c+"|"+h.name+(h.Harms?" · "+h.damage+" sát thương":h.kind=="guard"?" · +"+h.amount+" Đỡ":" · né đòn kế của bạn")+(res!=""?"\n<b>Với kế hoạch hiện tại:</b> "+res:""));
@@ -233,8 +234,10 @@ namespace HoaSon.UI
                 bool danger=forecast.taken>=s.hp;
                 // L4/L7 (03/11): the preview leaves out hidden blows and dice rolls, so say so instead of showing a false certainty
                 bool hiddenFoe=Enumerable.Range(0,s.enemies.Count).Any(j=>s.enemies[j].hp>0&&b.Hidden(j));
-                string f="Dự kiến: gây "+forecast.dealt+" · nhận "+forecast.taken+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(forecast.yiGain>0?" · +"+forecast.yiGain+" Kiếm Ý":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
-                K.Txt(hudRoot,f,ax-40,774,aw+60,32,17,danger?Art.Hex(0xFF8070):Art.Paper,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
+                // 04/11 UX: số "gây" vàng, "nhận" đỏ, chữ to hơn, tự co khi dòng dài
+                string f="Dự kiến: gây <color=#FFD35A>"+forecast.dealt+"</color> · nhận <color=#FF7A6A>"+forecast.taken+"</color>"+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(forecast.yiGain>0?" · +"+forecast.yiGain+" Kiếm Ý":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
+                var ft=K.Txt(hudRoot,f,ax-50,768,aw+80,40,21,danger?Art.Hex(0xFF8070):Art.Paper,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
+                ft.supportRichText=true;ft.resizeTextForBestFit=true;ft.resizeTextMaxSize=21;ft.resizeTextMinSize=13;
             }
             var exec=K.Button(hudRoot,"XUẤT CHIÊU",ax,812,aw,84,Btn.Red,Execute5,!animating,34);
             if(b.plan.Count>0)exec.gameObject.AddComponent<Pulse>();

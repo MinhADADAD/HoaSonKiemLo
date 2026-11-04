@@ -229,10 +229,10 @@ namespace HoaSon.UI
             for(int i=0;i<kinds.Length;i++)
             {
                 int left=Enumerable.Range(0,rows*lanes).Count(ix=>reach.Contains(ix)&&game.Node(ix/lanes,ix%lanes)==kinds[i]&&!(game.MergedRow(ix/lanes)&&ix%lanes!=1));
-                var ic=NodeImage(screenLayer,kinds[i],lx+24,ly+58+i*54,46);
+                var ic=NodeImage(screenLayer,kinds[i],lx+24,ly+56+i*50,44);
                 Tip.Attach(ic.gameObject,NodeTip(kinds[i]));
-                K.Txt(screenLayer,kinds[i]=="boss"?"Thủ lĩnh":NodeName(kinds[i]),lx+82,ly+58+i*54,220,46,19,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
-                K.Txt(screenLayer,left>0?"×"+left:"—",lx+300,ly+58+i*54,70,46,18,left>0?Art.Red:Art.Hex(0x9A8A6A),TextAnchor.MiddleRight,Art.Heavy);
+                K.Txt(screenLayer,kinds[i]=="boss"?"Thủ lĩnh":NodeName(kinds[i]),lx+82,ly+56+i*50,220,44,19,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+                K.Txt(screenLayer,left>0?"×"+left:"—",lx+300,ly+56+i*50,70,44,18,left>0?Art.Red:Art.Hex(0x9A8A6A),TextAnchor.MiddleRight,Art.Heavy);
             }
             K.Txt(screenLayer,"×N = còn trên đường đi được",lx+24,ly+492-30,350,24,13,Art.Hex(0x7A6A4A),TextAnchor.MiddleLeft,Art.Light);
             if(game.notice!="")

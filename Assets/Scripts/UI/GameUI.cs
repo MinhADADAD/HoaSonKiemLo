@@ -120,7 +120,7 @@ namespace HoaSon.UI
         {
             if(game.run==null)return;
             var r=game.run;
-            K.Img(topLayer,Art.UI("top_bar"),0,0,1920,84);
+            K.Img(topLayer,Art.UI("top_bar",110),0,0,1920,84,null,true,120f/84f); // 04/11: thanh gỗ hoa mai, cắt 9 mảnh để hai đầu hoa không bị kéo giãn
             bool inCombat=game.screen=="combat"&&game.battle!=null;
             if(!inCombat)
             {

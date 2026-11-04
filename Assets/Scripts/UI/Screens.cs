@@ -7,7 +7,7 @@ namespace HoaSon.UI
 {
     public partial class GameUI
     {
-        RectTransform Scroll(Transform parent,float x,float y,float w,float h,float contentH)
+        RectTransform Scroll(Transform parent,float x,float y,float w,float h,float contentH,bool hint=false)
         {
             var view=K.Node(parent,"scroll",x,y,w,h);
             view.gameObject.AddComponent<RectMask2D>();
@@ -17,6 +17,12 @@ namespace HoaSon.UI
             content.sizeDelta=new Vector2(w,Mathf.Max(h,contentH));content.anchoredPosition=Vector2.zero;
             var sr=view.gameObject.AddComponent<ScrollRect>();
             sr.content=content;sr.horizontal=false;sr.vertical=true;sr.scrollSensitivity=60;sr.movementType=ScrollRect.MovementType.Clamped;sr.inertia=true;
+            // 04/11 UX: danh sách dài bị cắt ngang mà không có dấu hiệu → ghi chú cuộn ngay dưới khung, ẩn khi đã cuộn tới đáy
+            if(hint&&contentH>h+8)
+            {
+                var more=K.Txt(parent,"▼ Cuộn chuột để xem thêm",x,y+h+2,w,24,16,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.2f);
+                sr.onValueChanged.AddListener(v=>{if(more)more.enabled=v.y>.02f;});
+            }
             return content;
         }
         void Header(string title,string sub)
@@ -295,7 +301,10 @@ namespace HoaSon.UI
             var stTxt=EvStories[i];if(Journey.BeatMode){if(i==1)stTxt=stTxt.Replace("một chiếc đai Hồi Phong","một đôi Hộ Uyển Da");if(i==6)stTxt=stTxt.Replace("một viên kiếm hoàn đỏ thẫm, khắc lời thề máu. Kẻ cầm nó ra đòn nặng hơn","một lá chiến kỳ đỏ thẫm, thêu lời thề máu. Kẻ mang nó càng cận kề cái chết càng ra đòn nặng");}
             var story=K.Txt(screenLayer,stTxt,900,320,770,300,27,Art.Hex(0x3A2E20),TextAnchor.UpperLeft,Art.Light);
             story.resizeTextForBestFit=true;
-            if(i==6||i==7){var it=data.Item(Journey.BeatMode?ItemsV3.Id(i==6?35:51):i==6?"bloodpill":"eye");K.Txt(screenLayer,it.name+": "+it.description+(Journey.BeatMode?(i==6?" Giá: −6 Sinh lực tối đa.":" Giá: −8 Sinh lực tối đa."):""),900,620,770,56,18,Art.Hex(0x7A3A9A),TextAnchor.UpperLeft,Art.Heavy);}
+            if(i==6||i==7){var it=data.Item(Journey.BeatMode?ItemsV3.Id(i==6?35:51):i==6?"bloodpill":"eye");var et=K.Txt(screenLayer,it.name+": "+it.description+(Journey.BeatMode?(i==6?" Giá: −6 Sinh lực tối đa.":" Giá: −8 Sinh lực tối đa."):""),966,606,704,72,21,Art.Hex(0x5A2A7A),TextAnchor.MiddleLeft,Art.Heavy);et.resizeTextForBestFit=true;et.resizeTextMaxSize=21;et.resizeTextMinSize=14;
+                // 04/11 UX: vật phẩm nhận được là điều người chơi cần biết nhất → khung riêng có hình vật phẩm, chữ to hơn (trước: dòng tím 18 px lạc giữa khoảng trống)
+                var evBox=K.Rect(screenLayer,900,602,770,80,new Color(.42f,.2f,.55f,.12f));evBox.transform.SetSiblingIndex(evBox.transform.GetSiblingIndex()-1);
+                K.Img(screenLayer,Art.ItemIcon(it),908,610,52,64,Art.ItemTint(it)).preserveAspect=true;}
             bool can=game.EventCan(i,true);
             var yes=K.Button(screenLayer,Journey.BeatMode&&i==1?"Tặng 1 Kim Sang: nhận Hộ Uyển Da":Journey.BeatMode&&i==6?"Ký huyết khế: nhận Tử Chiến Kỳ, −6 Sinh lực tối đa":Journey.BeatMode&&i==7?"Cầm viên đá: nhận Vô Ảnh Bộ, −8 Sinh lực tối đa":Journey.BeatMode&&i==9?"Đổi món phẩm thấp nhất lấy món cao hơn 1 bậc":EvYes[i],900,690,770,96,Btn.Red,()=>{if(Journey.EventWheel(i)!=null){evWheel=i;evResult="";wheelOffset=0;OpenOverlay("evwheel");}else{game.Event(true);Dirty();}},can,25);
             if(!can)Tip.Attach(yes.gameObject,"Chưa đủ điều kiện|"+(i==1?"Cần 1 Kim Sang Dược.":i==8?"Cần 25 Bạc.":i==11?"Cần 40 Bạc.":i==16?"Cần 20 Bạc.":i==17?"Cần một vật phẩm trong hành trang.":i==18?"Bộ bài cần hơn 12 thẻ.":"Cần một vật thường để đổi."));
@@ -336,7 +345,7 @@ namespace HoaSon.UI
         {
             var r=game.run;
             float cw=(w-40)/3,ch=236;
-            var content=Scroll(parent,x0,y0,w,h,((list.Count+2)/3)*(ch+14)+20);
+            var content=Scroll(parent,x0,y0,w,h,((list.Count+2)/3)*(ch+14)+20,true);
             if(list.Count==0)K.Txt(content,"Đã học hết kiếm pháp ở đây.",0,40,w,60,26,Art.Paper,TextAnchor.MiddleCenter,Art.Title);
             for(int i=0;i<list.Count;i++)
             {
@@ -351,7 +360,7 @@ namespace HoaSon.UI
                 int have=m.slots.Count(sl=>sl.Split('|').Any(c=>r.deck.Any(d=>d.id==c)));
                 K.Txt(content,"<color=#"+(have==m.slots.Length?"3E7A5E":"A8322A")+">Bộ bài có "+have+"/"+m.slots.Length+" lá cần</color>",x+18,y+128,cw-36,22,13,ink,TextAnchor.MiddleLeft,Art.Heavy);
                 var tag=K.Img(content,Art.UI("ic_coin"),x+18,y+160,30,30);
-                K.Txt(content,price.ToString(),x+52,y+156,90,38,26,r.silver>=price?Art.Bright:Art.Hex(0xE07060),TextAnchor.MiddleLeft,Art.Title,1.6f);
+                K.Txt(content,price.ToString(),x+52,y+156,90,38,26,r.silver>=price?(m.ultimate?Art.Bright:Art.Ink):Art.Hex(0xC0392B),TextAnchor.MiddleLeft,Art.Title,m.ultimate?1.6f:0f);
                 var mm=m;
                 if(known||sold){K.Txt(content,known?"ĐÃ HỌC":"ĐÃ BÁN",x+cw-210,y+168,190,44,22,Art.Jade,TextAnchor.MiddleCenter,Art.Title);continue;}
                 var buy=K.Button(content,"Mua",x+cw-226,y+176,100,48,Btn.Red,()=>{if(game.BuyMove(mm.id,mentor)){Sfx.Play("coin");Banner("Lĩnh hội: "+mm.name,Art.Bright,.7f);}Dirty();},r.silver>=price,20);

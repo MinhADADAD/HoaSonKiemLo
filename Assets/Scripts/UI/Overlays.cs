@@ -39,7 +39,7 @@ namespace HoaSon.UI
             K.Title(overlayLayer,"Bộ bài · "+deck.Count+" thẻ",0,40,1920,80,56,Art.Paper);
             var sorted=deck.Select((c,i)=>new{c,i}).OrderBy(x=>data.Card(x.c.id).group).ThenBy(x=>data.Card(x.c.id).name).ToList();
             int cols=8;float cw=196,ch=275,gap=20;
-            var content=Scroll(overlayLayer,90,140,1740,800,((sorted.Count+cols-1)/cols)*(ch+gap)+20);
+            var content=Scroll(overlayLayer,90,140,1740,800,((sorted.Count+cols-1)/cols)*(ch+gap)+20,true);
             for(int k=0;k<sorted.Count;k++)
             {
                 float x=16+(k%cols)*(cw+gap),y=10+(k/cols)*(ch+gap);
@@ -56,7 +56,7 @@ namespace HoaSon.UI
             K.Txt(overlayLayer,sub,300,110,1320,36,22,Art.Gold,TextAnchor.MiddleCenter,Art.Light);
             var list=deck.Select((c,i)=>new{c,i}).Where(x=>!onlyUnupgraded||!x.c.upgraded).ToList();
             int cols=8;float cw=196,ch=275,gap=20;
-            var content=Scroll(overlayLayer,90,160,1740,780,((list.Count+cols-1)/cols)*(ch+gap)+20);
+            var content=Scroll(overlayLayer,90,160,1740,780,((list.Count+cols-1)/cols)*(ch+gap)+20,true);
             for(int k=0;k<list.Count;k++)
             {
                 float x=16+(k%cols)*(cw+gap),y=10+(k/cols)*(ch+gap);
@@ -83,7 +83,7 @@ namespace HoaSon.UI
             K.Title(overlayLayer,"Kiếm Phổ",0,40,1920,80,56,Art.Paper);
             K.Txt(overlayLayer,Journey.BeatMode?"Đặt các lá LIỀN NHAU trên khung nhịp đúng thứ tự → kiếm pháp nổ ở lá cuối: sát thương thưởng + hiệu ứng, mọi lá trong chiêu mạnh hơn. ◆ = đã học.":"Ghép thẻ đúng thứ tự để thành chiêu. ◆ = đã học. Thẻ nâng cấp trong chiêu cộng +3% Tinh Thục mỗi lá.",300,110,1320,36,21,Art.Gold,TextAnchor.MiddleCenter,Art.Light);
             var moves=data.moves.OrderByDescending(m=>Known(m)).ThenBy(m=>m.ultimate).ToList();
-            var content=Scroll(overlayLayer,140,160,1640,780,moves.Count*150+20);
+            var content=Scroll(overlayLayer,140,160,1640,780,moves.Count*150+20,true);
             for(int i=0;i<moves.Count;i++)
             {
                 var m=moves[i];bool known=Known(m);
