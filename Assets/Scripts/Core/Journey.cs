@@ -416,11 +416,11 @@ namespace HoaSon
                     int bs=BeatMode?ItemsV3.GoldGain(data,run,35,beat):35;
                     run.silver+=bs;
                     run.silver+=30;
-                    run.maxHp+=5;
-                    run.hp+=5;
+                    run.maxHp+=BossMaxHpGain;
+                    run.hp+=BossMaxHpGain;
                     string grid=run.expansion<3?" · Hành Trang mở rộng":"";
                     if(run.expansion<3)run.expansion++;
-                    notice="Hạ thủ lĩnh: +"+bs+" Bạc, +30 Bạc, +5 Sinh lực tối đa"+(BeatMode?" · Balo lớn thêm ở chương sau":grid)+"."+(v3note!=""?" "+v3note+".":"");
+                    notice="Hạ thủ lĩnh: +"+bs+" Bạc, +30 Bạc, +"+BossMaxHpGain+" Sinh lực tối đa"+(BeatMode?" · Balo lớn thêm ở chương sau":grid)+"."+(v3note!=""?" "+v3note+".":"");
                     rewardTitle="Chiến lợi phẩm thủ lĩnh";
                     Offer(Legendary(2),Cards(3));
                     return;
@@ -586,6 +586,8 @@ namespace HoaSon
         }
         // ------------------------------------------------------------------ events
         public const int EventCount=19;
+        // Bước 1 (04/11): 5 Nhịp +10 Sinh lực tối đa mỗi thủ lĩnh (máu quái tăng 7–12 lần qua 5 chương, +5 là quá ít); chế độ cũ giữ +5
+        public static int BossMaxHpGain{get{return BeatMode?10:5;}}
         public bool hardElite; // event 14: the hidden master fights at +50% HP and drops an extra gold-tier item
         static readonly int[][] EventChapters=
         {

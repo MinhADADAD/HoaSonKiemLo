@@ -110,6 +110,8 @@ public static class BeatTests
     static void Hand(BeatEngine b,params string[] ids){b.s.hand.Clear();foreach(var id in ids)b.s.hand.Add(new Card(id));}
     static void PlayAll(BeatEngine b){while(b.s.hand.Count>0)if(!b.Place(0))throw new System.Exception("cannot place "+b.s.hand[0].id+": "+b.CanPlace(0));}
     static int Dealt(BeatEngine b,int j){int hp=b.s.enemies[j].hp;b.Execute();return hp-b.s.enemies[j].hp;}
+    // real starting HP of an enemy group in the 5-beat frame at a given chapter (0-based)
+    static int MaxHp(string id,int chapter){var r=NewJourney(77).run;r.chapter=chapter;var c=CombatEngine.Start(d,r,new[]{id});var b=new BeatEngine(d,r,c);b.Begin();return b.s.enemies[0].maxHp;}
 
     public static void Run()
     {
@@ -208,6 +210,25 @@ public static class BeatTests
              var o=b.Execute();Check(o.yiGain==p.yiGain&&b.s.yi==2,"D2: kết quả thật khớp dự báo");}
         }
 
+        // ---- Bước 1 cân bằng máu (04/11) ---------------------------------------------------------
+        for(int ch=0;ch<d.chapters.Length;ch++)
+        {
+            int boss=MaxHp(d.chapters[ch].boss,ch);
+            foreach(var el in d.chapters[ch].elite.Split('|'))Check(MaxHp(el,ch)<boss,"chương "+(ch+1)+": tinh anh "+el+" ("+MaxHp(el,ch)+") ít máu hơn boss dạng 1 ("+boss+")");
+        }
+        foreach(var id in d.chapters[0].easy)Check(MaxHp(d.chapters[0].elite.Split('|')[0],0)>MaxHp(id,0),"chương 1: tinh anh nhiều máu hơn "+id+" đi lẻ");
+        {
+            System.Func<int,int> heal=ch=>{var b=Make(d.chapters[ch].boss,31,ch);var e=b.s.enemies[0];e.maxHp=1000;e.hp=1;Hand(b,"truc");PlayAll(b);b.Execute();return e.phase>=2?e.hp:-1;};
+            Check(heal(2)==400,"boss chương 3 sang dạng 2 hồi 40% máu");
+            Check(heal(3)==600,"boss chương 4 sang dạng 2 hồi 60% máu");
+        }
+        {
+            bool was=Journey.BeatMode;
+            Journey.BeatMode=false;int legacy=Journey.BossMaxHpGain;
+            Journey.BeatMode=true;int beat=Journey.BossMaxHpGain;
+            Journey.BeatMode=was;
+            Check(beat==10&&legacy==5,"hạ thủ lĩnh: +10 Sinh lực tối đa ở 5 Nhịp, chế độ cũ giữ +5");
+        }
         Debug.Log("5-beat checks passed: "+passed);
         System.Console.WriteLine("5-beat checks passed: "+passed);
     }

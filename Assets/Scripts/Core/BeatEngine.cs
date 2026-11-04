@@ -192,10 +192,13 @@ namespace HoaSon
             if(e.boss)return r.chapter>=d.chapters.Length-1?"final":"boss";
             return e.elite?"elite":"normal";
         }
-        public static readonly Dictionary<string,float> HpMul=new Dictionary<string,float>{{"normal",2.3f},{"elite",1.7f},{"boss",1.75f},{"final",1.6f}};
+        public static readonly Dictionary<string,float> HpMul=new Dictionary<string,float>{{"normal",2.3f},{"elite",2.4f},{"boss",1.75f},{"final",1.6f}};
         public static readonly Dictionary<string,int> HitsPerTurn=new Dictionary<string,int>{{"normal",1},{"elite",2},{"boss",3},{"final",4}};
         public const float DmgMul=.85f;
         public static float ChapterGrowth=1.5f;
+        public static float EliteChapterHp(Run r){return 1+.09f*(r==null?0:r.chapter);} // phần +9%/chương trong Ascension.HpScale
+        // Bước 1 (04/11): dạng 2 của boss chương 3 hồi 40% (bức tường ch.2 → ch.3), từ chương 4 giữ 60%
+        public static float PhaseTwoHeal(Run r){return r!=null&&r.chapter==2?.4f:.6f;}
 
         public void Begin()
         {
@@ -203,7 +206,10 @@ namespace HoaSon
             {
                 string tier=Tier(e,data,run);
                 // item scaling is multiplicative, so enemy HP grows per chapter too (provisional, from the balance sim)
-                e.maxHp=e.hp=Mathf.RoundToInt(e.hp*HpMul[tier]*Mathf.Pow(ChapterGrowth,run.chapter));
+                // Bước 1 (04/11): tinh anh hệ số 2,4 và KHÔNG nhận +9%/chương (CombatEngine đã nhân sẵn qua Ascension.HpScale, chia ra ở đây
+                // để chế độ đánh cũ giữ nguyên). Mục tiêu: tinh anh chắc hơn quái thường nhưng luôn dưới boss dạng 1.
+                float eliteFix=tier=="elite"?1f/EliteChapterHp(run):1f;
+                e.maxHp=e.hp=Mathf.RoundToInt(e.hp*eliteFix*HpMul[tier]*Mathf.Pow(ChapterGrowth,run.chapter));
                 e.block=0;e.dodge=0;
             }
             cancel=new int[s.enemies.Count];
@@ -559,7 +565,7 @@ namespace HoaSon
                 if(e.hp<=0&&e.boss&&run.chapter>=2&&e.phase<2)
                 {
                     // Dạng 2: from the chapter-3 boss on, the first defeat only breaks the outer form
-                    e.phase=2;e.hp=Mathf.RoundToInt(e.maxHp*.6f);e.block=0;e.dodge=0;e.posture=e.maxPosture;cancel[j]=0;open[j]=1;
+                    e.phase=2;e.hp=Mathf.RoundToInt(e.maxHp*PhaseTwoHeal(run));e.block=0;e.dodge=0;e.posture=e.maxPosture;cancel[j]=0;open[j]=1;
                     Ev(new BeatEvent{kind="phase",enemy=j,text=data.Enemy(e.id).name});
                     if(real)Log(data.Enemy(e.id).name+" hiện DẠNG 2: hồi 60% Sinh lực, thêm 1 đòn mỗi lượt, đòn mạnh hơn 20%.");
                 }

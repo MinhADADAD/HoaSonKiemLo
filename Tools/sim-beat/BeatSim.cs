@@ -34,7 +34,7 @@ public static class BeatSim{
    int ch=grp.StartsWith("boss")?int.Parse(grp.Substring(4))-1:0;
    double turns=0,taken=0,win=0,brk=0,moves=0;
    for(int i=0;i<n;i++){
-    var r=NewRun(d,1000+i,ch);r.maxHp+=5*ch;r.hp=r.maxHp;
+    var r=NewRun(d,1000+i,ch);r.maxHp+=Journey.BossMaxHpGain*ch;r.hp=r.maxHp;
     var rr=new Random(i);var pool=new[]{"ha","lientram","kiemkhi","pha","tru","ta","maidiem","thietban","gat","truc"};
     for(int k=0;k<3*ch;k++)r.deck.Add(new Card(pool[rr.Next(pool.Length)]){upgraded=rr.Next(2)==0});
     for(int k=0;k<2*ch&&k<r.deck.Count;k++)r.deck[rr.Next(r.deck.Count)].upgraded=true;

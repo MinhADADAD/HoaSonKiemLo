@@ -39,3 +39,26 @@ So với dòng "Sau" ở bảng trên (sau Giai đoạn 1), 400 trận mỗi lo�
 - Chương 1–2 trong giới hạn 5 điểm %: thủ lĩnh chương 1 96% → 98%, chương 2 9% → 12%. Trận ngắn hơn một chút nhờ Kiếm Ý.
 - Tinh anh Vô Ảnh Kiếm Sứ: trận ngắn hơn (4,5 → 4,0 lượt) nên mất máu ít hơn (17,2 → 13,8). Né của nó giờ hiện trên khung, bot không còn phí đòn vào nhịp bị né, cộng thêm Kiếm Ý.
 - Boss cuối: số lượt sống 3,3 → 6,5 vì mọi đòn đều hiện. Tỉ lệ thắng vẫn 0% do chưa có vật phẩm; hệ số ×0,8 sát thương boss cuối **chưa chỉnh**, chờ BeatSim có vật phẩm (Giai đoạn 4).
+
+## Sau Bước 1 cân bằng máu — 04/11
+
+Tinh anh hệ số máu 1,7 → 2,4 và bỏ +9%/chương cho tinh anh · dạng 2 boss chương 3 hồi 40% · +10 Sinh lực tối đa mỗi thủ lĩnh (giả lập: +10 × chương).
+So với dòng "Sau D1 + D2", 400 trận mỗi loại.
+
+| Trận | Thắng trước | Thắng sau | Lượt trước | Lượt sau | Mất máu trước | Mất máu sau |
+| --- | --- | --- | --- | --- | --- | --- |
+| bandit | 100% | 100% | 2.7 | 2.7 | 6.7 | 6.7 |
+| guard+assassin | 100% | 100% | 5.1 | 5.1 | 14.2 | 14.2 |
+| elite1 | 100% | 100% | 3.3 | 4.4 | 4.9 | 7.4 |
+| boss1 | 98% | 98% | 6.4 | 6.4 | 44.8 | 44.8 |
+| elite | 100% | 100% | 4.0 | 5.4 | 13.8 | 18.8 |
+| boss2 | 12% | 16% | 6.1 | 6.3 | 83.7 | 88.2 |
+| boss3 | 0% | 0% | 10.2 | 11.2 | 90.0 | 100.0 |
+| boss4 | 0% | 0% | 12.3 | 13.7 | 95.0 | 110.0 |
+| boss5 | 0% | 0% | 6.5 | 7.5 | 100.0 | 120.0 |
+
+**Nhận xét:**
+- Tinh anh chương 1 giờ khó hơn quái thường đi lẻ (mất 7,4 máu so với 6,7; trước là 4,9), đúng thứ bậc.
+- Thủ lĩnh chương 1 không đổi; chương 2 12% → 16% nhờ +10 Sinh lực.
+- Chương 3–5 vẫn 0% khi không có vật phẩm: nhân vật sống lâu hơn (thêm 1–1,4 lượt) nhưng chưa đủ. Phần còn lại thuộc Bước 2 (BeatSim có vật phẩm).
+- "Mất máu" chương 3–5 tăng chỉ vì máu tối đa cao hơn (chết = mất hết máu).
