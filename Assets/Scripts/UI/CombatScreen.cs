@@ -315,7 +315,7 @@ namespace HoaSon.UI
             // Kiếm Tâm seal, labelled so it is not a mystery orb
             float hx=OrbCX+OrbR+10,hy=OrbCY+6;
             var heart=K.Img(hudRoot,Art.UI(s.heart>0?"orb_heart":"seal_dark"),hx,hy,58,58,s.heart>0?Color.white:new Color(1,1,1,.7f));
-            K.Txt(heart.transform,s.heart>0?s.heart.ToString():"",0,0,58,58,24,Color.white,TextAnchor.MiddleCenter,Art.Title,1.5f);
+            K.Txt(heart.transform,s.heart>0?s.heart.ToString():"",0,0,58,58,24,Art.Ink,TextAnchor.MiddleCenter,Art.Title,1.5f);
             K.Txt(hudRoot,"Kiếm Tâm",hx-16,hy+58,90,20,13,s.heart>0?Art.Bright:Art.Muted,TextAnchor.MiddleCenter,Art.Heavy,1.2f);
             Tip.Attach(heart.gameObject,"Kiếm Tâm ("+s.heart+")|Nhận khi Kiếm Ý đủ 6. Dùng để chọn một Kiếm Ngộ cho chiêu thường kế tiếp, hoặc thi triển Tuyệt Học.");
             if(s.heart>0&&s.buff=="")

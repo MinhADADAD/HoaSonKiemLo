@@ -244,7 +244,7 @@ namespace HoaSon.UI
             Tw.Fade(g,1,0,.35f,hold,()=>{if(root)Destroy(root.gameObject);});
         }
 
-        // Card face: frame by group, art window, cost orb, title ribbon, type ribbon, description.
+        // Card face (khung ChatGPT 04/11: tranh 66-252, dải loại 254-282, chữ 290-390): frame by group, art window, cost orb, title ribbon, type ribbon, description.
         public RectTransform CardView(Transform parent,Card card,float x,float y,float w,float h,bool glow=false,bool dim=false,Color? aura=null,string badge=null,bool compact=false)
         {
             var d=data.Card(card.id);
@@ -254,19 +254,19 @@ namespace HoaSon.UI
             else if(glow){var gl=K.Img(root,Art.UI("card_glow"),-34*s,-34*s,w+68*s,h+68*s,new Color(1f,.85f,.3f,1));gl.gameObject.AddComponent<Throb>();}
             var shadow=K.Img(root,Art.UI("card_glow"),-10*s,6*s,w+20*s,h+20*s,new Color(0,0,0,.45f));
             var artSpr=Art.Get("Cards/card_"+card.id);
-            var win=K.Img(root,artSpr,28*s,70*s,244*s,152*s,artSpr!=null?Color.white:Art.GroupColor(d.group)*1.25f);
+            var win=K.Img(root,artSpr,24*s,66*s,252*s,186*s,artSpr!=null?Color.white:Art.GroupColor(d.group)*1.25f);
             if(artSpr==null)
             {
                 string glyph=d.group=="Bộ"?"st_dodge":d.group=="Thủ"?"st_block":d.group=="Khí"?"st_buff":"intent_attack";
-                K.Img(win.transform,Art.UI(glyph),(244*s-110*s)/2,(152*s-110*s)/2,110*s,110*s,new Color(1,1,1,.9f));
+                K.Img(win.transform,Art.UI(glyph),(252*s-110*s)/2,(186*s-110*s)/2,110*s,110*s,new Color(1,1,1,.9f));
             }
             var frame=K.Img(root,Art.UI("card_frame_"+Art.GroupKey(d.group)),0,0,w,h);
-            K.Txt(root,d.name+(card.upgraded?"+":""),40*s,20*s,220*s,40*s,Mathf.RoundToInt(27*s),card.upgraded?Art.Green:Art.Paper,TextAnchor.MiddleCenter,Art.Title,s>.6f?1.4f:1f);
-            K.Txt(root,d.group.ToUpper()+" · "+(d.keyword!=""?d.keyword.ToUpper():d.stance.ToUpper()+" THẾ"),46*s,228*s,208*s,28*s,Mathf.RoundToInt(15*s),Art.Paper,TextAnchor.MiddleCenter,Art.Heavy);
+            K.Txt(root,d.name+(card.upgraded?"+":""),40*s,22*s,220*s,40*s,Mathf.RoundToInt(27*s),card.upgraded?Art.Green:Art.Paper,TextAnchor.MiddleCenter,Art.Title,s>.6f?1.4f:1f);
+            K.Txt(root,d.group.ToUpper()+" · "+(d.keyword!=""?d.keyword.ToUpper():d.stance.ToUpper()+" THẾ"),46*s,254*s,208*s,28*s,Mathf.RoundToInt(15*s),Art.Paper,TextAnchor.MiddleCenter,Art.Heavy);
             int bodyMax=Mathf.RoundToInt((compact?23:19)*s);
-            var body=K.Txt(root,compact?CardTextShort(card):CardText(card),34*s,262*s,232*s,132*s,bodyMax,Art.Ink,TextAnchor.MiddleCenter,Art.Body);
+            var body=K.Txt(root,compact?CardTextShort(card):CardText(card),34*s,290*s,232*s,100*s,bodyMax,Art.Ink,TextAnchor.MiddleCenter,Art.Body);
             body.resizeTextForBestFit=true;body.resizeTextMaxSize=bodyMax;body.resizeTextMinSize=Mathf.Max(6,Mathf.RoundToInt(10*s));
-            if(d.rarity=="rare")K.Img(root,Art.UI("dot"),w/2-7*s,214*s,14*s,14*s,Art.Hex(0x4F8FD0));
+            if(d.rarity=="rare")K.Img(root,Art.UI("dot"),w/2-7*s,238*s,14*s,14*s,Art.Hex(0x4F8FD0));
             var orb=K.Img(root,Art.UI("orb_beat"),-8*s,-8*s,62*s,62*s);
             string beatsTxt=Journey.BeatMode?ShownBeats(card).ToString():card.id=="tamnhan"?"0":"1";
             K.Txt(orb.transform,beatsTxt,0,0,62*s,62*s,Mathf.RoundToInt(30*s),Art.Ink,TextAnchor.MiddleCenter,Art.Title);
