@@ -210,6 +210,13 @@ namespace HoaSon.UI
             K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.Ink,TextAnchor.MiddleCenter,Art.Heavy);
             Tip.Attach(orb.gameObject,"Nội Lực|Đầy lại mỗi lượt ("+BeatEngine.BaseQi+"). Kiếm Khí và vài kiếm pháp tốn Nội Lực; Điều Tức, Tụ Khí cộng thêm.");
             K.Txt(hudRoot,"Nhịp đã dùng "+b.UsedBeats+"/"+FrameN,OrbCX-100,OrbCY-OrbR-40,200,24,16,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.3f);
+            // D2 Kiếm Ý: 5 pips above the Nội Lực orb, what the next damaging kiếm pháp gets, and what this plan would add
+            int yiNext=forecast!=null?forecast.yiGain:0;
+            K.Txt(hudRoot,"KIẾM Ý "+s.yi+"/"+BeatEngine.YiMax+(s.yi>0?" · chiêu kế ×"+(1+BeatEngine.YiStep*s.yi).ToString("0.##"):""),OrbCX-120,OrbCY-OrbR-104,240,24,15,s.yi>0?Art.Bright:Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.3f);
+            for(int k=0;k<BeatEngine.YiMax;k++)K.Img(hudRoot,Art.UI(k<s.yi?"pip_on":"pip_off"),OrbCX-68+k*28,OrbCY-OrbR-76,24,24,null,true);
+            if(yiNext>0)K.Txt(hudRoot,"+"+yiNext,OrbCX+76,OrbCY-OrbR-78,40,28,18,Art.Hex(0x9AE6A0),TextAnchor.MiddleLeft,Art.Heavy,1.3f);
+            var yiHit=K.Hit(hudRoot,OrbCX-120,OrbCY-OrbR-106,240,56);
+            Tip.Attach(yiHit.gameObject,"Kiếm Ý|+1 mỗi khi đọc đúng một đòn có sát thương của địch: NÉ bằng lá né, ĐỠ TRỌN (lá thủ hoặc Hộ Thể hấp thụ hết), hoặc TRẦN ĐÒN mà vẫn còn sống. Tối đa "+BeatEngine.YiMax+", giữ qua các lượt trong trận.\nKiếm pháp gây sát thương kế tiếp được ×(1 + "+Mathf.RoundToInt(BeatEngine.YiStep*100)+"% mỗi điểm) rồi tiêu hết. Kiếm pháp thủ không tiêu Kiếm Ý."+(yiNext>0?"\nKế hoạch hiện tại: +"+yiNext+" Kiếm Ý.":""));
             // piles
             var draw=K.Img(hudRoot,Art.UI("card_back"),28,SafeB-82,58,82,null,false,1,true);
             K.Txt(draw.transform,s.draw.Count.ToString(),0,22,58,38,28,Color.white,TextAnchor.MiddleCenter,Art.Title,2);
@@ -226,7 +233,7 @@ namespace HoaSon.UI
                 bool danger=forecast.taken>=s.hp;
                 // L4/L7 (03/11): the preview leaves out hidden blows and dice rolls, so say so instead of showing a false certainty
                 bool hiddenFoe=Enumerable.Range(0,s.enemies.Count).Any(j=>s.enemies[j].hp>0&&b.Hidden(j));
-                string f="Dự kiến: gây "+forecast.dealt+" · nhận "+forecast.taken+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
+                string f="Dự kiến: gây "+forecast.dealt+" · nhận "+forecast.taken+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(forecast.yiGain>0?" · +"+forecast.yiGain+" Kiếm Ý":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
                 K.Txt(hudRoot,f,ax-40,774,aw+60,32,17,danger?Art.Hex(0xFF8070):Art.Paper,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
             }
             var exec=K.Button(hudRoot,"XUẤT CHIÊU",ax,812,aw,84,Btn.Red,Execute5,!animating,34);
@@ -522,6 +529,7 @@ namespace HoaSon.UI
                 case "reveal":Tw.After(t0,()=>onFoe(ev.enemy,"LỘ SƠ HỞ",Art.Gold,40));break;
                 case "fizzle":Tw.After(t0,()=>FloatText(hero,ev.text,Art.Muted,30));break;
                 case "qi":Tw.After(t0,()=>FloatText(hero,"+"+ev.amount+" Nội Lực",Art.BlockBlue,36));break;
+                case "yi":Tw.After(t0+.5f,()=>FloatText(new Vector2(hero.x,hero.y-70),"+1 Kiếm Ý ("+ev.amount+")",Art.Bright,32));break;
                 case "guard":Tw.After(t0+.25f,()=>{Sfx.Play("block");onFoe(ev.enemy,"+"+ev.amount+" Đỡ",Art.BlockBlue,40);FoeAct(ev.enemy,"block");});break;
                 case "evade":Tw.After(t0+.25f,()=>{onFoe(ev.enemy,ev.text,Art.Green,38);FoeAct(ev.enemy,"dodge");});break;
                 case "cancel":Tw.After(t0+.25f,()=>onFoe(ev.enemy,"Đòn bị hủy",Art.Muted,36));break;

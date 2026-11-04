@@ -105,7 +105,7 @@ public static class BeatTests
         int x=0;foreach(var n in items){r.gear.Add(new Gear(ItemsV3.Id(n),x,3));x+=2;}
         var c=CombatEngine.Start(d,r,grp.Split('+'));var b=new BeatEngine(d,r,c);b.Begin();
         foreach(var e in b.s.enemies){e.hp=e.maxHp=5000;e.posture=e.maxPosture=999;e.block=0;e.dodge=0;}
-        b.hits.Clear();b.secret.Clear();return b;
+        b.hits.Clear();return b;
     }
     static void Hand(BeatEngine b,params string[] ids){b.s.hand.Clear();foreach(var id in ids)b.s.hand.Add(new Card(id));}
     static void PlayAll(BeatEngine b){while(b.s.hand.Count>0)if(!b.Place(0))throw new System.Exception("cannot place "+b.s.hand[0].id+": "+b.CanPlace(0));}
@@ -145,18 +145,17 @@ public static class BeatTests
         {var r=NewJourney(4).run;int ok=0;for(int i=0;i<30;i++){foreach(var c in r.deck)c.sealed1=false;r.rng=i*7919+1;ItemsV3.SealRandom(r);if(BeatEngine.Stat(r.deck.First(c=>c.sealed1).id,false).dmg>0)ok++;}Check(ok==30,"Ấn Kim chỉ rơi vào lá gây sát thương");}
 
         // ---- 03/11 fixes ---------------------------------------------------------------------
-        // L3: against the final boss Tâm Nhãn stays in the deck — it is the only way to reveal the hidden blows
-        {var b=Make("boss5",21,4);Check(BeatEngine.Tier(b.s.enemies[0],d,b.run)=="final","L3: trận thử là boss cuối");
-         b.s.draw.Clear();b.s.discard.Clear();Hand(b,"tamnhan","truc");for(int i=0;i<10;i++)b.s.discard.Add(new Card("tamnhan"));b.Place(0);b.Execute();
-         Check(b.eyeUsed&&b.s.hand.Concat(b.s.draw).Any(c=>c.id=="tamnhan"),"L3: đánh boss cuối, Tâm Nhãn vẫn ở lại để lộ đòn mỗi lượt");}
-        // L4: a hidden blow never enters the preview — neither "nhận" nor "gây" (Trống Trận) may move
-        {
-            System.Func<bool,BeatEngine.Outcome> prev=withHit=>{var b=Make("boss5",23,4,26);Hand(b,"truc");PlayAll(b);if(withHit)b.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});Check(b.Hidden(0),"L4: đòn boss cuối đang ẩn");return b.Preview();};
-            var with=prev(true);var without=prev(false);
-            Check(with.taken==0&&with.dealt==without.dealt,"L4: bản xem trước không lộ đòn ẩn (nhận "+with.taken+", gây "+with.dealt+" = "+without.dealt+")");
-            var bx=Make("boss5",23,4,26);Hand(bx,"truc");PlayAll(bx);bx.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});int hp=bx.s.hp;bx.Execute();
-            Check(hp-bx.s.hp>0,"L4: khi ra đòn thật, đòn ẩn vẫn đánh trúng");
-        }
+        // D1 (03/11): no hidden blows. The final boss shows every hit from turn 1 and the preview counts them;
+        // Tâm Nhãn therefore has no reveal job left and leaves the deck after use, final boss included (replaces fix L3)
+        {var b=Make("boss5",21,4);Check(BeatEngine.Tier(b.s.enemies[0],d,b.run)=="final","D1: trận thử là boss cuối");
+         Check(!b.Hidden(0),"D1: boss cuối không giấu đòn");
+         b.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});Check(b.Preview().taken>0,"D1: bản xem trước tính đủ đòn boss cuối");
+         var b2=Make("boss5",21,4);b2.s.draw.Clear();b2.s.discard.Clear();Hand(b2,"tamnhan","truc");for(int i=0;i<10;i++)b2.s.discard.Add(new Card("tamnhan"));b2.Place(0);b2.Execute();
+         Check(b2.eyeUsed&&!b2.s.hand.Concat(b2.s.draw).Any(c=>c.id=="tamnhan"),"D1: Tâm Nhãn rời bộ bài sau khi dùng, kể cả khi đánh boss cuối");}
+        // D1: an enemy's evade move is a telegraphed intent on the timeline, never a secret roll
+        {var b=Make("assassin",22,0);bool seen=false;
+         for(int t=0;t<12&&!seen;t++){b.s.hp=b.run.maxHp;seen=b.hits.Any(h=>h.kind=="evade");b.Execute();}
+         Check(seen,"D1: Né của địch hiện trên khung nhịp");}
         // L5: the starting deck holds Hoành Bộ, so the starting ultimate Ngũ Phong can be assembled
         {var r=NewJourney(25).run;Check(r.deck.Any(c=>c.id=="bo")&&r.ultimate=="ngu","L5: bộ bài khởi đầu có Hoành Bộ cho Ngũ Phong");
          var ngu=d.moves.First(m=>m.id=="ngu");Check(ngu.slots.All(sl=>sl.Split('|').Any(id=>r.deck.Any(c=>c.id==id))),"L5: bộ bài khởi đầu đủ lá ghép Ngũ Phong");}
@@ -181,6 +180,33 @@ public static class BeatTests
          r.gear.Add(new Gear(ItemsV3.Id(55),0,0));r.gear.Add(new Gear(ItemsV3.Id(12),2,0));r.gear.Add(new Gear(ItemsV3.Id(1),3,0));r.gear.Add(new Gear(ItemsV3.Id(3),4,0));
          ItemsV3.AfterWin(d,r,null);
          Check(r.gear.Any(g=>g.id==ItemsV3.Id(1))&&!r.gear.Any(g=>g.id==ItemsV3.Id(3))&&r.gear.Any(g=>g.id==ItemsV3.Id(12)),"Thôn Thiên Hồ Lô không nuốt Kiếm Gỗ khởi đầu, nuốt món rẻ nhất");}
+
+        // ---- D2 (03/11): Kiếm Ý ------------------------------------------------------------------
+        {
+            // one enemy blow on beat 1 against the given card (or nothing); returns the engine after the frame
+            System.Func<string,int,int,string,BeatEngine> blow=(card,dmg,startYi,kind)=>{var b=Make("bandit",41,0);b.s.yi=startYi;if(card!="")Hand(b,card);else Hand(b);PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=dmg,kind=kind,name="t"});b.Execute();return b;};
+            Check(blow("thoai",9,0,"attack").s.yi==1,"D2: né đòn 9 sát thương bằng Thoái Bộ → +1 Kiếm Ý");
+            Check(blow("gat",13,0,"attack").s.yi==0,"D2: Gạt Kiếm đỡ một phần đòn 13 → không có Kiếm Ý");
+            Check(blow("gat",5,0,"attack").s.yi==1,"D2: Gạt Kiếm đỡ trọn đòn 5 → +1 Kiếm Ý");
+            Check(blow("gat",0,0,"poison").s.yi==0,"D2: đỡ đòn 0 sát thương → không có Kiếm Ý");
+            Check(blow("truc",6,0,"attack").s.yi==1,"D2: trần đòn mà còn sống → +1 Kiếm Ý");
+            {var b=Make("bandit",43,0);b.s.hp=5;Hand(b,"truc");PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=30,kind="attack",name="t"});b.Execute();Check(b.s.hp<=0&&b.s.yi==0,"D2: trần đòn rồi gục → không có Kiếm Ý");}
+            Check(blow("thoai",9,5,"attack").s.yi==5,"D2: đã đủ 5 Kiếm Ý thì không tăng thêm");
+            Check(blow("",9,0,"attack").s.yi==0,"D2: đứng yên trúng đòn → không có Kiếm Ý");
+            {var b=Make("bandit",45,0,51);Hand(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=9,kind="attack",name="t"});b.Execute();Check(b.s.yi==0,"D2: né tự động của Vô Ảnh Bộ không cho Kiếm Ý");}
+            {var b=Make("bandit",47,0);Hand(b,"gat");PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=5,kind="attack",name="t"});b.cancel[0]=1;b.Execute();Check(b.s.yi==0,"D2: đòn bị hủy không cho Kiếm Ý");}
+            // spending
+            System.Func<int,BeatEngine> thanh=yi=>{var b=Make("bandit",49,0);b.run.learned.Add("thanh");b.s.yi=yi;Hand(b,"tan","truc");PlayAll(b);b.Execute();return b;};
+            var t0=thanh(0);var t3=thanh(3);
+            float r0=t0.lastEvents.Where(e=>e.kind=="move").Sum(e=>e.amount),r3=t3.lastEvents.Where(e=>e.kind=="move").Sum(e=>e.amount);
+            Check(r3/r0>1.4f&&r3/r0<1.55f&&t3.s.yi==0,"D2: 3 Kiếm Ý → Thanh Phong ×1,45 rồi về 0 ("+r0+" → "+r3+")");
+            {var b=Make("bandit",51,0);b.run.learned.Add("bach");b.s.yi=3;Hand(b,"thoai","gat");PlayAll(b);b.Execute();Check(b.s.yi==3,"D2: kiếm pháp thủ (Bạch Vân) không tiêu Kiếm Ý");}
+            {var b=Make("bandit",53,0,38);b.run.learned.Add("thanh");b.s.yi=3;Hand(b,"tan","truc");PlayAll(b);var o=b.Execute();Check(o.yiSpent==3,"D2: Ảnh Phân Thân lặp kiếm pháp không tiêu Kiếm Ý lần hai");}
+            // the preview predicts the gain and never touches the real state
+            {var b=Make("bandit",55,0);Hand(b,"thoai","gat");PlayAll(b);b.hits.Add(new BeatHit{enemy=0,beat=1,damage=9,kind="attack",name="t"});b.hits.Add(new BeatHit{enemy=0,beat=2,damage=5,kind="attack",name="t"});
+             var p=b.Preview();Check(p.yiGain==2&&b.s.yi==0,"D2: bản xem trước báo +2 Kiếm Ý mà không đổi trạng thái thật");
+             var o=b.Execute();Check(o.yiGain==p.yiGain&&b.s.yi==2,"D2: kết quả thật khớp dự báo");}
+        }
 
         Debug.Log("5-beat checks passed: "+passed);
         System.Console.WriteLine("5-beat checks passed: "+passed);

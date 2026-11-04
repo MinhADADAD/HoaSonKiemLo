@@ -54,7 +54,10 @@ namespace HoaSon
         // with Tiên Cơ Lệnh beat 1 is the hidden "Nhịp 0" that enemies can never hit
         public int Frame=BaseFrame;
         public bool HiddenBeat;
-        public const float MoveK=1.2f,OpenX=1.3f,ChainK=.1f; // kiếm pháp: finisher = 1.2× move damage; every card in the chain +10% per card of the move
+        public const float MoveK=1.2f,OpenX=1.3f,ChainK=.1f;
+        // Kiếm Ý (D2, 03/11): earned by reading a damaging blow right (card dodge, full block, surviving a trade);
+        // the next damaging kiếm pháp gets ×(1 + YiStep × Kiếm Ý) and spends it all
+        public const int YiMax=5;public const float YiStep=.15f; // kiếm pháp: finisher = 1.2× move damage; every card in the chain +10% per card of the move
         public readonly GameData data;
         public readonly Run run;
         public readonly Combat s;
@@ -158,7 +161,7 @@ namespace HoaSon
                 case "dodge":parts.Add("Nhịp này: né đòn trực diện");if(t.blk>0)parts.Add("đòn diện rộng: đỡ <color=#2F4E7A>"+t.blk+"</color>");if(t.adv>0)parts.Add("đòn tấn công kế +"+t.adv);if(t.dmg>0)parts.Add("gây "+t.dmg);break;
                 case "move":parts.Add("Đòn tấn công kế +"+t.adv);break;
                 case "qi":parts.Add("+"+t.qi+" Nội Lực lượt này");break;
-                case "util":parts.Add("Lộ đòn ẩn của địch · mục tiêu lộ sơ hở: +"+Mathf.RoundToInt((t.open-1)*100)+"% sát thương nhận (1 lần/trận, dùng xong rời bộ bài đến hết trận)");break;
+                case "util":parts.Add("Mục tiêu lộ sơ hở: +"+Mathf.RoundToInt((t.open-1)*100)+"% sát thương nhận (1 lần/trận, dùng xong rời bộ bài đến hết trận)");break;
             }
             if(t.cost>0)parts.Add("tốn "+t.cost+" Nội Lực");
             if(t.bp>0)parts.Add("<color=#8A5A10>"+t.bp+"</color> Phá Thế");
@@ -224,9 +227,9 @@ namespace HoaSon
             // the whole deck comes back and is reshuffled every turn
             s.draw.AddRange(s.hand);s.draw.AddRange(s.discard);s.draw.AddRange(s.chain);
             s.hand.Clear();s.discard.Clear();s.chain.Clear();
-            // Tâm Nhãn's opening works once per fight, so it leaves the deck instead of clogging later hands —
-            // except against the final boss, whose hidden blows only Tâm Nhãn can reveal, every turn (fix L3, 03/11)
-            if(eyeUsed&&!s.enemies.Any(e=>e.hp>0&&Tier(e,data,run)=="final"))s.draw.RemoveAll(c=>c.id=="tamnhan");
+            // Tâm Nhãn's opening works once per fight, so it leaves the deck instead of clogging later hands.
+            // (D1, 03/11: no blow is hidden any more, so the final-boss exception of fix L3 is gone too.)
+            if(eyeUsed)s.draw.RemoveAll(c=>c.id=="tamnhan");
             for(int i=s.draw.Count-1;i>0;i--){int j=Dice.Next(ref s.rng,i+1);var t=s.draw[i];s.draw[i]=s.draw[j];s.draw[j]=t;}
             for(int i=0;i<HandSize&&s.draw.Count>0;i++){s.hand.Add(s.draw[0]);s.draw.RemoveAt(0);}
             act=ItemsV3.Active(data,run);
@@ -238,13 +241,10 @@ namespace HoaSon
             Log("— Lượt "+turn+" —");
         }
 
-        // Hidden dodges (playtest): enemies with an evade move roll it in secret — it is never pinned on the timeline,
-        // the player only finds out when a blow is dodged during the frame.
-        public readonly List<BeatHit> secret=new List<BeatHit>();
-        public const float EvadeChance=.4f;
+        public const float EvadeChance=.4f; // chance a turn that an enemy with an evade move also telegraphs a Né
         void RollIntents()
         {
-            hits.Clear();secret.Clear();
+            hits.Clear();
             var bal=run.balance??BalanceProfile.Legacy();
             for(int i=0;i<s.enemies.Count;i++)
             {
@@ -258,9 +258,6 @@ namespace HoaSon
                 var beats=Enumerable.Range(HiddenBeat?2:1,HiddenBeat?Frame-1:Frame).ToList();
                 var shown=def.intents.Where(x=>x.kind!="evade").ToArray();
                 if(shown.Length==0)shown=def.intents;
-                var ev=def.intents.FirstOrDefault(x=>x.kind=="evade");
-                if(ev!=null&&Dice.Next(ref s.rng,100)<EvadeChance*100)
-                    secret.Add(new BeatHit{enemy=i,beat=1+Dice.Next(ref s.rng,Frame),amount=Math.Max(1,ev.amount),kind="evade",name=ev.name});
                 for(int k=0;k<n&&beats.Count>0;k++)
                 {
                     int b=beats[Dice.Next(ref s.rng,beats.Count)];beats.Remove(b);
@@ -270,14 +267,17 @@ namespace HoaSon
                     int dmg=it.damage>0?Math.Max(1,Mathf.RoundToInt(bal.Damage(it.damage)*DmgMul*formX*(tier=="final"?.8f:1f)*Ascension.DamageScale(run,e))):0;
                     hits.Add(new BeatHit{enemy=i,beat=b,damage=dmg,amount=it.amount,kind=it.kind,name=it.name});
                 }
+                // D1 (03/11): an evade move is still an EXTRA roll on top of the blows (40% a turn, as before), but it is
+                // telegraphed on the timeline now instead of being secret — the player can plan around it
+                var ev=def.intents.FirstOrDefault(x=>x.kind=="evade");
+                if(ev!=null&&beats.Count>0&&Dice.Next(ref s.rng,100)<EvadeChance*100)
+                {int eb=beats[Dice.Next(ref s.rng,beats.Count)];beats.Remove(eb);hits.Add(new BeatHit{enemy=i,beat=eb,damage=0,amount=Math.Max(1,ev.amount),kind="evade",name=ev.name});}
             }
             hits.Sort((a,b)=>a.beat.CompareTo(b.beat));
         }
-        public bool Hidden(int enemy)
-        {
-            var e=s.enemies[enemy];
-            return Tier(e,data,run)=="final"&&!revealed&&!plan.Any(p=>p.card!=null&&p.card.id=="tamnhan");
-        }
+        // D1 (03/11): no blow is hidden any more — the final boss shows every hit on the timeline from turn 1.
+        // Kept so the UI calls compile; always false.
+        public bool Hidden(int enemy){return false;}
 
         // --------------------------------------------------------------------------- planning
         public int Beats(Card c){return Stat(c).beats;}
@@ -453,7 +453,7 @@ namespace HoaSon
         }
 
         // --------------------------------------------------------------------------- resolve
-        public class Outcome{public int dealt,taken,kills,breaks;public List<BeatEvent> events=new List<BeatEvent>();}
+        public class Outcome{public int dealt,taken,kills,breaks,yiGain,yiSpent;public List<BeatEvent> events=new List<BeatEvent>();}
 
         // Pure preview of the current plan (does not touch the real state).
         public Outcome Preview()
@@ -636,6 +636,7 @@ namespace HoaSon
                     if(m.effect=="bloom"&&tj>=0&&s.enemies[tj].hp<s.enemies[tj].maxHp*.5f)per*=1.5f;                      // truy sát
                     if(m.effect=="diverse")per*=1+.15f*plan.Where(p=>p.card!=null).Select(p=>data.Card(p.card.id).group).Distinct().Count();
                     if(m.effect=="allflowers")per*=1+.25f*moves.Count;
+                    if(s.yi>0){per*=1+YiStep*s.yi;o.yiSpent+=s.yi;Ev(new BeatEvent{beat=beat,kind="movefx",text="Kiếm Ý ×"+(1+YiStep*s.yi).ToString("0.##")});s.yi=0;} // D2: a damaging kiếm pháp spends all Kiếm Ý
                     int nh=Math.Max(1,m.hits);float pc=m.effect=="accurate"?1f:m.pierce;
                     for(int h=0;h<nh;h++)
                     {
@@ -663,7 +664,6 @@ namespace HoaSon
             {
                 if(s.enemies.All(e=>e.hp<=0))break;
                 endBeat=beat;
-                foreach(var sv in secret.Where(x=>x.beat==beat))if(s.enemies[sv.enemy].hp>0)s.enemies[sv.enemy].dodge+=sv.amount;
                 var slot=At(beat);
                 bool firing=slot!=null&&slot.kind=="card"&&slot.End==beat;
                 bool idle=slot==null&&!(HiddenBeat&&beat==1);
@@ -744,6 +744,10 @@ namespace HoaSon
                     if(h.kind=="bleed"&&!shrugged)s.bleed+=Math.Max(1,h.amount);
                     Ev(new BeatEvent{beat=beat,kind=how,enemy=h.enemy,amount=dmg,text=h.name,id=h.kind});
                     if(s.hp<=0&&C(48)>0&&!revived){revived=true;s.hp=Mathf.RoundToInt(run.maxHp*.3f);Ev(new BeatEvent{beat=beat,kind="revive",text="Bất Tử Hoàng Phù"});}
+                    // D2 Kiếm Ý: a damaging blow read right — dodged with a card (not Vô Ảnh Bộ's idle dodge), fully blocked,
+                    // or traded and survived — gives +1 (max 5). 0-damage intents and cancelled blows never count.
+                    if(h.damage>0&&s.yi<YiMax&&((how=="dodge"&&!idle)||how=="block"||(how=="trade"&&s.hp>0)))
+                    {s.yi++;o.yiGain++;Ev(new BeatEvent{beat=beat,kind="yi",amount=s.yi,text="Kiếm Ý"});}
                 }
                 foreach(var ev in o.events)if(ev.beat==0)ev.beat=beat;
                 if(s.hp<=0)break;
