@@ -69,6 +69,10 @@ namespace HoaSon
         public int[] cancel=new int[0];
 
         public BeatEngine(GameData d,Run r,Combat c){data=d;run=r;s=c;}
+        // Học Kiếm (07/11): a scripted fight sets these before Begin(). Given a turn number they return the hand ids /
+        // the enemy blows for that turn, or null to fall back to the normal shuffle / intent roll.
+        public Func<int,string[]> ScriptHand;
+        public Func<int,List<BeatHit>> ScriptHits;
 
         // --------------------------------------------------------------------------- card table
         // Heavy cards that only exist in the 5-beat frame (registered into GameData at load)
@@ -116,6 +120,8 @@ namespace HoaSon
                 default:t.dmg=4;t.bp=2;break;
             }
             if(t.kind=="dodge"||t.kind=="def")t.defend=true;
+            // 09/11: mọi lá vàng (nhóm Khí) đều tốn đúng 1 Nội Lực và chiếm 1 Nhịp → lá không ghi số ở góc; Điều Tức/Tụ Khí tốn 1 cộng 2 (lời 1)
+            if(GoldCard(id))t.cost=1;
             if(up)
             {
                 if(t.dmg>0)t.dmg+=t.hits>1?1:Math.Max(2,t.dmg/3);
@@ -141,6 +147,7 @@ namespace HoaSon
             if(t.beats>=2&&ItemsV3.Count(act,39)>0)t.beats=Math.Max(1,t.beats-1); // Thời Sa Lậu
             return t;
         }
+        public static bool GoldCard(string id){return id=="dieu"||id=="tu"||id=="tinh"||id=="tamnhan"||id=="kiemkhi";}
         public static string Text(string id,bool up)
         {
             var t=Stat(id,up);var parts=new List<string>();
@@ -238,11 +245,19 @@ namespace HoaSon
             if(eyeUsed)s.draw.RemoveAll(c=>c.id=="tamnhan");
             for(int i=s.draw.Count-1;i>0;i--){int j=Dice.Next(ref s.rng,i+1);var t=s.draw[i];s.draw[i]=s.draw[j];s.draw[j]=t;}
             for(int i=0;i<HandSize&&s.draw.Count>0;i++){s.hand.Add(s.draw[0]);s.draw.RemoveAt(0);}
+            var scripted=ScriptHand!=null?ScriptHand(turn):null;
+            if(scripted!=null)
+            {
+                s.draw.AddRange(s.hand);s.hand.Clear();
+                foreach(var id in scripted){var c=s.draw.FirstOrDefault(x=>x.id==id);if(c!=null)s.draw.Remove(c);else c=new Card(id);s.hand.Add(c);}
+            }
             act=ItemsV3.Active(data,run);
             int f=BaseFrame+C(30)+2*C(47)+(turn==1?C(47):0)-C(54)-C(58);
             HiddenBeat=C(61)>0;
             Frame=Mathf.Clamp(f,3,8)+(HiddenBeat?1:0);
             RollIntents();
+            var scriptedHits=ScriptHits!=null?ScriptHits(turn):null;
+            if(scriptedHits!=null){hits.Clear();hits.AddRange(scriptedHits.Where(h=>h.beat>=1&&h.beat<=Frame&&h.enemy<s.enemies.Count));}
             revealed=false;
             Log("— Lượt "+turn+" —");
         }

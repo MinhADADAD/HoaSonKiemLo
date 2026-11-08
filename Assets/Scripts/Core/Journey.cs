@@ -7,7 +7,7 @@ namespace HoaSon
 {
     [Serializable] public class Meta
     {
-        public int runs,bosses,victories,ascension;
+        public int runs,bosses,victories,ascension,tutorial; // tutorial: 1 = Học Kiếm finished once
     }
     public class Journey
     {
@@ -18,7 +18,8 @@ namespace HoaSon
         // Khung 5 Nhịp: when on, combat runs on BeatEngine (sharing battle.s as its state).
         public BeatEngine beat;
         public string fightNote=""; // shown as a banner when the 5-beat combat screen opens (Huyết Tế Đao, Bút Khắc Ấn)
-        public static bool BeatMode{get{try{return PlayerPrefs.GetInt("beat5",1)==1;}catch{return true;}}set{try{PlayerPrefs.SetInt("beat5",value?1:0);}catch{}}}
+        public static bool ForceBeat; // Học Kiếm always runs on the 5-beat frame, whatever the setting
+        public static bool BeatMode{get{if(ForceBeat)return true;try{return PlayerPrefs.GetInt("beat5",1)==1;}catch{return true;}}set{try{PlayerPrefs.SetInt("beat5",value?1:0);}catch{}}}
         public Meta meta=new Meta();
         public string screen="menu",notice="",node="",outcome="";
         public bool bossFight;
@@ -70,6 +71,7 @@ namespace HoaSon
         }
         public bool Load()
         {
+            QuitTutorial();
             try
             {
                 if(!File.Exists(SavePath))return false;
@@ -97,6 +99,7 @@ namespace HoaSon
         }
         public void New(int seed=0)
         {
+            QuitTutorial();
             if(seed==0)seed=(int)(DateTime.UtcNow.Ticks&0x7fffffff);
             if(seed==0)seed=12345;
             run=new Run
@@ -387,6 +390,12 @@ namespace HoaSon
         public void CheckCombat()
         {
             if(screen!="combat")return;
+            if(tutorial!=null)
+            {
+                if(battle.s.hp<=0){battle.s.hp=30;beat.Log("Học Kiếm: sư huynh đỡ bạn dậy, hồi 30 Sinh lực.");}
+                if(battle.s.enemies.All(e=>e.hp<=0)){tutorial.won=true;meta.tutorial=1;SaveMeta();ForceBeat=false;screen="tutorial_end";}
+                return;
+            }
             if(battle.s.hp<=0)
             {
                 var charm=run.gear.FirstOrDefault(g=>g.id=="amulet"&&g.x>=0);
@@ -763,6 +772,29 @@ namespace HoaSon
             outcome=victory?"KIẾM LỘ VIÊN THÀNH":"KIẾM CHƯA TẬN Ý";
             screen="end";
         }
+        // ------------------------------------------------------------------ Học Kiếm (tutorial)
+        public Tutorial tutorial;
+        public void StartTutorial()
+        {
+            tutorial=new Tutorial();
+            ForceBeat=true;
+            run=new Run{seed=7,rng=7,balance=data.balance.profiles.First(p=>p.id=="normal").Copy(),layout=2,active=false};
+            run.deck=new[]{"hoanh","hoanh","truc","truc","thuong","diem","ha","tan","thoai","thoai","bo","gat","gat","hoi","dieu","dieu"}.Select(x=>new Card(x)).ToList();
+            run.gear.Clear();
+            node="combat";bossFight=false;hardElite=false;bonusSilver=0;fightNote="";notice="";
+            battle=new CombatEngine(data,run,CombatEngine.Start(data,run,new[]{Tutorial.Foe}));
+            beat=new BeatEngine(data,run,battle.s){ScriptHand=Tutorial.Hand,ScriptHits=Tutorial.Hits};
+            beat.Begin();
+            foreach(var e in battle.s.enemies){e.maxHp=e.hp=Tutorial.FoeHp;}
+            beat.Log("Học Kiếm: luyện với "+data.Enemy(Tutorial.Foe).name+". Làm theo khung hướng dẫn.");
+            screen="combat";
+        }
+        public void QuitTutorial()
+        {
+            if(tutorial==null&&!ForceBeat)return;
+            tutorial=null;ForceBeat=false;
+            if(run!=null&&!run.active){run=null;battle=null;beat=null;}
+        }
         public bool Pay(int n)
         {
             if(run.silver<n)
@@ -783,5 +815,78 @@ namespace HoaSon
             notice="Đã mua. Còn "+run.silver+" Bạc.";
             return true;
         }
+    }
+
+    // Học Kiếm (07/11): one scripted sparring fight that teaches the 5-beat frame step by step. Turns 1–4 have a fixed
+    // hand and fixed enemy blows; from turn 5 the fight is a normal one until the sparring partner falls.
+    public class Tutorial
+    {
+        public const string Foe="bandit";
+        public const int FoeHp=100,ScriptedTurns=4;
+        public class Step
+        {
+            public int turn;public string title,text,focus;
+            public bool manual,exec,free;                          // manual: "Tiếp" button · exec: wait for Xuất Chiêu · free: info, hides on "Đã hiểu"
+            public Func<BeatEngine,BeatEngine.Outcome,bool> done;  // action steps: advance once true
+        }
+        public int index;public bool won,hidden;
+        public readonly List<Step> steps=new List<Step>();
+        public Step Current{get{return index<steps.Count?steps[index]:null;}}
+        static readonly string[][] hands=
+        {
+            new[]{"truc","gat","hoanh","thoai","truc","dieu","tan"},
+            new[]{"tan","truc","thoai","gat","diem","hoi","dieu"},
+            new[]{"thoai","gat","truc","diem","hoanh","tan","hoi"},
+            new[]{"dieu","kiemkhi","kiemkhi","tan","truc","gat","ha"},
+        };
+        static readonly int[][] blows={new[]{2,7},new[]{4,9},new[]{1,8,4,7},new[]{5,9}}; // beat, damage pairs
+        public static string[] Hand(int turn){return turn>=1&&turn<=ScriptedTurns?hands[turn-1]:null;}
+        public static List<BeatHit> Hits(int turn)
+        {
+            if(turn<1||turn>ScriptedTurns)return null;
+            var b=blows[turn-1];var list=new List<BeatHit>();
+            for(int i=0;i+1<b.Length;i+=2)list.Add(new BeatHit{enemy=0,beat=b[i],damage=b[i+1],kind="attack",name=b[i+1]>=9?"Đoản kiếm":"Áp sát"});
+            return list;
+        }
+        // a blow on this beat is fully read: dodged, fully blocked, or cancelled by Thất Thế
+        public static bool Defended(BeatEngine.Outcome o,int beat){return o!=null&&o.events.Any(e=>e.beat==beat&&(e.kind=="block"||e.kind=="dodge"||e.kind=="cancel"));}
+        static int Swords(BeatEngine b){return b.plan.Count(p=>p.card!=null&&b.Stat(p.card).dmg>0);}
+        Step S(int turn,string focus,string title,string text){var st=new Step{turn=turn,focus=focus,title=title,text=text,manual=true};steps.Add(st);return st;}
+        Step Do(int turn,string focus,string title,string text,Func<BeatEngine,BeatEngine.Outcome,bool> done){var st=new Step{turn=turn,focus=focus,title=title,text=text,done=done};steps.Add(st);return st;}
+        Step Go(int turn,string text){var st=new Step{turn=turn,focus="exec",title="Xuất Chiêu",text=text,exec=true};steps.Add(st);return st;}
+        public Tutorial()
+        {
+            // turn 1 · read the enemy, defend on its beat, strike on free beats
+            S(1,"timeline","Khung 5 Nhịp","Mỗi lượt diễn ra trong 5 Nhịp, chạy từ trái sang phải. Hàng trên là đòn của địch, hàng dưới là chỗ bạn đặt lá bài.");
+            S(1,"beat2","Đọc đòn địch","Hắc Y Võ Giả sẽ chém <b>7 sát thương ở Nhịp 2</b>. Đòn địch luôn hiện trước, nên bạn biết chính xác phải thủ ở đâu.");
+            Do(1,"beat2","Thủ đúng nhịp","Kéo lá <b>Gạt Kiếm</b> (Thủ, đỡ 7) thả vào <b>Nhịp 2</b>. Vòng sau ấn địch chuyển <color=#7CE08A>xanh</color> nghĩa là đỡ trọn.",(b,o)=>Defended(o,2));
+            Do(1,"timeline","Đánh ở nhịp trống","Kéo <b>Trực Thứ</b> và <b>Hoành Trảm</b> (chiếm 2 nhịp) vào các nhịp còn trống. Nhịp nào để trống là đứng yên.",(b,o)=>Swords(b)>=2);
+            S(1,"forecast","Xem trước kết quả","Dòng <b>Dự kiến</b> cho biết lượt này bạn gây bao nhiêu và nhận bao nhiêu. Muốn đổi ý thì bấm vào lá trên khung để gỡ nó về tay.");
+            Go(1,"Bấm <b>XUẤT CHIÊU</b> (hoặc Enter) để chạy hết 5 nhịp.");
+            // turn 2 · kiếm pháp
+            S(2,"move","Kiếm pháp","Đặt các lá <b>liền nhau, đúng thứ tự</b> sẽ thành kiếm pháp, nổ ở lá cuối với sát thương thưởng. Bạn đã học <b>Thanh Phong Nhập Cốc</b>: Tấn Bộ → Trực Thứ.");
+            Do(2,"timeline","Ghép Thanh Phong","Đặt <b>Tấn Bộ</b> vào Nhịp 1, rồi <b>Trực Thứ</b> ngay sau ở Nhịp 2. Khung phía trên khung nhịp sẽ hiện tên chiêu.",(b,o)=>b.Moves().Any(m=>m.move.id=="thanh"));
+            Do(2,"beat4","Đừng quên thủ","Địch chém <b>9 ở Nhịp 4</b>. Đặt <b>Thoái Bộ</b> (Né) vào Nhịp 4 để né trọn đòn.",(b,o)=>Defended(o,4));
+            Go(2,"Nhịp còn trống thì thêm Điểm Kiếm hoặc Hồi Kiếm. Xong thì bấm <b>XUẤT CHIÊU</b>.");
+            // turn 3 · Kiếm Ý
+            S(3,"yi","Kiếm Ý","Mỗi lần <b>né bằng lá né</b>, <b>đỡ trọn</b>, hoặc <b>trần đòn mà vẫn sống</b>, bạn nhận 1 Kiếm Ý (tối đa 5). Kiếm pháp gây sát thương kế tiếp được <b>+15% mỗi điểm</b>, rồi tiêu hết.");
+            Do(3,"timeline","Thủ cả hai đòn","Địch đánh ở <b>Nhịp 1</b> và <b>Nhịp 4</b>. Thủ cả hai (Thoái Bộ, Gạt Kiếm) để nhận thêm 2 Kiếm Ý: số xanh hiện cạnh hạt Kiếm Ý.",(b,o)=>Defended(o,1)&&Defended(o,4));
+            Go(3,"Lấp nhịp trống bằng lá kiếm, rồi bấm <b>XUẤT CHIÊU</b>.");
+            // turn 4 · Nội Lực
+            S(4,"qi","Nội Lực","Vòng vàng là <b>Nội Lực</b>, đầy lại mỗi lượt. <b>Lá vàng</b> (khung vàng) không ghi số ở góc: luôn chiếm <b>1 Nhịp</b> và tốn <b>1 Nội Lực</b>. <b>Kiếm Khí</b> đánh 9 và xuyên giáp. <b>Điều Tức</b> tốn 1 nhưng cộng 2 (lời 1).");
+            Do(4,"hand","Dùng Kiếm Khí","Đặt <b>cả 2 lá Kiếm Khí</b> lên khung. Vòng Nội Lực trừ dần theo lá bạn đặt.",(b,o)=>b.plan.Count(p=>p.card!=null&&p.card.id=="kiemkhi")>=2);
+            Go(4,"Địch chém <b>9 ở Nhịp 5</b>: thủ ở đó. Rồi bấm <b>XUẤT CHIÊU</b>.");
+            // from turn 5 · free play
+            steps.Add(new Step{turn=5,focus="",title="Tự đánh",text="Từ giờ tay bài và đòn địch là ngẫu nhiên như trận thật. Hạ Hắc Y Võ Giả để hoàn thành Học Kiếm.",free=true});
+        }
+        // skip action steps already satisfied (e.g. the player placed the card before reading the hint)
+        public void Update(BeatEngine b,BeatEngine.Outcome o)
+        {
+            while(Current!=null&&Current.turn<b.turn)index++;
+            while(Current!=null&&Current.done!=null&&Current.done(b,o))index++;
+        }
+        public void Next(){if(Current!=null&&!Current.exec)index++;}
+        public bool CanExecute(BeatEngine b){var c=Current;return c==null||c.exec||c.free||c.turn>b.turn;}
+        public void Executed(int turn){while(Current!=null&&Current.turn<=turn)index++;hidden=false;}
     }
 }

@@ -73,7 +73,11 @@ namespace HoaSon.UI
                 var b=K.Button(screenLayer,packs[i],x+36+i*212,y+200,200,58,game.pack==i?Btn.Jade:Btn.Dark,()=>{game.pack=k;Dirty();},unlocked,20);
                 Tip.Attach(b.gameObject,packs[i]+"|"+packTips[i]+(unlocked?"":"\n<color=#A8322A>Chưa mở khóa.</color>"));
             }
-            K.Button(screenLayer,"HẠ SƠN",x+36,y+290,628,92,Btn.Red,()=>{int seed;int.TryParse(seedText,out seed);game.New(seed);Dirty();},true,40);
+            K.Button(screenLayer,"HẠ SƠN",x+36,y+290,408,92,Btn.Red,()=>{int seed;int.TryParse(seedText,out seed);game.New(seed);Dirty();},true,40);
+            // Học Kiếm (07/11): a scripted sparring fight that teaches the 5-beat frame; pulses until finished once
+            var learn=K.Button(screenLayer,"HỌC KIẾM",x+456,y+290,208,92,game.meta.tutorial==0?Btn.Gold:Btn.Jade,()=>{game.StartTutorial();Dirty();},true,28);
+            if(game.meta.tutorial==0){learn.gameObject.AddComponent<Pulse>();K.Txt(screenLayer,"Mới chơi? Bắt đầu ở đây",x+456,y+262,208,24,15,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.2f);}
+            Tip.Attach(learn.gameObject,"Học Kiếm|Trận luyện tập có hướng dẫn từng bước (khoảng 5 phút): đọc đòn địch, thủ đúng nhịp, ghép kiếm pháp, Kiếm Ý, Nội Lực. Không ảnh hưởng hành trình đang lưu.");
             bool hasSave=System.IO.File.Exists(game.SavePath);
             K.Button(screenLayer,"Tiếp tục",x+36,y+398,150,62,Btn.Paper,()=>{if(game.Load())Dirty();},hasSave,21);
             K.Button(screenLayer,"Cách chơi",x+194,y+398,150,62,Btn.Paper,()=>OpenOverlay("help"),true,21);
@@ -89,6 +93,9 @@ namespace HoaSon.UI
             input.onValueChanged.AddListener(v=>seedText=v);
             K.Txt(screenLayer,"Kiếm Các · "+game.meta.runs+" hành trình · "+game.meta.bosses+" thủ lĩnh · "+game.meta.victories+" chiến thắng",x+320,y+472,360,34,15,Art.Muted,TextAnchor.MiddleRight,Art.Light);
             if(game.notice!="")K.Txt(screenLayer,game.notice,x,y+530,700,30,18,Art.Gold,TextAnchor.MiddleLeft,Art.Light,1);
+            // Ngôn ngữ (09/11): quick switch on the title screen
+            K.Button(screenLayer,"Tiếng Việt",1560,28,170,50,!Loc.En?Btn.Jade:Btn.Dark,()=>{Loc.En=false;Dirty();},true,18);
+            K.Button(screenLayer,"English",1740,28,150,50,Loc.En?Btn.Jade:Btn.Dark,()=>{Loc.En=true;Dirty();},true,18);
         }
 
         // ------------------------------------------------------------- REWARD (one group at a time: items, then cards)
@@ -480,7 +487,7 @@ namespace HoaSon.UI
             if(roll>=1&&!win){Dirty();return;}   // invalid stake
             wheelSpinning=true;Sfx.Play("draw");
             SpinNeedle(needle,roll,()=>{
-                if(pct){pct.text=win?"TRÚNG!":"TRƯỢT";pct.color=win?Art.Hex(0x7FE08A):Art.Hex(0xFF6A5A);}
+                if(pct){pct.text=Loc.T(win?"TRÚNG!":"TRƯỢT");pct.color=win?Art.Hex(0x7FE08A):Art.Hex(0xFF6A5A);}
                 Sfx.Play(win?"win":"hurt");if(win)Flash(new Color(.4f,1f,.5f,.25f),.5f);
                 Tw.After(1.3f,()=>{wheelSpinning=false;
                     if(win){CloseOverlay();Banner("Lĩnh hội: "+m.name,Art.Bright,.8f);}
@@ -516,7 +523,7 @@ namespace HoaSon.UI
                     game.Event(true);float roll=game.lastRoll;string note=game.notice;
                     float acc=0;int hit=segs.Length-1;for(int k=0;k<segs.Length;k++){acc+=segs[k].p;if(roll<acc){hit=k;break;}}
                     SpinNeedle(needle,roll,()=>{
-                        if(mid){mid.text=segs[hit].label;mid.color=segs[hit].mood>0?Art.Hex(0x7FE08A):segs[hit].mood<0?Art.Hex(0xFF6A5A):Art.Bright;}
+                        if(mid){mid.text=Loc.T(segs[hit].label);mid.color=segs[hit].mood>0?Art.Hex(0x7FE08A):segs[hit].mood<0?Art.Hex(0xFF6A5A):Art.Bright;}
                         Sfx.Play(segs[hit].mood>0?"win":segs[hit].mood<0?"hurt":"coin");
                         if(segs[hit].mood>0)Flash(new Color(.4f,1f,.5f,.25f),.5f);
                         Tw.After(.9f,()=>{wheelSpinning=false;evResult=note;BuildOverlay();});

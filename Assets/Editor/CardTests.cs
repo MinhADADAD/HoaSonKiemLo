@@ -229,6 +229,76 @@ public static class BeatTests
             Journey.BeatMode=was;
             Check(beat==10&&legacy==5,"hạ thủ lĩnh: +10 Sinh lực tối đa ở 5 Nhịp, chế độ cũ giữ +5");
         }
+        // ---- Học Kiếm (07/11) ----------------------------------------------------------------------
+        {
+            var j=NewJourney(5);bool hadSave=System.IO.File.Exists(j.SavePath);
+            bool was=Journey.BeatMode;Journey.BeatMode=false;
+            j.StartTutorial();
+            var b=j.beat;var t=j.tutorial;
+            Check(j.screen=="combat"&&Journey.BeatMode&&b!=null,"Học Kiếm luôn chạy Khung 5 Nhịp kể cả khi tắt trong Cài đặt");
+            Check(b.s.hand.Select(c=>c.id).SequenceEqual(Tutorial.Hand(1))&&b.hits.Count==1&&b.hits[0].beat==2&&b.hits[0].damage==7&&b.s.enemies[0].hp==Tutorial.FoeHp,"Học Kiếm lượt 1: tay bài và đòn địch đúng kịch bản");
+            Check(!t.CanExecute(b),"Học Kiếm: chưa cho Xuất Chiêu khi chưa tới bước đó");
+            System.Action<string,int> put=(id,at)=>{int i=b.s.hand.FindIndex(c=>c.id==id);if(i<0||!b.Place(i,at))throw new System.Exception("tutorial: cannot place "+id+" at "+at+": "+(i<0?"not in hand":b.CanPlace(i,at)));};
+            System.Action advance=()=>{for(int g=0;g<40&&!t.CanExecute(b);g++){if(t.Current.manual)t.Next();else t.Update(b,b.Preview());}};
+            string[][] plan={new[]{"gat:2","truc:1","hoanh:3","truc:5"},new[]{"tan:1","truc:2","thoai:4","diem:3","hoi:5"},new[]{"thoai:1","gat:4","truc:2","diem:3","hoi:5"},new[]{"kiemkhi:1","kiemkhi:2","truc:3","tan:4","gat:5"}};
+            for(int turn=1;turn<=4&&j.screen=="combat";turn++)
+            {
+                Check(b.s.hand.Select(c=>c.id).SequenceEqual(Tutorial.Hand(turn)),"Học Kiếm lượt "+turn+": tay bài đúng kịch bản");
+                foreach(var pl in plan[turn-1]){var sp=pl.Split(':');put(sp[0],int.Parse(sp[1]));}
+                t.Update(b,b.Preview());
+                advance();
+                Check(t.CanExecute(b)&&t.Current.turn==turn&&t.Current.exec,"Học Kiếm lượt "+turn+": làm đúng thì tới bước Xuất Chiêu");
+                if(turn==3)Check(b.Preview().yiGain==2,"Học Kiếm lượt 3: thủ hai đòn được +2 Kiếm Ý");
+                b.Execute();t.Executed(turn);j.CheckCombat();
+            }
+            int extra=0;
+            for(;extra<30&&j.screen=="combat";extra++)
+            {
+                for(int i=0;i<b.s.hand.Count;)if(b.Stat(b.s.hand[i]).dmg>0&&b.CanPlace(i)=="")b.Place(i);else i++;
+                b.Execute();t.Executed(b.turn-1);j.CheckCombat();
+            }
+            Debug.Log("Học Kiếm: xong sau "+(4+extra)+" lượt");
+            Check(j.screen=="tutorial_end"&&j.meta.tutorial==1&&!Journey.ForceBeat,"Học Kiếm: hạ đối thủ thì sang màn hoàn thành và ghi nhớ đã học (sau "+(4+extra)+" lượt)");
+            Check(4+extra<=7,"Học Kiếm kết thúc trong 7 lượt khi làm theo hướng dẫn");
+            Check(System.IO.File.Exists(j.SavePath)==hadSave,"Học Kiếm không ghi đè bản lưu hành trình");
+            j.QuitTutorial();Journey.BeatMode=was;
+            Check(j.tutorial==null&&j.run==null,"thoát Học Kiếm dọn sạch trận luyện tập");
+        }
+        // ---- Lá vàng (09/11): mọi lá nhóm Khí tốn đúng 1 Nội Lực, chiếm 1 Nhịp -------------------------------
+        {
+            bool ok=true;foreach(var c in d.cards.Where(c=>c.group=="Khí"))foreach(bool up in new[]{false,true}){var t=BeatEngine.Stat(c.id,up);if(t.cost!=1||t.beats!=1||!BeatEngine.GoldCard(c.id))ok=false;}
+            Check(ok,"lá vàng: cả 5 lá nhóm Khí tốn 1 Nội Lực, 1 Nhịp (cả bản nâng cấp)");
+            var dt=BeatEngine.Stat("dieu",false);Check(dt.qi-dt.cost==1,"lá vàng: Điều Tức tốn 1 cộng 2, lời 1 Nội Lực");
+        }
+        // ---- Ngôn ngữ (09/11) ------------------------------------------------------------------------
+        {
+            bool wasEn=Loc.En;
+            var vn=new System.Text.RegularExpressions.Regex("[ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵÀÁẢÃẠÈÉẺẼẸÌÍỈĨỊÒÓỎÕỌÙÚỦŨỤỲÝỶỸỴ]");
+            System.Func<string,string> left=x=>{var t=Loc.T(x);return Loc.Leftover(t)?t:null;};
+            Loc.En=false;
+            Check(Loc.T("Không đủ Bạc.")=="Không đủ Bạc.","tiếng Việt: chữ giữ nguyên");
+            Loc.En=true;
+            Check(Loc.Count>1300,"tiếng Anh: nạp bảng dịch ("+Loc.Count+" mục)");
+            Check(Loc.T("Không đủ Bạc.")=="Not enough Silver.","tiếng Anh: câu trọn vẹn");
+            Check(Loc.T("Dự kiến: gây <color=#FFD35A>12</color> · nhận <color=#FF7A6A>7</color>")=="Forecast: deal <color=#FFD35A>12</color> · take <color=#FF7A6A>7</color>","tiếng Anh: câu ghép có số ở giữa");
+            Check(Loc.T("KIẾM · XUYÊN GIÁP")=="SWORD · PIERCE","tiếng Anh: chữ in hoa ghép từ dữ liệu");
+            var bad=Loc.Keys.Select(left).Where(x=>x!=null).ToList();
+            Check(bad.Count==0,"tiếng Anh: mọi mục trong bảng dịch hết chữ Việt"+(bad.Count>0?" — còn: "+bad[0]:""));
+            var shown=new System.Collections.Generic.List<string>();
+            foreach(var c in d.cards){shown.Add(c.name);shown.Add(c.group);shown.Add(BeatEngine.Text(c.id,false));shown.Add(BeatEngine.Text(c.id,true));}
+            foreach(var m in d.moves){shown.Add(m.name);shown.Add(BeatEngine.MoveEffect(m));}
+            foreach(var e in d.enemies){shown.Add(e.name);foreach(var it in e.intents)shown.Add(it.name);}
+            foreach(var ch in d.chapters){shown.Add(ch.name);shown.Add(ch.story);}
+            foreach(var it in d.items){shown.Add(it.name);shown.Add(it.description);}
+            var miss=shown.Where(x=>!string.IsNullOrEmpty(x)).Select(left).Where(x=>x!=null).Distinct().ToList();
+            Check(miss.Count==0,"tiếng Anh: tên/mô tả thẻ, kiếm pháp, địch, chương, vật phẩm hiển thị hết chữ Việt"+(miss.Count>0?" — "+miss.Count+" chỗ, vd: "+miss[0]:""));
+            Check(Loc.T("Dạ Vô Cực")=="Da Vo Cuc"&&Loc.T("Lạc Thanh Phong")=="Lac Thanh Phong","tiếng Anh: tên riêng bỏ dấu");
+            var ej=new Journey(d,System.IO.Path.Combine(System.IO.Path.GetTempPath(),"hoason-loc-test"));var evBad=new System.Collections.Generic.List<string>();
+            for(int i=0;i<Journey.EventCount;i++)foreach(bool acc in new[]{true,false}){ej.New(4400+i);ej.run.silver=200;ej.run.chapter=2;ej.Map();ej.screen="event";ej.node="event";ej.eventIndex=i;
+                try{ej.Event(acc);}catch{}var t=left(ej.notice??"");if(t!=null)evBad.Add(t);var w=Journey.EventWheel(i);if(w!=null)foreach(var sg in w){var u=left(sg.label);if(u!=null)evBad.Add(u);}}
+            Check(evBad.Count==0,"tiếng Anh: kết quả 19 kỳ ngộ và vòng quay hết chữ Việt"+(evBad.Count>0?" — vd: "+evBad[0]:""));
+            Loc.En=wasEn;
+        }
         Debug.Log("5-beat checks passed: "+passed);
         System.Console.WriteLine("5-beat checks passed: "+passed);
     }

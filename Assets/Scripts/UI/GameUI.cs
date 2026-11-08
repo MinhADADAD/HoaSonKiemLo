@@ -98,6 +98,7 @@ namespace HoaSon.UI
                 case "mentor":BuildTop();BuildMentor();break;
                 case "event":BuildTop();BuildEvent();break;
                 case "end":BuildEnd();break;
+                case "tutorial_end":BuildTutorialEnd();break;
                 default:BuildTop();BuildMap();break;
             }
             if(overlay!="")BuildOverlay();
@@ -267,9 +268,13 @@ namespace HoaSon.UI
             var body=K.Txt(root,compact?CardTextShort(card):CardText(card),34*s,290*s,232*s,100*s,bodyMax,Art.Ink,TextAnchor.MiddleCenter,Art.Body);
             body.resizeTextForBestFit=true;body.resizeTextMaxSize=bodyMax;body.resizeTextMinSize=Mathf.Max(6,Mathf.RoundToInt(10*s));
             if(d.rarity=="rare")K.Img(root,Art.UI("dot"),w/2-7*s,238*s,14*s,14*s,Art.Hex(0x4F8FD0));
-            var orb=K.Img(root,Art.UI("orb_beat"),-8*s,-8*s,62*s,62*s);
-            string beatsTxt=Journey.BeatMode?ShownBeats(card).ToString():card.id=="tamnhan"?"0":"1";
-            K.Txt(orb.transform,beatsTxt,0,0,62*s,62*s,Mathf.RoundToInt(30*s),Art.Ink,TextAnchor.MiddleCenter,Art.Title);
+            // 09/11: lá vàng (nhóm Khí) không ghi số — luôn 1 Nhịp, tốn 1 Nội Lực (xem hướng dẫn); lá khác giữ vòng số Nhịp như cũ
+            if(!(Journey.BeatMode&&BeatEngine.GoldCard(card.id)))
+            {
+                var orb=K.Img(root,Art.UI("orb_beat"),-8*s,-8*s,62*s,62*s);
+                string beatsTxt=Journey.BeatMode?ShownBeats(card).ToString():card.id=="tamnhan"?"0":"1";
+                K.Txt(orb.transform,beatsTxt,0,0,62*s,62*s,Mathf.RoundToInt(30*s),Art.Ink,TextAnchor.MiddleCenter,Art.Title);
+            }
             if(!string.IsNullOrEmpty(badge)&&aura.HasValue)
             {
                 var tag=K.Img(root,Art.UI("btn_dark",30),w/2-78*s,-30*s,156*s,40*s,null,true,3f);
@@ -324,7 +329,7 @@ namespace HoaSon.UI
             K.Panel(peekRoot,"panel_paper",dx,dy,pw,ch);
             K.Title(peekRoot,d.name+(card.upgraded?"+":""),dx+20,dy+14,pw-40,44,32,Art.Red,TextAnchor.MiddleLeft);
             string rar=d.rarity=="rare"?"<color=#4F8FD0>Hiếm</color>":d.rarity=="starter"?"Khởi đầu":"Thường";
-            K.Txt(peekRoot,d.group+" · "+d.keyword+" · "+rar+(Journey.BeatMode?"":" · "+d.stance+" Thế")+" · "+(Journey.BeatMode?ShownBeats(card).ToString():card.id=="tamnhan"?"0":"1")+" Nhịp",dx+20,dy+58,pw-40,26,16,Art.Hex(0x6A5030),TextAnchor.MiddleLeft,Art.Heavy);
+            K.Txt(peekRoot,d.group+" · "+d.keyword+" · "+rar+(Journey.BeatMode?"":" · "+d.stance+" Thế")+" · "+(Journey.BeatMode?ShownBeats(card).ToString():card.id=="tamnhan"?"0":"1")+" Nhịp"+(Journey.BeatMode?QiNote(card):""),dx+20,dy+58,pw-40,26,16,Art.Hex(0x6A5030),TextAnchor.MiddleLeft,Art.Heavy);
             var lines=new List<string>();
             if(Journey.BeatMode)
             {
@@ -336,7 +341,8 @@ namespace HoaSon.UI
                 lines.Add("<b>Tán Thức</b> (đánh riêng)\n"+(card.upgraded&&d.textUp!=""?d.textUp:d.text));
                 if(!card.upgraded&&d.textUp!="")lines.Add("<b>Khi nâng cấp</b>\n"+d.textUp);
             }
-            if(d.imprint!="")lines.Add("<b>Ấn</b> (khi nằm trong kiếm pháp)\n<color=#7A4A10>"+d.imprint+"</color>");
+            if(d.imprint!=""&&!Journey.BeatMode)lines.Add( // C2 (09/11): "Ấn" chỉ có ở hệ cũ; BeatEngine không đọc imprint
+                "<b>Ấn</b> (khi nằm trong kiếm pháp)\n<color=#7A4A10>"+d.imprint+"</color>");
             var learned=game.run!=null?game.run.learned:new List<string>();
             var moves=data.moves.Where(m=>m.slots.Any(sl=>sl.Split('|').Contains(card.id))).ToList();
             if(moves.Count>0)
@@ -367,6 +373,7 @@ namespace HoaSon.UI
             return string.IsNullOrEmpty(t)?d.description:t;
         }
         // beats as they will really be placed (items such as Thời Sa Lậu change them)
+        static string QiNote(Card c){var t=BeatEngine.Stat(c.id,c.upgraded);return t.cost>0?" · tốn "+t.cost+" Nội Lực":t.kind=="qi"&&t.qi>0?" · +"+t.qi+" Nội Lực":"";}
         int ShownBeats(Card c)
         {
             if(game.beat!=null)return game.beat.Beats(c);

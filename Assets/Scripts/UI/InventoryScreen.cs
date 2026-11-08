@@ -49,7 +49,7 @@ namespace HoaSon.UI
                 if(it.tag=="sword")K.Txt(box.transform,g.rotated?"◀ nối":"▲ nối",6,4,90,24,15,Art.Red,TextAnchor.MiddleLeft,Art.Heavy);
                 bool boosted=Inventory.Boosted(data,r,g),inSet=it.sect!=""&&Inventory.SetActive(data,r,it.sect)&&r.gear.Any(o=>o!=g&&o.x>=0&&data.Item(o.id).sect==it.sect&&Inventory.Touch(data,g,o));
                 if(boosted)K.Txt(box.transform,"✦",z.x*Cell-46,2,32,30,24,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
-                if(inSet)K.Txt(box.transform,"BỘ",4,z.y*Cell-40,50,24,14,Art.Jade,TextAnchor.MiddleLeft,Art.Heavy,1.2f);
+                if(inSet)K.Txt(box.transform,Loc.En?"SET":"BỘ",4,z.y*Cell-40,50,24,14,Art.Jade,TextAnchor.MiddleLeft,Art.Heavy,1.2f);
                 if(it.tag=="tassel"&&!Inventory.Linked(data,r,g.id))K.Txt(box.transform,"chưa nối",4,z.y*Cell-40,z.x*Cell-20,24,13,Art.Red,TextAnchor.MiddleLeft,Art.Heavy,1.2f);
                 if(!invView)SetupDrag(box.gameObject,i);
                 Tip.Attach(box.gameObject,it.name+"|"+Art.ItemLine(it)+"\n"+it.description+(boosted?"\n<color=#C8963E>✦ Được ngọc cường hóa.</color>":"")+(inSet?"\n<color=#3E7A5E>Bộ "+Art.SectName(it.sect)+": "+Art.SetBonus(it.sect)+"</color>":""));

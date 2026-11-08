@@ -1,0 +1,1408 @@
+# Hoa Son Kiem Lo - English UI text. Format: Vietnamese<TAB>English. Generated 2026-11-09.
+Hoành Trảm	Sweeping Slash
+Chém ngang: gây <color=#A8322A>2</color> sát thương lên MỌI địch	Horizontal slash: deal <color=#A8322A>2</color> DMG to ALL enemies
+Chém ngang: gây <color=#A8322A>4</color> sát thương lên MỌI địch	Horizontal slash: deal <color=#A8322A>4</color> DMG to ALL enemies
+20% sát thương chiêu lan sang các địch khác	20% of the combo's DMG splashes to other enemies
+Trực Thứ	Straight Thrust
+Xuyên giáp	Pierce
+Đâm thẳng: gây <color=#A8322A>4</color> sát thương, bỏ qua toàn bộ Đỡ Đòn	Thrust: deal <color=#A8322A>4</color> DMG, ignores all Block
+Đâm thẳng: gây <color=#A8322A>6</color> sát thương, bỏ qua toàn bộ Đỡ Đòn	Thrust: deal <color=#A8322A>6</color> DMG, ignores all Block
+Chiêu xuyên thêm 25% Đỡ Đòn	Combo pierces 25% more Block
+Điểm Kiếm	Pressure Point
+Phong huyệt	Seal Meridian
+Gây <color=#A8322A>2</color>, <color=#8A5A10>4</color> Phá Thế. Ý Đồ hiện tại của mục tiêu giảm 3 sát thương	Deal <color=#A8322A>2</color>, <color=#8A5A10>4</color> Break. Target's current Intent −3 DMG
+Gây <color=#A8322A>2</color>, <color=#8A5A10>4</color> Phá Thế. Ý Đồ hiện tại của mục tiêu giảm 4 sát thương	Deal <color=#A8322A>2</color>, <color=#8A5A10>4</color> Break. Target's current Intent −4 DMG
+Ý Đồ mục tiêu giảm 1 sát thương	Target's Intent −1 DMG
+Thượng Khiêu	Rising Flick
+Hất văng	Knock Away
+Xóa tối đa 10 Đỡ Đòn và mọi Né của mục tiêu, rồi gây <color=#A8322A>3</color>	Remove up to 10 Block and all Dodge from the target, then deal <color=#A8322A>3</color>
+Xóa tối đa 15 Đỡ Đòn và mọi Né của mục tiêu, rồi gây <color=#A8322A>5</color>	Remove up to 15 Block and all Dodge from the target, then deal <color=#A8322A>5</color>
+Xóa Né của mục tiêu trước khi chiêu trúng	Removes the target's Dodge before the combo hits
+Hạ Trảm	Downward Cleave
+Đòn kết	Finisher
+Gây <color=#A8322A>4</color>; gấp đôi nếu mục tiêu Thất Thế hoặc dưới 30% máu	Deal <color=#A8322A>4</color>; doubled if the target is Staggered or below 30% HP
+Gây <color=#A8322A>6</color>; gấp đôi nếu mục tiêu Thất Thế hoặc dưới 30% máu	Deal <color=#A8322A>6</color>; doubled if the target is Staggered or below 30% HP
+Chiêu +30% sát thương lên mục tiêu Thất Thế	Combo +30% DMG vs Staggered targets
+Hồi Kiếm	Returning Blade
+Quay về	Return
+Gây <color=#A8322A>3</color>, nhận <color=#2F4E7A>3</color> Đỡ. Trở lại tay (1 lần mỗi trận	Deal <color=#A8322A>3</color>, gain <color=#2F4E7A>3</color> Block. Returns to hand (once per fight
+Gây <color=#A8322A>4</color>, nhận <color=#2F4E7A>4</color> Đỡ. Trở lại tay (1 lần mỗi trận	Deal <color=#A8322A>4</color>, gain <color=#2F4E7A>4</color> Block. Returns to hand (once per fight
+Hồi Kiếm trở lại tay sau chiêu (1 lần mỗi trận	Returning Blade goes back to hand after the combo (once per fight
+Liên Hoàn Trảm	Chain Slash
+Nhiều nhát	Multi-hit
+3 nhát, mỗi nhát <color=#A8322A>2</color>; nhát trúng địch có Hoa Ấn +1	3 hits of <color=#A8322A>2</color>; +1 per hit on enemies with a Blossom Mark
+4 nhát, mỗi nhát <color=#A8322A>2</color>; nhát trúng địch có Hoa Ấn +1	4 hits of <color=#A8322A>2</color>; +1 per hit on enemies with a Blossom Mark
+Chiêu thêm 1 nhát và +20% sát thương	Combo gets +1 hit and +20% DMG
+Mai Hoa Điểm	Plum Blossom Strike
+Nở hoa	Bloom
+Gieo 1 Hoa Ấn. Mục tiêu đã có 3 Hoa Ấn: nở — mỗi ấn gây 4 rồi mất	Plant 1 Blossom Mark. At 3 Marks the target blooms: each Mark deals 4, then fades
+Gieo 2 Hoa Ấn. Mục tiêu đã có 3 Hoa Ấn: nở — mỗi ấn gây 4 rồi mất	Plant 2 Blossom Marks. At 3 Marks the target blooms: each Mark deals 4, then fades
+Chiêu gieo thêm 1 Hoa Ấn	Combo plants 1 extra Blossom Mark
+Tấn Bộ	Advance Step
+Nhận <color=#2F4E7A>2</color> Đỡ. Đòn tấn công kế tiếp +2 sát thương	Gain <color=#2F4E7A>2</color> Block. Next attack +2 DMG
+Nhận <color=#2F4E7A>2</color> Đỡ. Đòn tấn công kế tiếp +4 sát thương	Gain <color=#2F4E7A>2</color> Block. Next attack +4 DMG
+Mở đầu chuỗi: chiêu +2 sát thương	Opener: combo +2 DMG
+Thoái Bộ	Retreat Step
+Lùi tránh	Fall Back
+Nhận Đỡ bằng 40% sát thương Ý Đồ gần nhất (tối thiểu 3	Gain Block equal to 40% of the nearest Intent's DMG (min 3
+Nhận Đỡ bằng 55% sát thương Ý Đồ gần nhất (tối thiểu 3	Gain Block equal to 55% of the nearest Intent's DMG (min 3
+Chiêu +3 Đỡ Đòn	Combo +3 Block
+Hoành Bộ	Side Step
+Vòng sườn	Flank
+Nhận <color=#2F4E7A>3</color> Đỡ. Đòn kế tiếp lên mục tiêu +50% Phá Thế	Gain <color=#2F4E7A>3</color> Block. Next hit on the target +50% Break
+Nhận <color=#2F4E7A>3</color> Đỡ. Đòn kế tiếp lên mục tiêu +75% Phá Thế	Gain <color=#2F4E7A>3</color> Block. Next hit on the target +75% Break
+Chiêu +3 Phá Thế	Combo +3 Break
+Phi Bộ	Flying Step
+Khinh công	Lightness Skill
+Né đòn trực diện kế tiếp. Rút 1 lá	Dodge the next direct attack. Draw 1
+Né đòn trực diện kế tiếp. Rút 2 lá	Dodge the next direct attack. Draw 2
+Chiêu nhận Né	Combo grants Dodge
+Trụ Bộ	Rooted Stance
+Giữ thế	Hold Ground
+Nhận <color=#2F4E7A>5</color> Đỡ. Đỡ Đòn không hết hạn ở cuối chu kỳ này	Gain <color=#2F4E7A>5</color> Block. Block doesn't expire at the end of this cycle
+Nhận <color=#2F4E7A>7</color> Đỡ. Đỡ Đòn không hết hạn ở cuối chu kỳ này	Gain <color=#2F4E7A>7</color> Block. Block doesn't expire at the end of this cycle
+Đỡ Đòn chiêu tạo ra được giữ qua chu kỳ	Block from the combo carries over to the next cycle
+Thiết Bản Kiều	Iron Bridge
+Ngả người	Lean Back
+Ý Đồ gần nhất còn 1 Nhịp: né luôn đòn đó, kể cả diện rộng. Nếu không: 3 Đỡ	If the nearest Intent is 1 Beat away: dodge it, even AoE. Otherwise: 3 Block
+Ý Đồ gần nhất còn 1 Nhịp: né luôn đòn đó, kể cả diện rộng. Nếu không: 4 Đỡ	If the nearest Intent is 1 Beat away: dodge it, even AoE. Otherwise: 4 Block
+Chiêu 1 Nhịp nhận Né	1-Beat combo grants Dodge
+Gạt Kiếm	Parry
+Chờ đòn	Wait for It
+Nhận <color=#2F4E7A>4</color> Đỡ. Đỡ trọn đòn trực diện kế tiếp: phản 4, +1 Kiếm Ý	Gain <color=#2F4E7A>4</color> Block. Fully block the next direct attack: counter 4, +1 Sword Will
+Nhận <color=#2F4E7A>6</color> Đỡ. Đỡ trọn đòn trực diện kế tiếp: phản 6, +1 Kiếm Ý	Gain <color=#2F4E7A>6</color> Block. Fully block the next direct attack: counter 6, +1 Sword Will
+Đỡ trọn đòn kế tiếp: +1 Kiếm Ý	Fully block the next attack: +1 Sword Will
+Tá Lực	Borrowed Force
+Mượn lực	Redirect
+Nhận <color=#2F4E7A>3</color> Đỡ. Phá Thế bằng 60% sát thương Ý Đồ của mục tiêu	Gain <color=#2F4E7A>3</color> Block. Break equal to 60% of the target's Intent DMG
+Nhận <color=#2F4E7A>3</color> Đỡ. Phá Thế bằng 80% sát thương Ý Đồ của mục tiêu	Gain <color=#2F4E7A>3</color> Block. Break equal to 80% of the target's Intent DMG
+Chiêu +Phá Thế bằng 25% sát thương Ý Đồ mục tiêu	Combo +Break equal to 25% of the target's Intent DMG
+Phá chiêu	Disrupt
+<color=#8A5A10>12</color> Phá Thế. Làm mục tiêu Thất Thế: Ý Đồ hiện tại bị hủy	<color=#8A5A10>12</color> Break. If it Staggers the target, its current Intent is cancelled
+<color=#8A5A10>15</color> Phá Thế. Làm mục tiêu Thất Thế: Ý Đồ hiện tại bị hủy	<color=#8A5A10>15</color> Break. If it Staggers the target, its current Intent is cancelled
+Chiêu làm Thất Thế: sơ hở kéo dài thêm 1 đòn	Combo that Staggers: the opening lasts 1 more hit
+Tứ Lạng Bạt Thiên Cân	Four Ounces, Thousand Pounds
+Ý Đồ kế tiếp của mục tiêu: một nửa sát thương dội về chính nó	Target's next Intent: half its DMG is reflected back
+Ý Đồ kế tiếp của mục tiêu: 60% sát thương dội về chính nó	Target's next Intent: 60% of its DMG is reflected back
+Chiêu +4 Đỡ Đòn	Combo +4 Block
+Điều Tức	Steady Breath
+Hơi thở đều	Even Breath
+2 Nội Lực, -1 Khí Nghịch. Hơi thở đều (Khí Nghịch đang 0): thêm +1 Nội Lực	2 Qi, −1 Backlash. Even Breath (Backlash at 0): +1 more Qi
+2 Nội Lực, -1 Khí Nghịch. Hơi thở đều (Khí Nghịch đang 0): thêm +2 Nội Lực	2 Qi, −1 Backlash. Even Breath (Backlash at 0): +2 more Qi
+Chiêu -1 Khí Nghịch	Combo −1 Backlash
+Tích trễ	Delayed Charge
+1 Nội Lực, +1 Khí Nghịch. Khi một địch hành động kế tiếp: +3 Nội Lực	1 Qi, +1 Backlash. When an enemy acts next: +3 Qi
+1 Nội Lực, +1 Khí Nghịch. Khi một địch hành động kế tiếp: +4 Nội Lực	1 Qi, +1 Backlash. When an enemy acts next: +4 Qi
+Chiêu tốn ít hơn 1 Nội Lực	Combo costs 1 less Qi
+Tĩnh Tâm	Calm Mind
+Tâm lặng	Stillness
+Nhận <color=#2F4E7A>2</color> Đỡ. Xóa 2 Độc hoặc Xuất Huyết, +1 Kiếm Ý	Gain <color=#2F4E7A>2</color> Block. Remove 2 Poison or Bleed, +1 Sword Will
+Nhận <color=#2F4E7A>2</color> Đỡ. Xóa 3 Độc hoặc Xuất Huyết, +1 Kiếm Ý	Gain <color=#2F4E7A>2</color> Block. Remove 3 Poison or Bleed, +1 Sword Will
+Kiếm Khí	Sword Qi
+Không thể né	Undodgeable
+Tốn 1 Nội Lực: gây <color=#A8322A>6</color>, không thể bị Né, xuyên 50% Đỡ	Costs 1 Qi: deal <color=#A8322A>6</color>, can't be Dodged, pierces 50% Block
+Tốn 1 Nội Lực: gây <color=#A8322A>9</color>, không thể bị Né, xuyên 50% Đỡ	Costs 1 Qi: deal <color=#A8322A>9</color>, can't be Dodged, pierces 50% Block
+Chiêu không thể bị Né	Combo can't be Dodged
+Tâm Nhãn	Mind's Eye
+Nhìn thấu	See Through
+0 Nhịp, 1 lần mỗi trận: mục tiêu lộ sơ hở (như Thất Thế). Rút 1 lá	0 Beats, once per fight: the target shows an Opening (like Staggered). Draw 1
+0 Nhịp, 1 lần mỗi trận: mục tiêu lộ sơ hở (như Thất Thế). Rút 2 lá	0 Beats, once per fight: the target shows an Opening (like Staggered). Draw 2
+Rút 1 lá	Draw 1
+Thanh Phong Nhập Cốc	Breeze Into the Valley
+Công	Offense
+1 Kiếm Ý khi mục tiêu không có Đỡ Đòn. Điểm Kiếm: -2 sát thương, +3 Phá Thế	1 Sword Will if the target has no Block. Pressure Point: −2 DMG, +3 Break
+Bạch Vân Hộ Thể	White Cloud Guard
+Đỡ trọn đòn trực diện kế: +1 Kiếm Ý	Fully block the next direct attack: +1 Sword Will
+Mai Ảnh Tam Trùng	Triple Plum Shadow
+Gieo 1 Hoa Ấn; nếu đã có, gieo 2	Plant 1 Blossom Mark; if one is already there, plant 2
+Lạc Nhạn Chuyển Phong	Falling Goose, Turning Wind
+Nhận Né 1. Không né sương độc/diện rộng	Gain 1 Dodge. Doesn't dodge poison mist/AoE
+Tùng Gian Phản Kiếm	Pine Riposte
+Phản 10 sát thương nếu bị đánh trực diện trước hành động kế	Counter 10 DMG if hit by a direct attack before your next action
+Lạc Mai Truy Ảnh	Falling Plum Pursuit
+Tiêu tối đa 3 Hoa Ấn: +4 sát thương/ấn; +20% khi địch dưới 30% máu	Consume up to 3 Blossom Marks: +4 DMG per Mark; +20% vs enemies below 30% HP
+Vân Khích Xuyên Phong	Cloud-Piercing Gale
+Gỡ Né trước đòn đánh; +1 Kiếm Ý nếu gỡ thành công	Strips Dodge before the hit; +1 Sword Will if it does
+Phong Hồi Lộ Chuyển	Wind Returns, Path Turns
+Rút 1; che giấu nhóm chiêu tiếp theo	Draw 1; hides your next combo group
+Mai Vũ Tán Hoa	Plum Rain Scatter
+Phân tán sát thương lên địch còn sống; 26 sát thương khi đơn mục tiêu. Gieo tối đa 2 ấn	Spreads DMG across living enemies; 26 DMG vs a single target. Plants up to 2 Marks
+Vân Hải Tàng Phong	Cloud Sea, Hidden Edge
+1 Khí Nghịch; ẩn nhóm chiêu kế, +15% Phá Thế	1 Backlash; hides your next combo group, +15% Break
+Triều Dương Quán Kiếm	Rising Sun Piercer
+30% Xuyên Kình; +1 Khí Nghịch	30% Pierce; +1 Backlash
+Liên Hoa Phong Đoạn	Lotus Peak Sever
+Phá Thế cao. Một Ý Đồ chỉ bị trì hoãn một lần	High Break. An Intent can only be delayed once
+Ngũ Phong Quy Nhất	Five Peaks as One
+Tuyệt	Ultimate
+Kiếm Tâm. Xét 3 nhóm chiêu gần nhất: 1 nhóm +5 sát thương; 2 nhóm +1 Kiếm Ý; 3 nhóm +20% sát thương, +10 Phá Thế	Sword Heart. Checks your last 3 combo groups: 1 group +5 DMG; 2 groups +1 Sword Will; 3 groups +20% DMG, +10 Break
+Vạn Mai Quy Kiếm	Myriad Plums Return
+Kiếm Tâm. Tiêu toàn bộ Hoa Ấn, +7 sát thương/ấn	Sword Heart. Consumes all Blossom Marks, +7 DMG per Mark
+Triều Dương Phá Vân	Rising Sun Breaks the Clouds
+Kiếm Tâm +4 Nội Lực; không dùng khi Khí Nghịch ≥2	Sword Heart +4 Qi; unusable at Backlash ≥2
+Phản Phong Vô Ngân	Boundless Counterwind
+Kiếm Tâm; cần Ý Đồ trực diện. Phản 30 +50% đỡ đòn, trần 50	Sword Heart; needs a direct Intent. Counter 30 +50% of blocked DMG, cap 50
+Hoa Sơn Thanh Kiếm	Mount Hua Azure Sword
+4 sức mạnh mỗi chiêu. Điểm nối nằm ngay ngoài đầu chuôi (ô phía trên; xoay thành phía trái	+4 power per combo. The link point sits just past the hilt (the cell above; left when rotated
+Khinh Phong Kiếm	Light Breeze Sword
+2 sức mạnh; chiêu 1 Nhịp +2 Đỡ Đòn	+2 power; 1-Beat combos +2 Block
+Trầm Phong Kiếm	Deep Wind Sword
+6 sức mạnh, +3 Phá Thế; chiêu 4–5 lá +1 Nhịp	+6 power, +3 Break; 4–5 card combos +1 Beat
+Tố Mai Kiếm	Pale Plum Sword
+2 sức mạnh; chiêu gieo Hoa Ấn +1 ấn (trần 5	+2 power; combos that plant Marks plant +1 (cap 5
+Tĩnh Vân Kiếm	Still Cloud Sword
+2 sức mạnh; Phản Kiếm +3 Đỡ Đòn	+2 power; Riposte +3 Block
+Thanh Mai Kiếm Tuệ	Green Plum Tassel
+Nối chuôi kiếm: dùng 3 chiêu khác nhau nhận +1 Kiếm Ý, 1/chu kỳ	Linked to a hilt: use 3 different combos for +1 Sword Will, once per cycle
+Mai Văn Kiếm Tuệ	Plum Pattern Tassel
+Nối chuôi kiếm: lần đầu gieo ấn mỗi địch +1 Hoa Ấn	Linked to a hilt: first Mark planted on each enemy +1 Mark
+Ôn Ngọc Bội	Warm Jade Pendant
+Điều Tức đầu trận +1 Nội Lực. Cường hóa vật nằm ngay bên phải (vd. bên trái Dược Nang: Thanh Tâm Hoàn giảm thêm 1 Khí Nghịch	First Steady Breath each fight +1 Qi. Boosts the item directly to its right (e.g. left of the Medicine Pouch: Clear Mind Pill removes 1 more Backlash
+Hộ Tâm Kính	Heart Guard Mirror
+Đầu trận 6 Đỡ Đòn. Đổi sang chiêu Thủ khác +3 Đỡ Đòn	Start each fight with 6 Block. Switching to a different Defense combo +3 Block
+Hoa Sơn Kiếm Phổ	Mount Hua Sword Manual
+Chiêu 4–5 lá +10% hiệu quả; chiêu 2 lá sau chiêu dài +1 Kiếm Ý	4–5 card combos +10% effect; a 2-card combo after a long one +1 Sword Will
+Dược Nang	Medicine Pouch
+Sức chứa thuốc +2. Dược phẩm đầu tiên mỗi trận vẫn tốn Nhịp, đồng thời nhận 4 Đỡ Đòn	Potion slots +2. The first potion each fight still costs a Beat, but also grants 4 Block
+Hồi Phong Đai	Returning Wind Sash
+Khi chuyển từ Áp sang Hồi bằng chiêu định danh: -1 Khí Nghịch	When a named combo shifts you from Press to Recover: −1 Backlash
+Thanh Vân Hộ Uyển	Azure Cloud Bracer
+Tán Thức Thủ +2 Đỡ Đòn	Loose Defense forms +2 Block
+Triều Dương Kiếm	Rising Sun Sword
+5 sức mạnh. Khi đang giữ Kiếm Tâm, chiêu định danh +20% hiệu quả	+5 power. While holding a Sword Heart, named combos +20% effect
+Tùng Văn Trọng Kiếm	Pine Grain Greatsword
+4 sức mạnh. Phản Kiếm gây thêm 5 sát thương	+4 power. Riposte deals +5 DMG
+Hồng Lăng Kiếm Tuệ	Red Silk Tassel
+Nối chuôi kiếm: chiêu định danh đầu tiên mỗi trận hoàn lại 1 Nội Lực	Linked to a hilt: the first named combo each fight refunds 1 Qi
+Huyết Ngọc Kiếm Tuệ	Blood Jade Tassel
+Nối chuôi kiếm: làm địch Thất Thế hồi 3 Sinh lực (tối đa 2 lần mỗi trận	Linked to a hilt: Staggering an enemy heals 3 HP (max twice per fight
+Hộ Uyển Da Thú	Hide Bracer
+Đầu trận +4 Đỡ Đòn	+4 Block at the start of each fight
+Tùng Phong Giáp	Pine Wind Armor
+Hết chu kỳ: giữ lại một nửa Đỡ Đòn thay vì mất hết	End of cycle: keep half your Block instead of losing it all
+Giải Độc Hương Nang	Antidote Sachet
+Mỗi lần trúng độc nhận ít hơn 1 Độc	Take 1 less Poison each time you're poisoned
+Lần đầu Sinh lực xuống dưới 30% mỗi trận: +10 Đỡ Đòn	The first time your HP drops below 30% each fight: +10 Block
+Mai Hoa Bí Phổ	Plum Blossom Secret Manual
+Chiêu nở Hoa Ấn (Lạc Mai, Vạn Mai) +3 sát thương mỗi Hoa Ấn tiêu hao	Combos that bloom Marks (Falling Plum, Myriad Plums) +3 DMG per Mark consumed
+Phản Kiếm Tâm Pháp	Riposte Mind Art
+Đỡ trọn một đòn tấn công trực diện: phản 4 sát thương	Fully block a direct attack: counter 4 DMG
+Nghịch Khí Quyết	Backlash Formula
+Lần Nội Thương đầu tiên mỗi trận bị hóa giải, đổi thành +2 Kiếm Ý	The first Internal Injury each fight is negated and becomes +2 Sword Will
+Liên Hoàn Kiếm Quyết	Chain Sword Formula
+Chiêu từ 3 lá: +1 Đỡ Đòn và +1 Phá Thế mỗi lá	Combos of 3+ cards: +1 Block and +1 Break per card
+Bích Ngọc	Green Jade
+Cường hóa vật nằm ngay bên phải	Boosts the item directly to its right
+Song Ngư Bội	Twin Fish Pendant
+Cường hóa cả hai vật nằm ngay bên phải (mỗi ô một vật	Boosts both items directly to its right (one per cell
+Ngọc Phù Hộ Mệnh	Life-Saving Jade Charm
+Lần đầu gục ngã trong trận: hồi lại 15 Sinh lực rồi vỡ	The first time you fall in a fight: revive with 15 HP, then it breaks
+Huyết Khế Kiếm Hoàn	Blood Pact Sword Ring
+3 sức mạnh mọi chiêu. Mỗi chu kỳ mất 1 Sinh lực	+3 power on every combo. Lose 1 HP each cycle
+Ma Nhãn Thạch	Demon Eye Stone
+Đầu trận +2 Kiếm Ý. Mỗi trận bắt đầu mất 3 Sinh lực	+2 Sword Will at the start of each fight. Lose 3 HP at the start of each fight
+Hắc Y Võ Giả	Black-Robed Fighter
+Hắc Y Thủ Vệ	Black-Robed Guard
+Hộ Thế	Guard Up
+Trọng trảm	Heavy Slash
+Trinh Sát Ảnh Đường	Shadow Hall Scout
+Ảnh thích	Shadow Stab
+Độc Đường Dược Sư	Poison Hall Alchemist
+Pha độc	Brew Poison
+Ám châm	Hidden Needle
+Huyết Giáo Đồ	Blood Cultist
+Huyết đao	Blood Blade
+Nghịch mạch	Reverse Meridians
+Thi Khôi Áp Tải	Corpse Puppet Escort
+Cơ quan khóa	Gear Lock
+Chấn địa	Ground Slam
+Vô Ảnh Kiếm Sứ	Shadowless Swordsman
+Liên ảnh kiếm	Afterimage Sword
+Ẩn kiếm	Hidden Sword
+Hồi phong	Recover
+Hắc Y Chấp Sự	Black-Robed Steward
+Thăm kiếm	Probing Cut
+Thủ thương lộ	Hold the Road
+Hắc y liên trảm	Black Robe Combo
+Mặc Xà Độc Sứ	Ink Serpent Envoy
+Pha sương độc	Poison Mist
+Độc châm	Poison Needle
+Sương phủ cốc	Valley Fog
+Huyết Đường Chủ	Blood Hall Master
+Huyết đao khai mạch	Vein-Opening Blade
+Cưỡng ép huyết khí	Forced Blood Qi
+Huyết thuẫn	Blood Shield
+Thiết Diện Hộ Pháp	Iron-Faced Warden
+Thiết diện hộ thể	Iron Face Guard
+Chờ phản kiếm	Await Riposte
+Trọng chưởng	Heavy Palm
+Dạ Vô Cực	Da Vo Cuc
+Ma môn kiếm	Demon Gate Sword
+Tàng kiếm phản thế	Hidden Counter
+Hắc Y Đội Trưởng	Black-Robed Captain
+Tam liên trảm	Triple Slash
+Thét lệnh	War Cry
+Áp sát hạ thủ	Close In
+Huyết Sát Tả Sứ	Crimson Left Envoy
+Huyết ảnh đao	Blood Shadow Blade
+Ẩn huyết bộ	Blood Veil Step
+Nghịch huyết chưởng	Reverse Blood Palm
+Cơ Quan Thiết Nhân	Iron Automaton
+Thiết giáp khóa	Iron Lock
+Thiết quyền	Iron Fist
+Chấn động	Quake
+Thanh Hà Trấn	Thanh Ha Town
+Thương lộ im tiếng. Tìm dấu vết đoàn thương nhân mất tích	The trade road has gone silent. Track down the missing merchant caravan
+Vạn Độc Cốc	Myriad Poison Valley
+Dược cốc đã bị chiếm. Lần theo những lò pha độc của Hắc Thiên	The herb valley has been seized. Follow the Black Sky Cult's poison kilns
+Huyết Phong Sơn Trang	Blood Maple Manor
+Những võ giả bị bắt đang bị ép luyện Nghịch Mạch Ma Công	Captured martial artists are being forced to train the Reverse Meridian demonic art
+Tần Lĩnh Cổ Đạo	Qinling Old Road
+Chặn đoàn áp tải tù binh và phá cơ quan điều khiển Thi Khôi	Intercept the prisoner convoy and wreck the Corpse Puppet controls
+Hắc Thiên Tây Đàn	Black Sky West Altar
+Phá Tây Lộ Phân Đàn. Mang bằng chứng về Hoa Sơn	Destroy the West Branch Altar. Bring the proof back to Mount Hua
+Trắng	Common
+Xanh dương	Uncommon
+Xanh lá	Rare
+Vàng	Epic
+Đỏ	Legendary
+Kiếm Gỗ Luyện Tập	Wooden Practice Sword
+Ba tầng số	Three-Tier Math
+Lá tấn công +3 sát thương	Attack cards +3 DMG
+Bao Tay Vải	Cloth Hand Wraps
+Mỗi lá Thủ +2 Đỡ	Each Defense card +2 Block
+Túi Tiền Rách	Torn Coin Pouch
+Kinh tế	Economy
+Thắng trận +5 Bạc	+5 Silver per win
+Dây Buộc Tóc Đỏ	Red Hair Tie
+Nhịp và đòn thứ n	Beats & Nth Hit
+Đòn thứ 1 mỗi lượt +6 sát thương	1st hit each turn +6 DMG
+Giày Cỏ	Straw Sandals
+Theo kiếm chiêu	Card Group
+Lá nhóm Bộ: +4 Hộ Thể trong lượt	Footwork cards: +4 Shield this turn
+Hồ Lô Nước	Water Gourd
+Phân rã	Decay
+Cuối trận hồi 8 Sinh lực, mỗi trận giảm 2, cạn thì mất	Heal 8 HP after each fight; −2 each fight, gone when empty
+Đá Mài	Whetstone
+Tích lũy	Stacking
+Mỗi lần dùng lá 2+ nhịp: lá 2+ nhịp +1 sát thương vĩnh viễn (tối đa +10	Each time you play a 2+ Beat card: 2+ Beat cards permanently +1 DMG (max +10
+Chuỗi Hạt Gỗ	Wooden Prayer Beads
+Vị trí trong balo	Backpack Position
+Mỗi món kề cạnh trong balo: +4% sát thương	+4% DMG per adjacent item in the backpack
+Xúc Xắc Gỗ Đào	Peach-Wood Dice
+Xác suất	Chance
+Mỗi đòn có 1/4 cơ hội ×2	Each hit has a 1-in-4 chance to deal ×2
+Thiết Kiếm	Iron Sword
+Đòn thứ 3 mỗi lượt ×1,5	3rd hit each turn ×1.5
+Hộ Uyển Da	Leather Bracer
+Trần đòn cùng nhịp: bạn nhận ít hơn 30	Trading hits on the same Beat: DMG taken −30
+Túi Gấm Thương Nhân	Merchant's Brocade Purse
+Cửa hàng giảm 10%, lần đổi hàng đầu tiên miễn phí	Shop prices −10%, first reroll free
+Chuông Canh Ba	Night-Watch Bell
+Chu kỳ đếm	Turn Counter
+Cứ mỗi lượt thứ 3: lá đầu tiên của lượt kích hoạt hai lần	Every 3rd turn: the turn's first card triggers twice
+Khinh Công Bội	Lightness Pendant
+Lặp lại	Repeat
+Lá 1 nhịp đầu tiên mỗi lượt lặp lại với 50% hiệu quả	First 1-Beat card each turn repeats at 50% effect
+Bất Bại Ấn	Undefeated Seal
+Giữ chuỗi	Streak
+Mỗi lượt không mất máu: mọi đòn +2 sát thương (cộng dồn). Mất máu thì về 0	Each turn without losing HP: all hits +2 DMG (stacks). Resets when you lose HP
+Vạn Kiếm Đồ	Ten Thousand Swords Chart
+Thành phần bộ bài	Deck Makeup
+Đòn tấn công +1 sát thương cho mỗi 2 lá tấn công trong bộ bài	Attacks +1 DMG for every 2 attack cards in your deck
+Sổ Ghi Nợ	Debt Ledger
+Mỗi 50 Bạc đang giữ: mọi đòn +1 sát thương (tối đa +5	Every 50 Silver held: all hits +1 DMG (max +5
+Bút Khắc Ấn	Seal Engraving Brush
+Ấn khắc lên lá bài	Card Engraving
+Đầu trận kế tiếp: khắc Ấn Kim (sát thương ×1,5) lên một lá tấn công chưa có ấn, rồi biến mất	Next fight start: engrave a Gold Seal (×1.5 DMG) on an unsealed attack card, then vanish
+Thanh Phong Kiếm	Green Wind Sword
+Đòn thứ 2 và thứ 4 mỗi lượt ×1,6	2nd and 4th hits each turn ×1.6
+Song Hoàn Đao	Twin Ring Sabres
+3 đòn đầu mỗi lượt lặp lại 1 lần với 30% sát thương	First 3 hits each turn repeat once at 30% DMG
+Thiết Huyết Lệnh	Iron Blood Token
+Đòn thưởng của kiếm pháp ×1,8	Technique bonus hit ×1.8
+Hàn Băng Thủ Sách	Frost Defense Manual
+Lá nhóm Thủ gây sát thương bằng số Đỡ của lá	Defense cards deal DMG equal to their Block
+Kính Chiếu Hồn	Soul Mirror
+Sao chép hiệu ứng món ngay bên phải (không chép được món Ma	Copies the effect of the item to its right (can't copy Demonic items
+Bàn Tính Kim Tiền	Golden Abacus
+Cuối trận nhận lãi 10% số Bạc đang giữ (tối đa 15	After each fight gain 10% interest on Silver held (max 15
+Linh Đan Tửu	Spirit Pill Wine
+Mọi đòn ×3 ở trận đầu, giảm 0,25 mỗi trận, về ×1 thì vỡ	All hits ×3 in the first fight, −0.25 each fight, breaks at ×1
+Trống Trận	War Drum
+Mỗi lần trần đòn cùng nhịp: đòn của bạn ×2	Each time you trade hits on the same Beat: your hit ×2
+Không Tâm Ấn	Hollow Heart Seal
+Ô trống balo	Empty Slots
+Mọi đòn +0,05× cho mỗi ô trống trong balo	All hits +0.05× per empty backpack cell
+Huyết Ẩm Kiếm	Blood-Drinking Sword
+Đòn thứ n gây thêm n×2 sát thương (đòn 5: +10	Nth hit deals +N×2 DMG (5th hit: +10
+Hồi Âm Chung	Echo Bell
+Lá cuối mỗi lượt lặp lại với 50% hiệu quả	Last card each turn repeats at 50% effect
+Thất Tinh Bộ Pháp Đồ	Seven Stars Footwork Chart
+Khung lượt +1 nhịp (6 nhịp), nhưng Nội Lực mỗi lượt −1	Frame +1 Beat (6 Beats), but −1 Qi per turn
+Thương Hội Lệnh	Trade Guild Token
+Thương nhân thêm 1 ô hàng, giá đổi hàng −50	Merchant +1 item slot, reroll price −50
+Kim Thiềm	Golden Toad
+Mỗi lần làm địch Thất Thế hoặc hạ địch: rơi 3 Bạc	Each Stagger or kill: drops 3 Silver
+Huyết Tế Đao	Blood Sacrifice Sabre
+Hiến tế	Sacrifice
+Đầu trận nuốt món ngay bên phải, cộng vĩnh viễn sát thương bằng 1/4 giá bán của món đó	At fight start, devours the item to its right and permanently gains DMG equal to 1/4 of its sell price
+Lục Hợp Chung	Six Harmonies Bell
+Cứ mỗi lượt thứ 6: mọi đòn ×4	Every 6th turn: all hits ×4
+Tử Chiến Kỳ	Death Battle Banner
+Liều mạng	Desperation
+Sinh lực dưới 30%: mọi đòn ×2	Below 30% HP: all hits ×2
+Liên Thắng Kỳ	Win Streak Banner
+Mỗi trận thắng liên tiếp không dùng thuốc: +5% sát thương. Dùng thuốc thì về 0	+5% DMG per consecutive win without potions. Using a potion resets it
+Long Tuyền Kiếm	Dragon Spring Sword
+Từ đòn thứ 3 trở đi mỗi lượt ×2	From the 3rd hit on each turn: ×2
+Ảnh Phân Thân Phù	Shadow Clone Talisman
+Kiếm chiêu đầu tiên mỗi lượt lặp lại toàn bộ	First technique each turn repeats in full
+Thời Sa Lậu	Hourglass
+Mọi lá 2 nhịp trở lên −1 nhịp (tối thiểu 1	All cards of 2+ Beats −1 Beat (min 1
+Tụ Bảo Bồn	Treasure Bowl
+Bạc nhận từ trận ×1,5. Mỗi 100 Bạc đang giữ: +10% sát thương	Silver from fights ×1.5. Every 100 Silver held: +10% DMG
+Kiếm Ngân Tháp	Silver Sword Pagoda
+Mỗi lần thi triển kiếm pháp 3+ lá: mọi đòn +0,05× vĩnh viễn	Each 3+ card technique: all hits permanently +0.05×
+Thiên Mệnh Phù	Heaven's Fate Talisman
+Mọi tỉ lệ kích hoạt ×2	All trigger chances ×2
+Thủy Nguyệt Kính	Water Moon Mirror
+Sao chép hiệu ứng món ở ô góc trên trái balo	Copies the effect of the item in the backpack's top-left cell
+Tinh Giản Quyết	Minimalist Formula
+Mọi đòn +0,1× cho mỗi lá dưới 16 lá trong bộ bài	All hits +0.1× per card below 16 in your deck
+Xích Luyện Thần Kiếm	Crimson Forged Divine Sword
+Đòn thứ n ×n (đòn 5 ×5). Mỗi lượt mất 2 Sinh lực	Nth hit ×N (5th hit ×5). Lose 2 HP each turn
+Vạn Kiếm Quy Tông Lệnh	Myriad Swords Return Token
+Mọi hiệu ứng lặp lại được lặp thêm 1 lần	All repeat effects repeat 1 more time
+Thiên Cơ Đồng Hồ	Heavenly Mechanism Clock
+Khung lượt +2 nhịp, lượt đầu mỗi trận +1 nữa	Frame +2 Beats, +1 more on the first turn of each fight
+Một lần mỗi trận: Sinh lực về 0 thì hồi lại 30	Once per fight: when HP hits 0, revive with 30
+Kim Long Ấn	Golden Dragon Seal
+Mỗi 50 Bạc đang giữ: mọi đòn ×1,1 nhân dồn (tối đa ×2,5	Every 50 Silver held: all hits ×1.1, compounding (max ×2.5
+Huyết Ma Giáp	Blood Demon Armor
+Mỗi lần mất máu: đòn kế tiếp ×2 (cộng dồn tối đa ×8	Each time you lose HP: next hit ×2 (stacks up to ×8
+Vô Ảnh Bộ	Shadowless Step
+Phá luật	Rule Breaker
+Nhịp đứng yên tự có Né. Né thành công phản lại 50% đòn	Idle Beats auto-Dodge. A successful Dodge reflects 50% of the hit
+Thất Bảo Khắc Đao	Seven Treasures Carving Knife
+Đầu mỗi chương khắc Ấn Kim (sát thương ×1,5) lên một lá tấn công chưa có ấn	At the start of each chapter, engrave a Gold Seal (×1.5 DMG) on an unsealed attack card
+Thiên Ma Giải Thể Kiếm	Heavenly Demon Unbound Sword
+Mọi sát thương của bạn ×3, sát thương bạn nhận ×2	All your DMG ×3, DMG you take ×2
+Vô Gian Luân Hồi Châu	Endless Samsara Orb
+Sau đòn thứ 5: lặp lại toàn bộ các đòn của lượt một lần. Khung lượt −1 nhịp	After the 5th hit: repeat all of this turn's hits once. Frame −1 Beat
+Thôn Thiên Hồ Lô	Heaven-Swallowing Gourd
+Mỗi trận thắng nuốt 1 món Trắng hoặc Xanh dương rẻ nhất trong balo (trừ Kiếm Gỗ khởi đầu): +5% sát thương vĩnh viễn mỗi món	Each win devours the cheapest Common or Uncommon item in your backpack (except the starting Wooden Sword): permanently +5% DMG per item
+Hắc Thiên Ma Điển	Black Sky Demonic Codex
+Mỗi đòn đã đánh trong trận: mọi đòn sau +1 sát thương (cộng dồn). Đỡ nhận −50	Every hit landed this fight: all later hits +1 DMG (stacks). Block gained −50
+Âm Dương Tiền	Yin-Yang Coin
+Mỗi Bạc tiêu ở cửa hàng: +0,2% sát thương vĩnh viễn. Giá cửa hàng +50	Every Silver spent at shops: permanently +0.2% DMG. Shop prices +50
+Tâm Ma Kính	Heart Demon Mirror
+Phản 100% sát thương địch lên chính nó, nhưng khung lượt −1 nhịp	Reflects 100% of enemy DMG back at them, but Frame −1 Beat
+Hư Không Kiếm Hạp	Void Sword Case
+Mỗi ô trống trong balo: mọi đòn ×1,1 nhân dồn. Không mở rộng balo thêm được	Each empty backpack cell: all hits ×1.1, compounding. The backpack can no longer expand
+Cửu U Huyền Linh Ấn	Nine Netherworlds Seal
+Mỗi nhịp đứng yên tự đánh một đòn bằng 50% đòn trước đó. Mất 3 Sinh lực mỗi nhịp đứng yên	Each idle Beat auto-strikes for 50% of the previous hit. Lose 3 HP per idle Beat
+Tiên Cơ Lệnh	Foresight Token
+Duy nhất: thêm 1 nhịp ẩn (Nhịp 0) trước khung, địch không thể đánh vào nhịp đó	Unique: adds a hidden Beat 0 before the Frame; enemies can't strike on it
+Bá Đao Phù	Tyrant Sabre Talisman
+Chiêu khỏe	Heavy Combo
+Kiếm pháp từ 3 lá trở lên: đòn thưởng ×3	Techniques of 3+ cards: bonus hit ×3
+Trọng Kiếm Hoàn	Heavy Sword Ring
+Lá tấn công 2 nhịp trở lên gây ×3 sát thương	Attack cards of 2+ Beats deal ×3 DMG
+Tuyệt Kích Ấn	Ultimate Strike Seal
+Đòn đầu tiên mỗi lượt đạt từ 20 sát thương: ×3	First hit each turn of 20+ DMG: ×3
+Long Ngâm Kiếm Tuệ	Dragon Roar Tassel
+Lá tấn công ra đòn ở nhịp cuối khung: ×3 sát thương	Attack cards striking on the Frame's last Beat: ×3 DMG
+Bát Quái Quy Giáp	Bagua Tortoise Shell
+Mọi món Xác suất được tung hai lần: mỗi lần trúng đều kích hoạt	All Chance items roll twice: each success triggers
+Hồ Lô Nước cạn	Water Gourd ran dry
+Linh Đan Tửu vỡ	Spirit Pill Wine shattered
+Thôn Thiên Hồ Lô nuốt	Heaven-Swallowing Gourd devoured
+Huyết Tế Đao nuốt	Blood Sacrifice Sabre devoured
+Bút Khắc Ấn khắc ấn lên một lá	Seal Engraving Brush engraved a card
+Đã khôi phục tại ranh giới tuyến đường	Restored at the last route checkpoint
+Không đọc được bản lưu	Couldn't read the save file
+Mai Hoa Sơ Lộ	Plum Blossom Path
+Triều Dương Sơ Tức	Rising Sun Breath
+Hạ sơn. Chuẩn bị hành trang trước khi chọn đường	You descend the mountain. Sort your gear before choosing a path
+Bảo rương	Treasure Chest
+Bảo rương cũ dưới gốc tùng. Chọn một vật	An old chest under a pine tree. Pick one item
+Khí	Qi
+Học Kiếm: sư huynh đỡ bạn dậy, hồi 30 Sinh lực	Training: your senior helps you up, +30 HP
+Ngọc Phù Hộ Mệnh vỡ: hồi 15 Sinh lực	Life-Saving Jade Charm shattered: +15 HP
+Ngọc Phù Hộ Mệnh đã vỡ	The Life-Saving Jade Charm shattered
+Hành Trang mở rộng	Backpack expanded
+Hạ thủ lĩnh	Boss defeated
+Bạc, +30 Bạc	Silver, +30 Silver
+Sinh lực tối đa	Max HP
+Balo lớn thêm ở chương sau	The backpack grows next chapter
+Chiến lợi phẩm thủ lĩnh	Boss Loot
+Hạ tinh anh	Elite defeated
+Bạc, +15 Bạc	Silver, +15 Silver
+1 dược phẩm	1 potion
+Chiến lợi phẩm tinh anh	Elite Loot
+Cao thủ ẩn danh tâm phục	The Hidden Master Concedes
+Thắng trận	Victory
+Bạc	Silver
+Chiến thắng	Victory
+đã vào Hành Trang	added to your backpack
+nằm trong kho chờ xếp	is waiting in storage
+Bỏ qua thẻ	Card skipped
+Bạc (bộ bài gọn rút trúng chiêu dễ hơn	Silver (a leaner deck draws your techniques more often
+Qua chương	Chapter cleared
+Dưỡng thương	Recovered
+Đổi hàng	Reroll
+miễn phí	free
+Đã trừ bỏ	Removed
+Đã học	Learned
+Vòng quay trúng! Lĩnh hội	The wheel hits! You master
+với	for
+Vòng quay trượt: mất	The wheel misses: lost
+60 Bạc	60 Silver
+40 Bạc	40 Silver
+Vật phẩm Vàng	Epic Item
+20 Sinh lực	20 HP
+10 Sinh lực tối đa	10 Max HP
+12 Sinh lực tối đa	12 Max HP
+45 Bạc	45 Silver
+Vật phẩm Cam	Heroic Item
+15 Sinh lực	15 HP
+Nâng cấp 3 thẻ	Upgrade 3 cards
+Mất 1 thẻ	Lose 1 card
+vào kho	to storage
+Hộ tống thương đội: +30 Bạc, trận thường kế có thêm địch	Escort the caravan: +30 Silver, your next normal fight has an extra enemy
+Nhận 20 Bạc chỉ đường	Take 20 Silver for directions
+Đệ tử đền ơn 30 Bạc	The disciple repays you with 30 Silver
+Đổi một Kim Sang Dược lấy Hộ Uyển Da	Traded a Wound Salve for a Leather Bracer
+Đổi một Kim Sang Dược lấy Hồi Phong Đai	Traded a Wound Salve for a Returning Wind Sash
+Nghỉ cùng thương khách, +5 Sinh lực	Rested with the travellers, +5 HP
+Lĩnh hội Mai Ảnh; nhận Hồi Kiếm	Learned Plum Shadow; gained Returning Blade
+Nhận 15 Bạc	Got 15 Silver
+Phá vòng vây, -7 Sinh lực, +30 Bạc	Broke the encirclement, −7 HP, +30 Silver
+Thu bằng chứng và 12 Bạc	Collected the evidence and 12 Silver
+Cao nhân chỉ cách điều tức: +8 Sinh lực	A master teaches you to breathe: +8 HP
+Rèn kiếm suốt đêm: nâng cấp 2 thẻ, -8 Sinh lực	Forged all night: upgrade 2 cards, −8 HP
+Bán sắt vụn: +15 Bạc	Sell scrap iron: +15 Silver
+Đã có Tử Chiến Kỳ: máu thề đổi lấy 40 Bạc, −6 Sinh lực tối đa	Already own the Death Battle Banner: the blood oath pays 40 Silver, −6 Max HP
+Ký huyết khế: nhận Tử Chiến Kỳ, −6 Sinh lực tối đa	Signed the blood pact: gained the Death Battle Banner, −6 Max HP
+Đã có Huyết Khế. Nhận 20 Bạc	Already own the Blood Pact. Got 20 Silver
+Ký huyết khế: nhận Huyết Khế Kiếm Hoàn	Signed the blood pact: gained the Blood Pact Sword Ring
+Rời đi, điều tức +6 Sinh lực	Walked away and steadied your breath, +6 HP
+Mắt đá đã nhận chủ. −8 Sinh lực tối đa, không được gì thêm	The stone eye has already chosen you. −8 Max HP, nothing more
+Ma Nhãn mở: nhận Vô Ảnh Bộ, −8 Sinh lực tối đa	The Demon Eye opens: gained Shadowless Step, −8 Max HP
+Đã có Ma Nhãn. Nhận 15 Bạc	Already own the Demon Eye. Got 15 Silver
+Nhận Ma Nhãn Thạch	Gained the Demon Eye Stone
+Chép lại bia đá: +15 Bạc	Copied the stele: +15 Silver
+Tắm linh tuyền: +5 Sinh lực tối đa	Bathed in the spirit spring: +5 Max HP
+Uống nước suối: +10 Sinh lực	Drink from the spring: +10 HP
+Đổi	Traded
+lấy	for
+Bán lại vài món lặt vặt: +15 Bạc	Sold some odds and ends: +15 Silver
+Thắng bạc! Cược 40 được 100: +60 Bạc	You win! Bet 40, got 100: +60 Silver
+Trắng tay: mất 40 Bạc	Busted: lost 40 Silver
+Rời sòng bạc	Left the gambling den
+Vớt được thần binh	Fished out a divine weapon
+Nước băng cắt da: −20 Sinh lực, chỉ vớt được	The icy water cuts deep: −20 HP, and you only recovered
+Nhặt vài đồng rơi bên hồ: +10 Bạc	Picked up a few coins by the lake: +10 Silver
+Ma kiếm uống máu: −10 Sinh lực tối đa, nhận	The demon sword drinks your blood: −10 Max HP, gained
+Phong ấn ma kiếm: +15 Bạc	Sealed the demon sword: +15 Silver
+Kính cẩn lui bước: +6 Sinh lực	Bowed and stepped back: +6 HP
+Đan thành: +10 Sinh lực tối đa	The pill is done: +10 Max HP
+Đan nổ lò: −12 Sinh lực tối đa	The furnace exploded: −12 Max HP
+Hơ tay bên lò: +8 Sinh lực	Warm your hands by the furnace: +8 HP
+Quẻ Thiên Hỏa: +45 Bạc	Heaven-Fire reading: +45 Silver
+Quẻ Phong Lôi: nhận	Wind-Thunder reading: gained
+Quẻ hung: vấp đá giữa đường, −15 Sinh lực	Bad omen: tripped on the road, −15 HP
+Không xem quẻ	Skip the reading
+Hiến	Offered
+thần miếu ban	the shrine grants
+Thắp nhang rồi đi: +12 Bạc	Lit incense and moved on: +12 Silver
+Thắng ván cờ: nâng cấp	Won the game of chess: upgraded
+thẻ	cards
+Thua ván cờ: mất thẻ	Lost the game of chess: lost card
+Xem cờ rồi đi: +10 Bạc	Watched the game and moved on: +10 Silver
+Nhận 1 Giải Độc Đan	Got 1 Antidote Pill
+Túi thuốc đầy. Nhận 10 Bạc	Potion bag full. Got 10 Silver
+Túi	Pouch
+KIẾM LỘ VIÊN THÀNH	THE SWORD PATH IS COMPLETE
+KIẾM CHƯA TẬN Ý	THE BLADE FALLS SHORT
+Học Kiếm: luyện với	Training: sparring with
+Làm theo khung hướng dẫn	Follow the guide panel
+Không đủ Bạc	Not enough Silver
+Đã mua. Còn	Bought. Remaining:
+Đoản kiếm	Short Blade
+Áp sát	Close In
+Xuất Chiêu	Strike
+Khung 5 Nhịp	5-Beat Frame
+Mỗi lượt diễn ra trong 5 Nhịp, chạy từ trái sang phải. Hàng trên là đòn của địch, hàng dưới là chỗ bạn đặt lá bài	Each turn plays out over 5 Beats, left to right. The top row shows enemy attacks; the bottom row is where you place your cards
+Đọc đòn địch	Read the Enemy
+Hắc Y Võ Giả sẽ chém <b>7 sát thương ở Nhịp 2</b>. Đòn địch luôn hiện trước, nên bạn biết chính xác phải thủ ở đâu	The Black-Robed Fighter will slash for <b>7 DMG on Beat 2</b>. Enemy attacks are always shown in advance, so you know exactly where to defend
+Thủ đúng nhịp	Defend on the Beat
+Kéo lá <b>Gạt Kiếm</b> (Thủ, đỡ 7) thả vào <b>Nhịp 2</b>. Vòng sau ấn địch chuyển <color=#7CE08A>xanh</color> nghĩa là đỡ trọn	Drag <b>Parry</b> (Defense, Block 7) onto <b>Beat 2</b>. When the ring behind the enemy's seal turns <color=#7CE08A>green</color>, the hit is fully blocked
+Đánh ở nhịp trống	Attack on Free Beats
+Kéo <b>Trực Thứ</b> và <b>Hoành Trảm</b> (chiếm 2 nhịp) vào các nhịp còn trống. Nhịp nào để trống là đứng yên	Drag <b>Straight Thrust</b> and <b>Sweeping Slash</b> (takes 2 Beats) onto the free Beats. Any empty Beat means you stand idle
+Xem trước kết quả	Preview the Result
+Dòng <b>Dự kiến</b> cho biết lượt này bạn gây bao nhiêu và nhận bao nhiêu. Muốn đổi ý thì bấm vào lá trên khung để gỡ nó về tay	The <b>Forecast</b> line shows how much you'll deal and take this turn. Changed your mind? Click a card on the frame to send it back to your hand
+Bấm <b>XUẤT CHIÊU</b> (hoặc Enter) để chạy hết 5 nhịp	Press <b>STRIKE</b> (or Enter) to play out all 5 Beats
+Đặt các lá <b>liền nhau, đúng thứ tự</b> sẽ thành kiếm pháp, nổ ở lá cuối với sát thương thưởng. Bạn đã học <b>Thanh Phong Nhập Cốc</b>: Tấn Bộ → Trực Thứ	Cards placed <b>back to back, in the right order</b> form a technique that fires on the last card for bonus DMG. You already know <b>Breeze Into the Valley</b>: Advance Step → Straight Thrust
+Ghép Thanh Phong	Chain Breeze Into the Valley
+Đặt <b>Tấn Bộ</b> vào Nhịp 1, rồi <b>Trực Thứ</b> ngay sau ở Nhịp 2. Khung phía trên khung nhịp sẽ hiện tên chiêu	Place <b>Advance Step</b> on Beat 1, then <b>Straight Thrust</b> right after on Beat 2. The technique's name appears in the panel above the frame
+Đừng quên thủ	Don't Forget to Defend
+Địch chém <b>9 ở Nhịp 4</b>. Đặt <b>Thoái Bộ</b> (Né) vào Nhịp 4 để né trọn đòn	The enemy slashes for <b>9 on Beat 4</b>. Put <b>Retreat Step</b> (Dodge) on Beat 4 to dodge it completely
+Nhịp còn trống thì thêm Điểm Kiếm hoặc Hồi Kiếm. Xong thì bấm <b>XUẤT CHIÊU</b>	Fill any free Beat with Pressure Point or Returning Blade. Then press <b>STRIKE</b>
+Mỗi lần <b>né bằng lá né</b>, <b>đỡ trọn</b>, hoặc <b>trần đòn mà vẫn sống</b>, bạn nhận 1 Kiếm Ý (tối đa 5). Kiếm pháp gây sát thương kế tiếp được <b>+15% mỗi điểm</b>, rồi tiêu hết	Each time you <b>dodge with a Dodge card</b>, <b>fully block</b>, or <b>trade hits and survive</b>, you gain 1 Sword Will (max 5). Your next damaging technique gets <b>+15% per point</b>, then spends it all
+Thủ cả hai đòn	Defend Both Hits
+Địch đánh ở <b>Nhịp 1</b> và <b>Nhịp 4</b>. Thủ cả hai (Thoái Bộ, Gạt Kiếm) để nhận thêm 2 Kiếm Ý: số xanh hiện cạnh hạt Kiếm Ý	The enemy attacks on <b>Beat 1</b> and <b>Beat 4</b>. Defend both (Retreat Step, Parry) to gain 2 Sword Will: a green number appears next to the Sword Will pips
+Lấp nhịp trống bằng lá kiếm, rồi bấm <b>XUẤT CHIÊU</b>	Fill the free Beats with sword cards, then press <b>STRIKE</b>
+Vòng vàng là <b>Nội Lực</b>, đầy lại mỗi lượt. <b>Kiếm Khí</b> tốn 1 Nội Lực (số trên góc lá) nhưng đánh 9 và xuyên giáp. <b>Điều Tức</b> cộng thêm 2 Nội Lực	The gold ring is your <b>Qi</b>, refilled every turn. <b>Sword Qi</b> costs 1 Qi (the number in the card's corner) but hits for 9 and pierces Block. <b>Steady Breath</b> adds 2 Qi
+Dùng Kiếm Khí	Use Sword Qi
+Đặt <b>cả 2 lá Kiếm Khí</b> lên khung. Vòng Nội Lực trừ dần theo lá bạn đặt	Place <b>both Sword Qi cards</b> on the frame. The Qi ring drains as you place them
+Địch chém <b>9 ở Nhịp 5</b>: thủ ở đó. Rồi bấm <b>XUẤT CHIÊU</b>	The enemy slashes for <b>9 on Beat 5</b>: defend there. Then press <b>STRIKE</b>
+Tự đánh	Your Turn
+Từ giờ tay bài và đòn địch là ngẫu nhiên như trận thật. Hạ Hắc Y Võ Giả để hoàn thành Học Kiếm	From now on your hand and the enemy's attacks are random, like a real fight. Defeat the Black-Robed Fighter to finish Training
+Phá Vân Trảm	Cloudsplitter
+Kiếm	Sword
+Trọng kích	Heavy Blow
+Áp	Press
+3 Nhịp: gây 20	3 Beats: deal 20
+Chém dồn lực ba nhịp	A slash charged over three Beats
+Hoành Tảo Thiên Quân	Sweep the Thousand Ranks
+Diện rộng	AoE
+3 Nhịp: gây 13 lên mọi địch	3 Beats: deal 13 to all enemies
+Quét ngang cả trận địa	Sweeps across the whole battlefield
+Kiếm Tâm Nhất Kích	Sword Heart Strike
+Tuyệt kích	Ultimate Blow
+4 Nhịp: gây 34, xuyên Đỡ	4 Beats: deal 34, pierces Block
+Dồn trọn kiếm tâm vào một nhát	Your whole sword heart in a single cut
+Gây <color=#A8322A>	Deal <color=#A8322A>
+lên MỌI địch	to ALL enemies
+xuyên Đỡ	pierces Block
+xóa Đỡ/Né	strips Block/Dodge
+gấp đôi khi địch Thất Thế	doubled vs Staggered enemies
+Hộ Thể	Shield
+đòn địch kế	next enemy hit
+Mỗi nhịp chiếm: đỡ	Each Beat it covers: block
+Nhịp này: đỡ	This Beat: block
+đỡ được thì phản	counter on block
+Nhịp này: dội	This Beat: reflect
+đòn về địch	of the hit back
+đòn kế	next hit
+Phá Thế	Break
+Nhịp này: né đòn trực diện	This Beat: dodge direct attacks
+đòn diện rộng: đỡ <color=#2F4E7A>	AoE: block <color=#2F4E7A>
+đòn tấn công kế	next attack
+gây	deal
+Đòn tấn công kế	Next attack
+Nội Lực lượt này	Qi this turn
+Mục tiêu lộ sơ hở	Target exposed
+sát thương nhận (1 lần/trận, dùng xong rời bộ bài đến hết trận	DMG taken (once per fight; leaves the deck until the fight ends
+tốn	costs
+Nội Lực	Qi
+</color> Phá Thế	</color> Break
+Nhịp, đỡ ở mọi nhịp chiếm	Beats, blocks on every Beat it covers
+Nhịp, ra đòn ở nhịp cuối	Beats, strikes on the last Beat
+Khung 5 Nhịp: đặt lá lên các Nhịp, đọc mốc đòn của địch, rồi Xuất Chiêu	5-Beat Frame: place cards on the Beats, read the enemy's timing, then Strike
+Lượt	Turn
+Không có lá này	That card isn't there
+Nhịp	Beat
+đã có lá hoặc không đủ	is taken or doesn't fit
+Không còn đủ	Need
+Nhịp trống	free Beats
+Thiếu Nội Lực	Not enough Qi
+Bỏ	Discarded
+rút 1 lá (tốn Nhịp	drew 1 (used Beat
+Đòn kế trong lượt ×1.5	Next hit this turn ×1.5
+Hộ Thể cả lượt	Shield for the whole turn
+đòn liên tiếp	hits in a row
+Hủy hành động kế của mọi địch (kể cả đòn diện rộng	Cancels every enemy's next action (AoE included
+Hộ Thể + phản lại sát thương đỡ được	Shield + reflects the blocked DMG
+Hộ Thể lớn + phản lại sát thương đỡ được	Big Shield + reflects the blocked DMG
+1.5 nếu địch dưới 50% máu	1.5 if the enemy is below 50% HP
+Xuyên toàn bộ Đỡ	Pierces all Block
+Hồi 2 Nội Lực ngay	Restore 2 Qi now
+Đánh mọi địch	Hits all enemies
+Đòn kế nhận vào −50	Next hit taken −50
+15% mỗi nhóm chiêu khác nhau trong lượt	15% per different card group this turn
+25% mỗi kiếm pháp trong lượt	25% per technique this turn
+Xuyên	Pierce
+Đỡ	Block
+Phá Thế cực mạnh	Massive Break
+THẤT THẾ	STAGGERED
+hiện DẠNG 2: hồi 60% Sinh lực, thêm 1 đòn mỗi lượt, đòn mạnh hơn 20	enters PHASE 2: heals 60% HP, +1 attack per turn, attack DMG +20
+Né	Dodge
+Lộ sơ hở	Exposed
+Thủ	Defense
+Bộ	Footwork
+Kiếm Ý	Sword Will
+Đòn kế ×1.5	Next hit ×1.5
+Né đòn kế	Dodge next hit
+Đòn kế nhận −50	Next hit taken −50
+2 Nội Lực	2 Qi
+Phản đòn	Counter
+Kiếm pháp	Technique
+sát thương	DMG
+thiếu Nội Lực	not enough Qi
+Cửu U	Nine Netherworlds
+Đòn bị hủy	Attack cancelled
+Ẩn bộ	Vanish
+Bất Tử Hoàng Phù	Undying Phoenix Talisman
+Vô Gian Luân Hồi	Endless Samsara
+Xích Luyện	Crimson Forge
+Độc/Xuất huyết	Poison/Bleed
+nhận	take
+Thất Thế	Staggered
+Kim Sang Dược: xóa Xuất Huyết, +8 Sinh lực	Wound Salve: Bleed removed, +8 HP
+Hồi Khí Đan: +2 Nội Lực lượt này	Qi Pill: +2 Qi this turn
+Thanh Tâm Hoàn: +8 Hộ Thể lượt này	Clear Mind Pill: +8 Shield this turn
+Giải Độc Đan: xóa Độc	Antidote Pill: Poison removed
+Đọc Ý Đồ. Chọn Thẻ Thức theo thứ tự, rồi Thực Thi	Read the Intent. Pick Form Cards in order, then Execute
+Nhất Niệm	Single Thought
+Trận chiến đã kết thúc	The fight is over
+Chọn ít nhất một Thẻ Thức	Pick at least one Form Card
+Chọn mục tiêu còn sống	Pick a living target
+Chuỗi chưa khớp kiếm pháp đã học. Tab: tra cứu; Esc: trả thẻ	The chain doesn't match a known technique. Tab: look up; Esc: return cards
+Kiếm Khí cần 1 Nội Lực	Sword Qi needs 1 Qi
+Tâm Nhãn chỉ dùng 1 lần mỗi trận	Mind's Eye works once per fight
+Kiếm Ngộ và Tuyệt Học loại trừ nhau. Dùng cường hóa cho chiêu thường trước	Sword Insight and Ultimates don't stack. Spend the buff on a normal combo first
+Tuyệt Học cần 1 Kiếm Tâm	Ultimates need 1 Sword Heart
+Thiếu Nội Lực: cần	Not enough Qi: need
+Khí Nghịch quá cao (cần dưới 2	Backlash too high (needs under 2
+Phản Phong cần Ý Đồ tấn công trực diện	Boundless Counterwind needs a direct attack Intent
+Vô Ngã	Selfless
+Minh Kiếm	Clear Blade
+Kiếm Tâm	Sword Heart
+Chỉ cường hóa chiêu thường	Only buffs normal combos
+Kiếm Ý viên mãn → KIẾM TÂM	Sword Will maxed → SWORD HEART
+Biến Thế: đổi	Shift Stance: swapped
+lá, 0 Nhịp	cards, 0 Beats
+Nghịch Khí Quyết: hóa Nội Thương thành +2 Kiếm Ý	Backlash Formula: Internal Injury turned into +2 Sword Will
+Nội Thương: -8 Sinh lực, Nội Lực tối đa -1	Internal Injury: −8 HP, Max Qi −1
+Thế bị phá	Stance Broken
+Phá Thế: Ý Đồ bị hủy	Break: Intent cancelled
+Huyết Ngọc Kiếm Tuệ: +3 Sinh lực	Blood Jade Tassel: +3 HP
+Thất Thế, +1 Nhịp (Định Nhịp	Staggered, +1 Beat (Beat Locked
+Thất Thế: Ý Đồ đã Định Nhịp, không trì hoãn thêm	Staggered: the Intent is Beat Locked and can't be delayed again
+Pha độc bị ngắt	Poison brew interrupted
+Tẩu Hỏa — sơ hở	Qi Deviation — Exposed
+né một đòn	dodged a hit
+Tàng	Hidden
+Mai Hoa Điểm: Hoa Ấn nở	Plum Blossom Strike: Marks bloom
+Thiết Bản Kiều: chờ né đòn sắp tới	Iron Bridge: waiting to dodge the incoming hit
+Tứ Lạng Bạt Thiên Cân: đòn kế của địch sẽ dội ngược	Four Ounces, Thousand Pounds: the enemy's next hit will rebound
+Tâm Nhãn: nhìn thấu sơ hở	Mind's Eye: opening spotted
+Liên Thế	Stance Link
+1 Kiếm Ý, +3 Phá Thế	1 Sword Will, +3 Break
+Phản kiếm chuẩn bị	Riposte charging
+Tẩu Hỏa — phản kiếm phá đại chiêu	Qi Deviation — riposte broke the big move
+Phản	Counter
+Hồi	Recover
+Địch Phản ứng: 5 sát thương, đỡ	Enemy Reaction: 5 DMG, blocked
+Hồi Kiếm trở lại tay (1 lần mỗi trận	Returning Blade back to hand (once per fight
+thương tổn	damage
+Đỡ Đòn	Block
+Xuất Huyết khi hành động	Bleed on action
+Sinh lực	HP
+Đọc nhóm	Reads group
+Đổi lộ: độc châm	Switches up: poison needle
+chuyển sang trạng thái	switches to status attacks
+Chờ đòn lặp · Phản Kiếm	Waiting for repeats · Riposte
+7 Đỡ Đòn, phản 5 khi bị đánh	7 Block, counters 5 when hit
+Cưỡng ép tăng tốc: +1 Nghịch Khí	Forced acceleration: +1 Backlash
+HẮC THIÊN ĐOẠN MẠCH	BLACK SKY MERIDIAN SEVER
+quá tải kinh mạch: mất 10% Sinh lực	overloads its meridians: loses 10% HP
+Tụ Khí	Gather Qi
+Chuyển lực	Redirect
+sát thương dội về	DMG rebounds to
+Né đúng Ý Đồ	Dodged the Intent
+đỡ	blocked
+mất máu	HP lost
+Gạt Kiếm: phản	Parry: counter
+Phản Kiếm Tâm Pháp: phản 4	Riposte Mind Art: counter 4
+Nhiễm Độc	Poisoned
+cuối chu kỳ	end of cycle
+Phản Kiếm	Riposte
+Cuối chu kỳ: Độc gây	End of cycle: Poison deals
+Huyết Khế: -1 Sinh lực	Blood Pact: −1 HP
+Chu kỳ	Cycle
+Đỡ Đòn tạm hết hạn	Block expires
+Kim Ti Nội Giáp	Golden Silk Armor
+Giữ nhịp: chờ 1 Nhịp	Hold: wait 1 Beat
+Kim Sang Dược: xóa 2 Xuất Huyết	Wound Salve: 2 Bleed removed
+Dụng Dược: 1 Nhịp	Potion: 1 Beat
+Thường	Normal
+Thường · bản cũ	Normal · Legacy
+Thiếu cấu hình balance.json	Missing balance.json config
+Cấu hình cân bằng không hợp lệ	Invalid balance config
+Không thay đổi	No changes
+Tinh anh xuất hiện nhiều hơn	Elites appear more often
+Địch thường +10% Sinh lực	Normal enemies +10% HP
+Trạm nghỉ hồi 25% thay vì 30	Rest sites heal 25% instead of 30
+Tinh anh +15% sát thương	Elites +15% DMG
+Khởi hành thiếu Hồi Khí Đan	Start without a Qi Pill
+Không dưỡng thương khi qua chương	No healing between chapters
+Thủ lĩnh +15% Sinh lực	Bosses +15% HP
+Giá thương nhân +25	Merchant prices +25
+Địch thường +10% sát thương	Normal enemies +10% DMG
+Thủ lĩnh +10% sát thương	Bosses +10% DMG
+NGUY HIỂM · GỤC NGÃ	DANGER · YOU FALL
+Sau chiêu	After combo
+Nội Lực · Đỡ	Qi · Block
+Độc	Poison
+Xuất Huyết	Bleed
+Đã hạ	Defeated
+Sẽ hạ mục tiêu	Will kill the target
+SẼ HÀNH ĐỘNG	WILL ACT
+Chưa ra đòn	Hasn't acted
+ý đồ mới	new intent
+còn	left
+Đã bị đánh bại	Defeated
+Phá Thế để ngắt pha độc	Break it to stop the brew
+Thêm	Gains
+Đỡ · dùng xuyên đỡ / Phá Thế	Block · use pierce / Break
+Chuẩn bị Né · dùng chiêu chính xác / nhiều đòn	Preparing to Dodge · use accurate / multi-hit combos
+thương diện rộng · dùng Đỡ, không thể Né	AoE DMG · Block it, can't be Dodged
+thương	DMG
+Xuất Huyết · Né tránh đòn trực diện	Bleed · Dodge the direct hit
+Phản 5 khi bị đánh · Đỡ trước khi tấn công	Counters 5 when hit · Block before attacking
+Đại chiêu: Phá Thế hoặc đủ 2 lần Phản Kiếm	Big move: Break it or land 2 Ripostes
+thương · địch tự hao máu, tích Nghịch Khí	DMG · the enemy burns its own HP, builds Backlash
+Đang hồi phục nhịp · tận dụng Sơ Hở	Recovering · exploit the Opening
+thương · có thể Đỡ / Né đòn trực diện	DMG · can be Blocked / Dodged (direct)
+Cơ bản	Basic
+Hiếm	Rare
+Truyền thuyết	Legendary
+Nguyền rủa	Cursed
+Khởi đầu	Starter
+Tùng Phong	Pine Wind
+Triều Dương	Rising Sun
+Mở trận: mọi địch mang sẵn 1 Hoa Ấn	Fight start: every enemy begins with 1 Blossom Mark
+Mỗi chu kỳ mới: +3 Đỡ Đòn	Each new cycle: +3 Block
+Mở trận: +2 Kiếm Ý	Fight start: +2 Sword Will
+LƯỢT	TURN
+NHỊP	BEATS
+ẨN	HIDDEN
+Nhịp 0 · Tiên Cơ Lệnh	Beat 0 · Foresight Token
+Địch không thể đánh vào nhịp này	Enemies can't strike on this Beat
+Đỡ trọn	Fully blocked
+Né được	Dodged
+Đổi đòn: cả hai cùng trúng	Trade: both of you get hit
+Bị hủy (Thất Thế	Cancelled (Staggered
+Trúng đòn	You get hit
+né đòn kế của bạn	dodges your next hit
+<b>Với kế hoạch hiện tại:</b>	<b>With your current plan:</b>
+đòn ẨN — không biết rơi vào nhịp nào. Đặt Tâm Nhãn để lộ	HIDDEN hit(s) — Beat unknown. Use Mind's Eye to reveal
+BỎ BÀI	DISCARD
+rút 1 lá	draw 1
+Ô bỏ bài	Discard slot
+Đã bỏ 1 lá và rút 1 lá mới. Nhịp này đứng yên: trúng đòn nếu địch đánh vào đây	Discarded 1 card and drew a new one. You stand idle on this Beat: you get hit if the enemy strikes here
+Liên chiêu	Chain bonus
+Lá này nằm trong	This card is part of
+đứng yên	idle
+Kích hoạt ở lá cuối (nhịp	Fires on the last card (Beat
+Thưởng thêm	Bonus
+sát thương chiêu	technique DMG
+kiếm pháp khác	more techniques
+Sát thương thưởng	Bonus DMG
+đòn	hits
+lá	cards
+<color=#FF6A4A>⚠ Thiếu Nội Lực: cần	<color=#FF6A4A>⚠ Not enough Qi: need
+có	have
+chiêu sẽ không nổ</color>	the technique won't fire</color>
+Sắp thành	Almost
+Đặt tiếp ngay sau: <b>	Place next: <b>
+cần	need
+hoặc	or
+Tay bài ghép được	Your hand can chain
+Đặt các lá liền nhau theo đúng thứ tự trên khung: chiêu nổ ở lá cuối, cộng sát thương thưởng và hiệu ứng, mọi lá trong chiêu mạnh hơn	Place cards back to back in the right order on the frame: the technique fires on the last card, adding bonus DMG and effects, and every card in it gets stronger
+NỘI LỰC	QI
+Đầy lại mỗi lượt	Refills every turn
+Kiếm Khí và vài kiếm pháp tốn Nội Lực; Điều Tức, Tụ Khí cộng thêm	Sword Qi and some techniques cost Qi; Steady Breath and Gather Qi add more
+Nhịp đã dùng	Beats used
+KIẾM Ý	SWORD WILL
+chiêu kế	next technique
+1 mỗi khi đọc đúng một đòn có sát thương của địch: NÉ bằng lá né, ĐỠ TRỌN (lá thủ hoặc Hộ Thể hấp thụ hết), hoặc TRẦN ĐÒN mà vẫn còn sống. Tối đa	1 each time you read a damaging enemy hit right: DODGE it with a Dodge card, FULLY BLOCK it (Defense card or Shield absorbs it all), or TRADE HITS and survive. Max
+giữ qua các lượt trong trận	kept between turns within a fight
+Kiếm pháp gây sát thương kế tiếp được ×(1	Your next damaging technique gets ×(1
+mỗi điểm) rồi tiêu hết. Kiếm pháp thủ không tiêu Kiếm Ý	per point), then spends it all. Defensive techniques don't spend Sword Will
+Kế hoạch hiện tại	Current plan
+CHỒNG RÚT	DRAW PILE
+Chồng rút	Draw pile
+thẻ. Mỗi lượt cả bộ bài được xào lại và rút 7	cards. Every turn the whole deck is reshuffled and you draw 7
+CHỒNG BỎ	DISCARD PILE
+Chồng bỏ	Discard pile
+Dự kiến: gây <color=#FFD35A>	Forecast: deal <color=#FFD35A>
+</color> · nhận <color=#FF7A6A>	</color> · take <color=#FF7A6A>
+đòn ẩn	hidden hits
+chưa tính xúc xắc	dice not counted
+XUẤT CHIÊU	STRIKE
+Xuất chiêu (Enter	Strike (Enter
+Chạy hết 5 Nhịp. Nhịp trống là đứng yên: trúng đòn nếu địch đánh vào đó	Plays out all 5 Beats. Empty Beats mean standing idle: you get hit if the enemy strikes there
+Chọn lá để bỏ	Pick a card to discard
+Bỏ bài · 1 Nhịp	Discard · 1 Beat
+Ô bỏ bài (D	Discard slot (D
+Bỏ 1 lá trên tay, rút 1 lá mới. Tốn 1 Nhịp (đứng yên ở nhịp đó	Discard 1 card from your hand, draw a new one. Costs 1 Beat (you stand idle on it
+Gỡ hết	Clear
+Gỡ hết (Esc	Clear (Esc
+Đưa mọi lá trên khung về tay. Ô bỏ bài đã dùng thì giữ nguyên	Returns every card on the frame to your hand. A used discard slot stays
+Nhật ký	Log
+Nhật ký chiến đấu	Combat log
+Xem lại mọi đòn đã ra trong trận	Review every hit in this fight
+Hành Trang	Backpack
+Xem vật phẩm đang mang và hiệu ứng của chúng (chỉ xem trong trận	View your items and their effects (view only during fights
+BỎ LÁ NÀY	DISCARD THIS
+Không đủ Nhịp trống	Not enough free Beats
+Thả vào Nhịp	Drop on Beat
+Kéo lên khung nhịp	Drag onto the frame
+Không còn Nhịp trống	No free Beats left
+Làm theo khung hướng dẫn trước	Follow the guide panel first
+THẮNG TRẬN	VICTORY
+DẠNG 2	PHASE 2
+LỘ SƠ HỞ	EXPOSED
+1 Kiếm Ý	1 Sword Will
+NÉ	DODGE
+ĐỠ	BLOCK
+ĐỔI ĐÒN	TRADE
+Dụng dược	Potion used
+HỌC KIẾM	TRAINING
+Tiếp	Next
+Đã hiểu	Got it
+Bấm XUẤT CHIÊU để tiếp tục	Press STRIKE to continue
+Làm theo để tiếp tục	Do it to continue
+Bỏ qua Học Kiếm	Skip Training
+HỌC KIẾM VIÊN MÃN	TRAINING COMPLETE
+Sư huynh thu kiếm, gật đầu: "Đủ để hạ sơn rồi	Your senior sheathes his sword and nods: "You're ready to head down the mountain
+ĐIỀU ĐÃ HỌC	WHAT YOU LEARNED
+Đọc đòn địch trên khung trước, thủ đúng nhịp nó đánh	Read enemy attacks on the frame first, then defend on the exact Beat
+Nhịp để trống là đứng yên: trúng đòn nếu địch đánh vào đó	An empty Beat means standing idle: you get hit if the enemy strikes there
+Lá liền nhau đúng thứ tự thành kiếm pháp, nổ ở lá cuối	Cards back to back in the right order form a technique that fires on the last card
+Né, đỡ trọn hoặc trần đòn mà sống: +1 Kiếm Ý, kiếm pháp kế mạnh hơn	Dodge, fully block, or trade hits and survive: +1 Sword Will, your next technique hits harder
+Nội Lực đầy lại mỗi lượt; Kiếm Khí tốn 1, Điều Tức cộng 2	Qi refills every turn; Sword Qi costs 1, Steady Breath adds 2
+Quên luật thì mở Cài đặt → Hướng dẫn, hoặc rê chuột vào bất kỳ thứ gì trên màn hình	Forgot a rule? Open Settings → How to Play, or hover over anything on screen
+Về Hoa Sơn Kiếm Các	Back to the Sword Pavilion
+HẠ SƠN	SET OUT
+Huyết Tế	Blood Sacrifice
+HUYẾT TẾ	BLOOD SACRIFICE
+KHẮC ẤN	ENGRAVED
+ĐÃ HẠ	DEFEATED
+sát thương nếu Nhịp	DMG if Beat
+không có lá Thủ/Bộ	has no Defense/Footwork card
+Đỡ cho địch	Block for the enemy
+Né đòn kế của bạn	Dodges your next hit
+Hấp thụ sát thương trước khi mất Sinh lực	Absorbs DMG before HP is lost
+Thế	Posture
+Phá Thế về 0 → Thất Thế: đòn kế tiếp của địch bị hủy, mất Đỡ/Né, nhận +30% sát thương đến hết lượt	Break Posture to 0 → Staggered: the enemy's next hit is cancelled, it loses Block/Dodge and takes +30% DMG for the rest of the turn
+Phá Thế về 0 → Thất Thế: mất Đỡ/Né, Ý Đồ chậm 1 Nhịp, đòn kế +15% và +1 Kiếm Ý	Break Posture to 0 → Staggered: loses Block/Dodge, Intent delayed 1 Beat, your next hit +15% and +1 Sword Will
+Né đòn kế tiếp. Chiêu chính xác hoặc nhiều đòn xuyên qua	Dodges the next hit. Accurate or multi-hit combos get through
+Hoa Ấn	Blossom Mark
+Mai Hoa chiêu nở ấn thành sát thương thêm	Plum Blossom combos bloom Marks into extra DMG
+Sơ Hở	Opening
+Đòn kế +15% hiệu quả và +1 Kiếm Ý	Next hit +15% effect and +1 Sword Will
+Nghịch Khí	Backlash
+Đạt 3: địch mất 10% Sinh lực	At 3: the enemy loses 10% HP
+Lạc Thanh Phong	Lac Thanh Phong
+Hấp thụ sát thương. Hết hạn cuối mỗi chu kỳ	Absorbs DMG. Expires at the end of each cycle
+Tư thế	Stance
+Tư thế hiện tại. Lá cuối của chuỗi quyết định tư thế kế tiếp	Current stance. The chain's last card sets your next stance
+Tránh một đòn trực diện. Không tránh độc hay diện rộng	Avoids one direct hit. Doesn't avoid poison or AoE
+Mất Sinh lực cuối mỗi chu kỳ	Lose HP at the end of each cycle
+Mất Sinh lực mỗi lần hành động	Lose HP every time you act
+Khí Nghịch	Backlash
+Đạt 3: -8 Sinh lực và -1 Nội Lực tối đa	At 3: −8 HP and −1 Max Qi
+Nội Thương	Internal Injury
+Mỗi tầng giảm 1 Nội Lực tối đa	Each stack −1 Max Qi
+sát thương khi bị đánh trực diện	DMG when hit by a direct attack
+Kiếm Ngộ đang cường hóa chiêu thường kế tiếp	Sword Insight is buffing your next normal combo
+Ẩn Thế	Hidden Stance
+Chiêu kế +15% Phá Thế, không ghi vào lịch sử nhóm	Next combo +15% Break, not recorded in group history
+Chiêu	Combo
+Chiêu đang ghép	Combo in progress
+Chiếm	Takes
+Nhịp. Địch có mốc nằm trong vùng xanh sẽ ra đòn trước khi chiêu kết thúc	Beats. Enemies with a marker inside the green zone will act before the combo ends
+<color=#A8322A>Sẽ ra đòn trước khi chiêu đang ghép kết thúc.</color>	<color=#A8322A>Will act before your current combo ends.</color>
+Một số chiêu tốn Nội Lực. Điều Tức, Tụ Khí hồi Nội Lực	Some combos cost Qi. Steady Breath and Gather Qi restore Qi
+Chiêu khác nhau, Liên Thế, Phá Thế, Phản Kiếm tạo Kiếm Ý. Đủ 6 → 1 Kiếm Tâm	Varied combos, Stance Links, Breaks and Ripostes build Sword Will. 6 → 1 Sword Heart
+Nhận khi Kiếm Ý đủ 6. Dùng để chọn một Kiếm Ngộ cho chiêu thường kế tiếp, hoặc thi triển Tuyệt Học	Gained at 6 Sword Will. Spend it on a Sword Insight for your next normal combo, or on an Ultimate
+1 Nhịp cho chiêu thường kế tiếp (tối thiểu 1	1 Beat on your next normal combo (min 1
+Giảm tối đa 2 Nội Lực cho chiêu thường kế tiếp	Up to −2 Qi on your next normal combo
+20% sát thương và Phá Thế cho chiêu thường kế tiếp	20% DMG and Break on your next normal combo
+thẻ. Khi địch hành động, rút bù tới 7	cards. When an enemy acts, you draw back up to 7
+thẻ. Trộn lại khi chồng rút hết	cards. Reshuffled when the draw pile runs out
+Thực hiện chuỗi đang ghép vào mục tiêu	Unleash the current chain on the target
+Chờ 1 Nhịp	Wait 1 Beat
+Chờ (W	Wait (W
+Bỏ chuỗi, để thời gian trôi 1 Nhịp	Drop the chain and let 1 Beat pass
+Biến Thế	Shift Stance
+Biến Thế (Q	Shift Stance (Q
+Đổi 1–2 lá đang chọn lấy lá mới, 0 Nhịp. Hồi lại khi địch hành động	Swap 1–2 selected cards for new ones, 0 Beats. Recharges when an enemy acts
+Cài đặt	Settings
+Chú giải lá bài, âm thanh, về Menu	Card glossary, audio, back to menu
+Thả để chọn	Drop to select
+Kéo lá vào đây	Drag cards here
+Chọn thẻ theo thứ tự để ghép kiếm chiêu · Tab: Kiếm Phổ	Pick cards in order to build a combo · Tab: Sword Manual
+TUYỆT HỌC	ULTIMATE
+<color=#7A4A10>Ấn	<color=#7A4A10>Seal
+Tán Thức	Loose Form
+Chuỗi chưa thành chiêu	Chain isn't a combo yet
+Nối tiếp	Continue with
+thành chiêu	completes it
+lá nữa	more cards
+Có trong	Used in
+Chưa có chiêu đã học dùng lá này	No learned combo uses this card yet
+<color=#3E7A5E>Nối được chuỗi hiện tại.</color>	<color=#3E7A5E>Extends the current chain.</color>
+Tối đa 5 lá	Max 5 cards
+Chưa xuất chiêu được	Can't strike yet
+THỦ LĨNH	BOSS
+châm	needle
+Sương	Mist
+sương	mist
+Chấn	Quake
+Chưởng phong	Palm Wind
+Hoa Sơn Kiếm Lộ	Mount Hua: Sword Path
+Hồi tại Trạm nghỉ, sự kiện và Kim Sang Dược trên bản đồ	Restore at Rest sites, events, and with Wound Salve on the map
+Mua thẻ, trang bị, kiếm pháp (Thương nhân, Người hướng dẫn) hoặc đặt cược vòng quay kiếm pháp	Buy cards, gear and techniques (Merchant, Mentor) or bet on the technique wheel
+Kim Sang Dược	Wound Salve
+Hồi Khí Đan	Qi Pill
+Thanh Tâm Hoàn	Clear Mind Pill
+Giải Độc Đan	Antidote Pill
+Trong trận: xóa Xuất Huyết, +8 Sinh lực. Trên bản đồ: hồi 20 Sinh lực	In combat: removes Bleed, +8 HP. On the map: heal 20 HP
+2 Nội Lực trong lượt này	2 Qi this turn
+8 Hộ Thể trong lượt này	8 Shield this turn
+Xóa toàn bộ Độc	Removes all Poison
+Trong trận: xóa 2 Xuất Huyết. Trên bản đồ: hồi 20 Sinh lực	In combat: removes 2 Bleed. On the map: heal 20 HP
+2 Nội Lực, +1 Khí Nghịch	2 Qi, +1 Backlash
+2 Khí Nghịch (Ngọc Bội nối Dược Nang: -3). Nếu Khí Nghịch đang 0: +1 Kiếm Ý	2 Backlash (Jade Pendant linked to Medicine Pouch: −3). If Backlash is 0: +1 Sword Will
+3 Độc, giảm 20% độc cuối chu kỳ	3 Poison, −20% poison at end of cycle
+Phím	Key
+không tốn Nhịp	costs no Beat
+tốn 1 Nhịp	costs 1 Beat
+Túi thuốc	Potion bag
+Dược Nang +2	Medicine Pouch +2
+Chương	Chapter
+Tầng	Floor
+Kiếm Cảnh	Ascension
+Xem balo (chỉ xem trong trận	View backpack (view only in combat
+Sắp xếp vật phẩm trong balo	Arrange items in your backpack
+Bộ bài	Deck
+Xem toàn bộ	View all
+Kiếm Phổ (Tab	Sword Manual (Tab
+Tra công thức ghép chiêu	Look up technique recipes
+Cài đặt (Esc	Settings (Esc
+Âm thanh, hiển thị, tốc độ trận, hướng dẫn, về màn hình chính	Audio, display, combat speed, how to play, main menu
+THẾ	STANCE
+THÀNH CHIÊU	COMBO!
+1 LÁ NỮA	1 MORE
+2 LÁ NỮA	2 MORE
+3 LÁ NỮA	3 MORE
+<color=#4F8FD0>Hiếm</color>	<color=#4F8FD0>Rare</color>
+<b>Khung 5 Nhịp</b>	<b>5-Beat Frame</b>
+<b>Khi nâng cấp</b>	<b>When upgraded</b>
+<b>Tán Thức</b> (đánh riêng	<b>Loose Form</b> (played alone
+<b>Ấn</b> (khi nằm trong kiếm pháp	<b>Imprint</b> (when part of a technique
+<b>Có trong kiếm pháp</b>	<b>Used in techniques</b>
+Chưa có kiếm pháp nào dùng lá này	No technique uses this card yet
+<color=#3E7A5E><b>Nối được kiếm pháp nếu đặt tiếp theo.</b></color>	<color=#3E7A5E><b>Continues a technique if placed next.</b></color>
+<color=#3E7A5E><b>Mở đầu được một kiếm pháp đã học.</b></color>	<color=#3E7A5E><b>Can open a learned technique.</b></color>
+<color=#3E7A5E><b>Nối được chuỗi đang ghép.</b></color>	<color=#3E7A5E><b>Extends the current chain.</b></color>
+d+ Nhịp	d+ Beat
+<color=#7A4A10>(Thời Sa Lậu	<color=#7A4A10>(Hourglass
+Nhịp)</color>	Beat)</color>
+các lá trong chiêu	cards in the technique
+Tinh anh Hắc Thiên	Black Sky Elite
+Giao chiến	Battle
+Thương nhân	Merchant
+Trạm nghỉ	Rest Site
+Người hướng dẫn	Mentor
+Kỳ ngộ giang hồ	Wandering Encounter
+Nhóm địch dễ (trận	Easy enemy group (fights
+3 đầu chương	3 of the chapter
+Nhóm địch khó, thường đi đôi	Hard enemy group, usually in pairs
+Thắng: Bạc và chọn 1 trong 3 thẻ	Win: Silver and pick 1 of 3 cards
+Địch mạnh, đọc nhóm chiêu bạn lặp lại. Thắng: 15 Bạc, chọn 1 trong 3 vật (ít nhất 1 Hiếm) và 1 thẻ	Tough enemy that reads your repeated combos. Win: 15 Silver, pick 1 of 3 items (at least 1 Rare) and 1 card
+Thủ lĩnh chương	Chapter Boss
+Thắng: 1 vật Truyền thuyết, +5 Sinh lực tối đa, mở rộng Hành Trang, 30 Bạc	Win: 1 Legendary item, +Max HP, bigger backpack, 30 Silver
+Hàng đổi theo từng chuyến: thẻ, 3 vật phẩm, thuốc, mở rộng lưới, tẩy thẻ	Stock changes every visit: cards, 3 items, potions, grid expansion, card removal
+Sinh lực, luyện một thẻ, hoặc trừ bỏ vật nguyền rủa	HP, upgrade a card, or remove a cursed item
+Bán mọi kiếm pháp và Tuyệt Học (rẻ hơn 15%). Thiếu Bạc thì đặt cược vòng quay	Sells every technique and Ultimate (15% cheaper). Short on Silver? Bet on the wheel
+Chọn 1 trong 3 vật phẩm, ít nhất 1 Hiếm. Không phải giao chiến	Pick 1 of 3 items, at least 1 Rare. No fight needed
+Kỳ ngộ	Encounter
+Một sự kiện với hai lựa chọn; một bên an toàn, một bên đánh đổi	An event with two choices: one safe, one a gamble
+<size=13>cuộn chuột ▲▼</size>	<size=13>scroll ▲▼</size>
+<color=#3E7A5E>Bấm để đi.</color>	<color=#3E7A5E>Click to go.</color>
+Đã đi qua	Visited
+Nằm trên đường đi được	On a reachable path
+<color=#A8322A>Không còn đường tới.</color>	<color=#A8322A>No longer reachable.</color>
+Đệ tử Hoa Sơn	Mount Hua Disciple
+chiêu đã học	techniques learned
+vật đang mang	items carried
+CHỌN CHẶNG KẾ · TẦNG	CHOOSE NEXT STOP · FLOOR
+Chú giải	Legend
+Thủ lĩnh	Boss
+N = còn trên đường đi được	N = still reachable on your path
+Chỉ xem trong trận — sắp xếp lại ở bản đồ, cửa hàng hoặc sau trận	View only during combat — rearrange on the map, at shops, or after the fight
+ô, lớn thêm mỗi chương. Kéo vật vào lưới để kích hoạt · R / chuột phải: xoay	cells, grows every chapter. Drag items into the grid to activate them · R / right-click: rotate
+Kéo vật phẩm vào lưới để kích hoạt. R hoặc chuột phải khi kéo: xoay. Kéo ra kho để tháo	Drag items into the grid to activate them. R or right-click while dragging: rotate. Drag to storage to unequip
+Ô khóa	Locked cell
+Mở bằng dịch vụ Mở rộng lưới tại Thương nhân	Unlock with the Expand Grid service at the Merchant
+nối	linked
+chưa nối	not linked
+<color=#C8963E>✦ Được ngọc cường hóa.</color>	<color=#C8963E>✦ Boosted by a jade.</color>
+<color=#3E7A5E>Bộ	<color=#3E7A5E>Set
+<color=#8CC85A>đã nối</color>	<color=#8CC85A>linked</color>
+<color=#FF8070>chưa nối</color>	<color=#FF8070>not linked</color>
+<color=#8CC85A>Bộ	<color=#8CC85A>Set
+vật được ngọc cường hóa</color>	items boosted by jade</color>
+Ô trống	Empty cells
+Đang đặt	Placed
+món	items
+<color=#C080FF>Hư Không Kiếm Hạp: balo không lớn thêm</color>	<color=#C080FF>Void Sword Case: backpack can't grow</color>
+Chương sau	Next chapter
+<color=#FF8070>Trận tới Huyết Tế Đao sẽ nuốt	<color=#FF8070>Next fight the Blood Sacrifice Sabre will devour
+Huyết Tế Đao: ô bên phải đang trống	Blood Sacrifice Sabre: the cell to its right is empty
+Kính Chiếu Hồn chép món ngay bên phải · Thủy Nguyệt Kính chép món ở ô góc trên trái · Chuỗi Hạt Gỗ mạnh theo số món kề bên	Soul Mirror copies the item to its right · Water Moon Mirror copies the top-left item · Wooden Prayer Beads scale with adjacent items
+Chưa có liên kết nào	No links yet
+Kiếm tuệ: ô ngay ngoài chuôi · Ngọc: cường hóa vật bên phải · Hai vật cùng môn phái chạm nhau: hiệu ứng bộ	Tassels: the cell just past the hilt · Jade: boosts the item to its right · Two items of the same sect touching: set bonus
+Kho & trang bị	Storage & Gear
+đang đặt	placed
+Đóng · Esc	Close · Esc
+Xoay: dọc	Rotate: vertical
+Đưa về kho	Send to storage
+Không bán được	Can't sell
+Bán	Sell
+Đã bán	Sold
+được	for
+Không thể bán	Can't sell
+Đây là thanh kiếm cuối cùng của bạn	This is your last sword
+Vật nguyền rủa	Cursed item
+Chỉ trừ bỏ được tại Trạm nghỉ	Can only be removed at a Rest Site
+Tự xếp vật trong kho	Auto-place stored items
+Đã xếp	Placed
+vật	items
+Không còn chỗ trống phù hợp	No suitable free space
+Tự xếp	Auto-place
+Kiếm tuệ ưu tiên ô nối chuôi, ngọc ưu tiên ô bên trái một vật. Kiếm thứ hai luôn nằm trong kho làm kiếm dự bị	Tassels go to the hilt-link cell first, jades to the left of an item. A second sword always stays in storage as a backup
+Trở về	Back
+Không vừa: trùng vật phẩm, ô khóa hoặc vượt lưới	Doesn't fit: overlaps an item, a locked cell, or goes off the grid
+Chỉ trang bị một trường kiếm	Only one long sword can be equipped
+Đã bố trí	Placed
+Đã đưa	Moved
+về kho	to storage
+Cuộn chuột để xem thêm	Scroll for more
+HÀNH TRANG VÕ LÂM	A WUXIA ROGUELIKE DECKBUILDER
+Hoa Sơn	Mount Hua
+Kiếm Lộ	Sword Path
+Mai chịu rét mà khai. Kiếm chịu ép mà thành	The plum blooms through the frost. The sword is forged under pressure
+ĐỘ KHÓ	DIFFICULTY
+Dành cho người mới	For new players
+Địch	Enemies
+máu	HP
+mở tới	unlocked up to
+Không thêm luật	No extra rules
+GÓI KHỞI ĐẦU	STARTER PACK
+Bộ 16 thẻ khởi đầu	The 16-card starter deck
+Mở sau hành trình đầu tiên: +Hồi Kiếm, học sẵn Mai Ảnh	Unlocks after your first run: +Returning Blade, Plum Shadow pre-learned
+Mở sau khi hạ thủ lĩnh đầu: +Tụ Khí, Hạ Trảm, học sẵn Triều Dương	Unlocks after your first boss kill: +Gather Qi, Downward Cleave, Rising Sun pre-learned
+<color=#A8322A>Chưa mở khóa.</color>	<color=#A8322A>Locked.</color>
+Mới chơi? Bắt đầu ở đây	New? Start here
+Học Kiếm	Training
+Trận luyện tập có hướng dẫn từng bước (khoảng 5 phút): đọc đòn địch, thủ đúng nhịp, ghép kiếm pháp, Kiếm Ý, Nội Lực. Không ảnh hưởng hành trình đang lưu	A guided practice fight (about 5 min): reading enemy attacks, defending on the Beat, chaining techniques, Sword Will, Qi. Doesn't touch your saved run
+Tiếp tục	Continue
+ngẫu nhiên	random
+Kiếm Các	Sword Pavilion
+hành trình	runs
+thủ lĩnh	bosses
+chiến thắng	wins
+Chọn một vật phẩm	Pick an item
+Chọn một thẻ thêm vào bộ bài	Pick a card to add to your deck
+lượt chọn sau	more picks after this
+Bỏ qua cũng là một lựa chọn	Skipping is a valid choice
+Tự xếp vào Hành Trang	Auto-placed in backpack
+Lưới đầy · vào kho chờ xếp	Grid full · goes to storage
+Nhận	Take
+Bỏ qua	Skip
+Xem Hành Trang	View Backpack
+Hàng đổi theo mỗi chuyến. Vật mua sẽ tự xếp vào Hành Trang nếu còn chỗ	Stock changes every visit. Bought items auto-place in your backpack if there's room
+Dịch vụ	Services
+Gói thuốc	Potion Pack
+1 Kim Sang Dược, +1 Giải Độc Đan (trong giới hạn túi	1 Wound Salve, +1 Antidote Pill (up to bag capacity
+Thay toàn bộ vật phẩm đang bày. Giá tăng 5 Bạc mỗi lần trong lượt ghé này (Túi Gấm: lần đầu miễn phí · Thương Hội Lệnh: −50	Replaces all items on display. Price +5 Silver per reroll this visit (Brocade Purse: first one free · Trade Guild Token: −50
+Mở rộng lưới	Expand Grid
+Mở rộng Hành Trang	Expand Backpack
+Lần 1 mở 4 góc khóa, lần 2 thêm hàng, lần 3 thêm cột. Thủ lĩnh cũng tặng một lần mở rộng	1st: unlocks the 4 locked corners, 2nd: adds a row, 3rd: adds a column. Bosses also grant one expansion
+Tẩy một thẻ	Remove a Card
+Bỏ 1 thẻ khỏi bộ bài (tối thiểu 12 thẻ	Remove 1 card from your deck (min 12 cards
+chiêu	techniques
+Mua chiêu bằng Bạc. Thiếu Bạc thì đặt cược vòng quay: tỉ lệ thắng theo số Bạc đặt so với giá chiêu	Buy techniques with Silver. Short on Silver? Bet on the wheel: win chance scales with your bet vs. the price
+Tiếp tục tuyến đường	Continue
+Cổ tùng bên đường. Chỉ chọn một	An old pine by the road. Choose one
+Tĩnh tọa	Meditate
+Nâng cấp 1 thẻ theo dòng "Khi nâng cấp" của lá	Upgrade 1 card (see its "When upgraded" line)
+Trừ nguyền	Cleanse Curse
+thay cho lượt nghỉ	instead of resting
+Không dừng chân	Move On
+Mọi kiếm pháp và Tuyệt Học, rẻ hơn Thương nhân 15%. Thiếu Bạc? Đặt cược vòng quay	Every technique and Ultimate, 15% cheaper than the Merchant. Short on Silver? Bet on the wheel
+<color=#9FD18B>Nối chiêu	<color=#9FD18B>Chains into
+bộ bài	deck
+ĐỦ CHIÊU	READY
+thêm bản dự phòng	extra copy as backup
+chiêu khác	other techniques
+<color=#E8C46A>Dùng trong	<color=#E8C46A>Used in
+chưa học · Người hướng dẫn	not learned · Mentor
+Lá đơn — không thuộc kiếm pháp nào	Standalone — not part of any technique
+Thương đội sống sót	Surviving Caravan
+Đệ tử bị thương	Wounded Disciple
+Bí kíp không hoàn chỉnh	Incomplete Manual
+Tù binh Hắc Thiên	Black Sky Prisoner
+Cao nhân thử kiếm	A Master's Test
+Lò rèn bỏ hoang	Abandoned Forge
+Huyết khế dưới miếu	Blood Pact Under the Shrine
+Bia đá Ma Nhãn	Demon Eye Stele
+Linh tuyền trong động	Spirit Spring Cave
+Gánh hàng rong	Wandering Peddler
+Võ đài làng	Village Arena
+Sòng bạc bên bến	Riverside Gambling Den
+Thần binh dưới hồ băng	Weapon Under the Ice
+Ma kiếm khát máu	Bloodthirsty Demon Sword
+Cao thủ ẩn danh	The Hidden Master
+Đan lô cấm thuật	Forbidden Pill Furnace
+Thầy bói mù	The Blind Fortune Teller
+Miếu hiến tế	Offering Shrine
+Ván cờ đầu sông	Chess by the River
+Bánh xe gãy bên đường. Một thương nhân run rẩy kể về những người áo đen bắt võ giả còn sống. Ông nhờ Thanh Phong hộ tống qua khe núi	A broken wagon wheel by the road. A trembling merchant tells of black-robed men taking martial artists alive. He asks Thanh Phong to escort him through the pass
+Một đệ tử xa lạ tựa bên cổ tùng, tay vẫn giữ thanh kiếm mẻ. Trong hành nang của chàng còn một chiếc đai Hồi Phong, nhưng thuốc đã cạn	A stranger disciple slumps against an old pine, still gripping a chipped sword. His pack holds a Returning Wind Sash, but his medicine is gone
+Giữa những trang giấy cháy sém còn ba đường kiếm liền nhau. Hoành Trảm, Hồi Kiếm, Trực Thứ — mai hoa nở từ sự nối tiếp	Among the scorched pages, three sword forms remain in sequence. Sweeping Slash, Returning Blade, Straight Thrust — the plum blossom blooms from the chain
+Người bị trói dưới mái đình biết đường vào phân đàn. Nhưng toán tuần tra đã xuất hiện phía sau triền núi	The man tied up under the pavilion knows the way into the branch altar. But a patrol has just appeared behind the ridge
+Một lão kiếm khách đứng giữa cầu đá. “Có kiếm phổ trong tay chưa chắc đã hiểu kiếm. Qua được đường kiếm của ta rồi hãy đi	An old swordsman stands in the middle of a stone bridge. “Holding a sword manual doesn't mean you understand the sword. Get past my blade, then you may go
+Lò rèn nguội lạnh, đe sắt vẫn còn. Nếu chịu thức trắng nhóm lửa, có thể mài lại vài đường kiếm cho sắc hơn — nhưng khói than làm khí huyết hao tổn	The forge is cold, but the anvil remains. Stay up all night tending the fire and you could sharpen a few forms — but the coal smoke will sap your strength
+Sau bàn thờ đổ nát là một viên kiếm hoàn đỏ thẫm, khắc lời thề máu. Kẻ cầm nó ra đòn nặng hơn, nhưng mạch máu cũng theo đó mà rỉ ra	Behind the ruined altar lies a deep-red sword ring engraved with a blood oath. Whoever holds it strikes harder, but their veins slowly bleed for it
+Tấm bia khắc con mắt dọc, ai nhìn lâu sẽ thấy trước đường kiếm của đối phương. Dưới chân bia, một viên đá đen đang khẽ đập như tim	The stele bears a vertical eye; stare long enough and you foresee your foe's blade. At its foot, a black stone pulses softly like a heart
+Hang đá ẩm, giữa là một mạch suối tỏa hơi ấm. Người giữ động đòi chút bạc trà nước. Ngâm mình đủ lâu, gân cốt dẻo dai hẳn	A damp cave with a warm spring at its heart. The keeper asks for a little tea money. Soak long enough and your body grows tougher
+Người bán rong mặc áo vá nhìn hành trang của bạn rất lâu. “Đổi cho ta một món cũ, ta đưa thứ tốt hơn. Lời lỗ tự chịu	A peddler in a patched coat eyes your pack for a long time. “Trade me something old and I'll give you something better. Profit or loss is on you
+Dân làng dựng võ đài, treo thưởng cho ai đánh thắng hai tay đấm thuê của Hắc Thiên đang ăn hiếp chợ phiên	The villagers have built an arena and put up a bounty for whoever beats the two Black Sky thugs bullying the market
+Chiếc thuyền hoa neo bên bến, tiếng xúc xắc lạch cạch sau rèm. Chủ sòng mời một ván: “Ra chẵn thì tiền đôi rưỡi, ra lẻ thì để lại túi bạc	A flower boat is moored at the dock, dice rattling behind the curtain. The owner invites you to a round: “Even pays two and a half times, odd and you leave your purse
+Dưới lớp băng mỏng là ánh sáng xanh của một thanh kiếm cổ. Nước lạnh cắt da, lặn xuống có thể vớt được thần binh, cũng có thể chỉ mang về một vết bỏng băng	Beneath the thin ice glows the blue light of an ancient sword. The water cuts like a knife: dive and you might claim a divine weapon, or just come back frostbitten
+Thanh kiếm cắm giữa đống xương rỉ máu dù không ai chạm vào. Nó thì thầm sức mạnh, đổi lại một phần sinh khí của người cầm	A sword stands in a pile of bones, bleeding though no one touches it. It whispers of power, in exchange for part of its wielder's life force
+Một kiếm khách đội nón lá chắn ngang đường, không xưng danh. “Ta chỉ ra tay một lần. Thắng ta, thứ trong bọc này là của ngươi	A swordsman in a straw hat blocks the road and gives no name. “I strike only once. Beat me, and what's in this bundle is yours
+Lò đan bỏ dở còn âm ỉ lửa, bên cạnh là phương thuốc bị gạch xóa. Luyện thành thì gân cốt bền bỉ hơn, luyện hỏng thì nội phủ tổn thương	An abandoned pill furnace still smoulders beside a crossed-out recipe. Succeed and your body grows hardier; fail and your organs take the damage
+Ông lão mù ngồi xếp bằng, gõ ống quẻ. “Hai mươi bạc một quẻ. Cát hung tự chịu, lão chỉ nói điều trời bảo	A blind old man sits cross-legged, tapping his fortune sticks. “Twenty silver a reading. Good or ill is yours to bear; I only say what heaven tells me
+Miếu thần núi khói hương nghi ngút. Lời đồn rằng ai dâng một vật mình mang theo, thần sẽ ban lại thứ quý hơn — có khi quý hơn nhiều	Incense smoke billows from the mountain shrine. Rumor says offer something you carry and the god returns something finer — sometimes far finer
+Lão ngư phủ bày bàn cờ trên tảng đá. “Thắng ta thì ta chỉ cho vài đường kiếm. Thua thì để lại một chiêu trong bí kíp của ngươi	An old fisherman sets up a chessboard on a rock. “Beat me and I'll show you a few sword forms. Lose and you leave one move from your manual
+Hộ tống: +30 Bạc, trận kế thêm 1 địch	Escort: +30 Silver, next fight +1 enemy
+Tặng 1 Kim Sang: nhận Hồi Phong Đai	Give 1 Wound Salve: get the Returning Wind Sash
+Lĩnh hội Mai Ảnh + thêm Hồi Kiếm	Learn Plum Shadow + gain Returning Blade
+Giải cứu: -7 Sinh lực, +30 Bạc	Rescue: −7 HP, +30 Silver
+Đối luyện tinh anh: phần thưởng tinh anh	Spar an elite: elite rewards
+Rèn suốt đêm: nâng cấp 2 thẻ, -8 Sinh lực	Forge all night: upgrade 2 cards, −8 HP
+Ký huyết khế: nhận Huyết Khế Kiếm Hoàn (nguyền rủa	Sign the blood pact: get the Blood Pact Sword Ring (cursed
+Cầm viên đá: nhận Ma Nhãn Thạch (nguyền rủa	Take the stone: get the Demon Eye Stone (cursed
+Trả 25 Bạc: +5 Sinh lực tối đa	Pay 25 Silver: +5 Max HP
+Đổi 1 vật thường lấy 1 vật Hiếm ngẫu nhiên	Trade 1 common item for a random Rare
+Lên đài: đánh nhóm địch khó, +20 Bạc	Enter the arena: fight a hard group, +20 Silver
+Cược 40 Bạc: 50% được 100 Bạc	Bet 40 Silver: 50% to win 100
+Lặn xuống: 50% vật phẩm Vàng, 50% −20 Sinh lực	Dive: 50% Epic item, 50% −20 HP
+Nhận vật phẩm Đỏ, −10 Sinh lực tối đa	Take a Legendary item, −10 Max HP
+Đấu cao thủ (+50% máu): thêm 1 vật phẩm Vàng	Duel the master (+50% HP): +1 Epic item
+Uống đan: 50% +10 hoặc −12 Sinh lực tối đa	Take the pill: 50% +10 or −12 Max HP
+Trả 20 Bạc: 45 Bạc, vật Cam, hoặc gặp hạn	Pay 20 Silver: 45 Silver, a Heroic item, or bad luck
+Hiến món rẻ nhất: nhận món cao hơn 1–2 bậc	Offer your cheapest item: get one 1–2 tiers higher
+Đánh cờ: 50% nâng cấp 3 thẻ, 50% mất 1 thẻ	Play chess: 50% upgrade 3 cards, 50% lose 1 card
+Nghỉ chân: +5 Sinh lực	Rest a while: +5 HP
+Đổi lấy 15 Bạc	Take 15 Silver instead
+Thu bằng chứng: +12 Bạc	Collect evidence: +12 Silver
+Lắng nghe: hồi 8 Sinh lực	Listen: heal 8 HP
+Rời đi: +6 Sinh lực	Leave: +6 HP
+Chép bia: +15 Bạc	Copy the stele: +15 Silver
+Bán vài món lặt vặt: +15 Bạc	Sell some odds and ends: +15 Silver
+Xem đài: nhận 1 Giải Độc Đan	Watch the match: get 1 Antidote Pill
+Rời đi	Leave
+Nhặt bạc rơi: +10 Bạc	Pick up dropped coins: +10 Silver
+Phong ấn: +15 Bạc	Seal it: +15 Silver
+Lui bước: +6 Sinh lực	Step back: +6 HP
+Thắp nhang: +12 Bạc	Light incense: +12 Silver
+Xem cờ: +10 Bạc	Just watch: +10 Silver
+một chiếc đai Hồi Phong	a Returning Wind Sash
+một đôi Hộ Uyển Da	a pair of Leather Bracers
+một viên kiếm hoàn đỏ thẫm, khắc lời thề máu. Kẻ cầm nó ra đòn nặng hơn	a deep-red sword ring engraved with a blood oath. Whoever holds it strikes harder
+một lá chiến kỳ đỏ thẫm, thêu lời thề máu. Kẻ mang nó càng cận kề cái chết càng ra đòn nặng	a deep-red war banner embroidered with a blood oath. The closer its bearer is to death, the harder they strike
+Một đệ tử xa lạ tựa bên cổ tùng, tay vẫn giữ thanh kiếm mẻ. Trong hành nang của chàng còn một đôi Hộ Uyển Da, nhưng thuốc đã cạn	A stranger disciple slumps against an old pine, still gripping a chipped sword. His pack holds a pair of Leather Bracers, but his medicine is gone
+Sau bàn thờ đổ nát là một lá chiến kỳ đỏ thẫm, thêu lời thề máu. Kẻ mang nó càng cận kề cái chết càng ra đòn nặng, nhưng mạch máu cũng theo đó mà rỉ ra	Behind the ruined altar lies a deep-red war banner embroidered with a blood oath. The closer its bearer is to death, the harder they strike, but their veins slowly bleed for it
+Giá: −6 Sinh lực tối đa	Cost: −6 Max HP
+Giá: −8 Sinh lực tối đa	Cost: −8 Max HP
+Tặng 1 Kim Sang: nhận Hộ Uyển Da	Give 1 Wound Salve: get the Leather Bracer
+Cầm viên đá: nhận Vô Ảnh Bộ, −8 Sinh lực tối đa	Take the stone: get Shadowless Step, −8 Max HP
+Đổi món phẩm thấp nhất lấy món cao hơn 1 bậc	Trade your lowest-tier item for one a tier higher
+Chưa đủ điều kiện	Requirements not met
+Cần 1 Kim Sang Dược	Needs 1 Wound Salve
+Cần 25 Bạc	Needs 25 Silver
+Cần 40 Bạc	Needs 40 Silver
+Cần 20 Bạc	Needs 20 Silver
+Cần một vật phẩm trong hành trang	Needs an item in your backpack
+Bộ bài cần hơn 12 thẻ	Your deck needs more than 12 cards
+Cần một vật thường để đổi	Needs a common item to trade
+Tây Lộ Phân Đàn đã sụp đổ. Thanh Phong gửi bằng chứng về Hoa Sơn	The West Branch Altar has fallen. Thanh Phong sends the proof back to Mount Hua
+Phía sau màn sương, Hắc Thiên Thánh Giáo thực sự đã trở lại	Beyond the mist, the Black Sky Cult has truly returned
+Kiếm lộ dừng lại, điều đã học vẫn còn	The path ends here, but what you learned remains
+Một hành trình mới mở ra lựa chọn mới tại Hoa Sơn Kiếm Các	A new run opens new choices at the Mount Hua Sword Pavilion
+5 · tầng	5 · Floor
+Thắng	Won
+trận	fights
+Đã mở Kiếm Cảnh	Unlocked Ascension
+Kiếm Các: Mai Hoa Sơ Lộ mở sau hành trình đầu; Triều Dương sau thủ lĩnh đầu	Sword Pavilion: Plum Blossom Path unlocks after your first run; Rising Sun after your first boss
+Hành trình mới	New Run
+Đã học hết kiếm pháp ở đây	You've learned every technique here
+Bộ bài có	Deck has
+lá cần</color>	needed cards</color>
+ĐÃ HỌC	LEARNED
+ĐÃ BÁN	SOLD
+Lĩnh hội	Learn
+Vòng quay	Wheel
+Đặt bao nhiêu Bạc tùy bạn. Tỉ lệ thắng = Bạc đặt ÷ giá × 90% (tối đa 90%). Thắng: học chiêu. Thua: mất số Bạc đã đặt	Bet as much Silver as you like. Win chance = bet ÷ price × 90% (max 90%). Win: learn the technique. Lose: lose your bet
+Kiếm pháp của Thương nhân	Merchant's Techniques
+Đủ Bạc thì mua thẳng. Thiếu thì đặt cược vòng quay — tỉ lệ theo số Bạc bạn đặt so với giá chiêu	Enough Silver? Buy outright. Short? Bet on the wheel — the odds scale with your bet vs. the price
+Giữ chuột và kéo vòng để xoay vị trí vùng màu (không đổi tỉ lệ	Hold and drag the wheel to rotate the colored zones (odds stay the same
+Vòng quay kiếm pháp	Technique Wheel
+Giá chiêu: <b>	Price: <b>
+</b> Bạc   ·   Bạn có: <b>	</b> Silver   ·   You have: <b>
+</b> Bạc	</b> Silver
+SỐ BẠC ĐẶT CƯỢC	YOUR BET
+Tối đa	Max
+Tỉ lệ = Bạc đặt ÷ giá × 90%, tối đa 90	Odds = bet ÷ price × 90%, max 90
+Mua thẳng	Buy Now
+Đóng	Close
+TRÚNG	WIN
+TRƯỢT	MISS
+KẾT QUẢ CÓ THỂ	POSSIBLE OUTCOMES
+Thôi, không cược	Never mind
+Tẩy thẻ	Remove Card
+Chọn một thẻ để loại khỏi bộ bài (tối thiểu 12 thẻ	Pick a card to remove from your deck (min 12 cards
+Đã tẩy thẻ	Card removed
+Luyện kiếm	Sword Practice
+Chọn một thẻ chưa nâng cấp. Tán Thức +2 chỉ số; trong chiêu +3% Tinh Thục	Pick a card that isn't upgraded. Loose Form +2 stats; in combos +3% Mastery
+Hủy	Cancel
+Kiếm Phổ	Sword Manual
+Đặt các lá LIỀN NHAU trên khung nhịp đúng thứ tự → kiếm pháp nổ ở lá cuối: sát thương thưởng + hiệu ứng, mọi lá trong chiêu mạnh hơn. ◆ = đã học	Place cards BACK TO BACK on the frame in the right order → the technique fires on the last card: bonus DMG + effect, and every card in it gets stronger. ◆ = learned
+Ghép thẻ đúng thứ tự để thành chiêu. ◆ = đã học. Thẻ nâng cấp trong chiêu cộng +3% Tinh Thục mỗi lá	Chain cards in the right order to form a combo. ◆ = learned. Upgraded cards in a combo add +3% Mastery each
+Tuyệt Học	Ultimate
+Hiệu ứng	Effect
+Mỗi lá trong chiêu	Each card in the technique
+Đọc thế trận	Reading the Fight
+Tự ghép kiếm pháp	Building Combos
+Kiếm Ý và Kiếm Tâm	Sword Will & Sword Heart
+Hành Trang: luật kề	Backpack: Adjacency Rules
+Hành trình & độ khó	Runs & Difficulty
+Mỗi địch có ấn Ý Đồ trên đầu: biểu tượng, sát thương và số Nhịp còn lại. Thước Nhịp ở trên cho thấy ai ra đòn trước	Each enemy has an Intent seal above its head: icon, DMG, and Beats remaining. The Beat ruler at the top shows who acts first
+Chiêu của bạn xử lý trước, sau đó mọi địch giảm đếm Nhịp. Địch chạm 0 sẽ hành động theo thứ tự trái sang phải. Địch thường mở trận bằng chiêu tủ, sau đó đổi Ý Đồ ngẫu nhiên nhưng không lặp một chiêu quá hai lần liền	Your combo resolves first, then every enemy's Beat counter ticks down. Enemies that hit 0 act from left to right. Normal enemies open with their signature move, then pick random Intents but never repeat one more than twice in a row
+Đỡ Đòn hấp thụ sát thương và hết hạn cuối chu kỳ. Né chỉ tránh một đòn trực diện	Block absorbs DMG and expires at the end of the cycle. Dodge only avoids one direct hit
+Mỗi lá có một cơ chế riêng theo tên (Trực Thứ xuyên giáp, Hoành Trảm chém mọi địch, Hồi Kiếm trở lại tay…). Đánh một lá = Tán Thức. Ghép thành kiếm pháp: chiêu dùng chỉ số của chiêu, cộng thêm Ấn của từng lá trong chuỗi	Each card has its own mechanic (Straight Thrust pierces, Sweeping Slash hits all enemies, Returning Blade comes back to hand…). Playing one card alone = Loose Form. Chained into a technique, it uses the technique's stats plus each card's Imprint
+Nhấp các thẻ theo thứ tự. Tấn Bộ → Trực Thứ hoặc Điểm Kiếm tạo Thanh Phong Nhập Cốc. Thoái Bộ → Gạt Kiếm tạo Bạch Vân Hộ Thể. Gạt Kiếm → Điểm Kiếm tạo Tùng Gian Phản Kiếm	Click cards in order. Advance Step → Straight Thrust or Pressure Point makes Breeze Into the Valley. Retreat Step → Parry makes White Cloud Guard. Parry → Pressure Point makes Pine Riposte
+Thẻ nối được chuỗi hiện tại sẽ phát sáng vàng. Cuộn giấy giữa màn hình cho biết chiêu sắp thành và lá cần nối	Cards that extend the current chain glow gold. The scroll in the middle shows the combo you're building and the card you need next
+Enter: Xuất chiêu · Backspace: trả lá cuối · Esc: trả hết · Q: Biến Thế · W: Chờ 1 Nhịp · Tab: Kiếm Phổ · 1–4: dùng thuốc · ←/→: đổi mục tiêu	Enter: Strike · Backspace: return last card · Esc: return all · Q: Shift Stance · W: Wait 1 Beat · Tab: Sword Manual · 1–4: potions · ←/→: switch target
+Kiếm Ý 0–6 (dãy kim cương). Chiêu định danh khác nhau, Phản Kiếm, Phá Thế và Liên Thế tạo Kiếm Ý. Đủ 6: nhận 1 Kiếm Tâm	Sword Will 0–6 (the diamond row). Varied named combos, Ripostes, Breaks and Stance Links build Sword Will. At 6: gain 1 Sword Heart
+Kiếm Tâm chọn một: Nhất Niệm (-1 Nhịp), Vô Ngã (giảm 2 Nội Lực), Minh Kiếm (+20% sát thương và Phá Thế) — HOẶC dùng để thi triển Tuyệt Học đang mang	Spend a Sword Heart on one: Single Thought (−1 Beat), Selfless (−2 Qi), Clear Blade (+20% DMG and Break) — OR use it to cast your equipped Ultimate
+Điều Tức hồi khí và giảm Khí Nghịch. Đạt 3 Khí Nghịch: mất 8 máu và 1 Nội Lực tối đa. Dùng thuốc tốn 1 Nhịp	Steady Breath restores Qi and lowers Backlash. At 3 Backlash: lose 8 HP and 1 Max Qi. Potions cost 1 Beat
+Chỉ vật đặt trong lưới mới có tác dụng. Lưới 4×4 khóa bốn góc; thủ lĩnh và Thương nhân mở rộng thêm	Only items inside the grid take effect. The 4×4 grid starts with its corners locked; bosses and the Merchant expand it
+1. KIẾM TUỆ phải nằm đúng ô nối ngay ngoài chuôi kiếm — mỗi kiếm chỉ có một ô nối	1. TASSELS must sit on the link cell just past the sword's hilt — each sword has only one link cell
+2. NGỌC cường hóa vật nằm ngay bên phải nó (✦): kiếm +2 sức mạnh, giáp/thuốc/bí kíp mạnh hơn	2. JADE boosts the item directly to its right (✦): swords +2 power, armor/potions/manuals get stronger
+3. BỘ MÔN PHÁI: hai vật cùng Mai Hoa, Tùng Phong hoặc Triều Dương chạm cạnh nhau mở hiệu ứng bộ	3. SECT SETS: two Plum Blossom, Pine Wind or Rising Sun items touching edges unlock a set bonus
+Vật Hiếm có điều kiện, Truyền thuyết đổi luật, Nguyền rủa mạnh nhưng có giá và chỉ bỏ được ở Trạm nghỉ. Túi thuốc chứa 4 (Dược Nang +2	Rare items have conditions, Legendaries change the rules, Cursed items are strong but come at a price and can only be removed at a Rest Site. The potion bag holds 4 (Medicine Pouch +2
+Năm chương dài 8 / 10 / 10 / 10 / 6 tầng. Tầng đầu luôn là trận dễ, giữa chương có Bảo rương, ngay trước thủ lĩnh luôn có Trạm nghỉ. Tinh anh không xuất hiện trước tầng 4 và luôn né được	Five chapters of 8 / 10 / 10 / 10 / 6 floors. The first floor is always an easy fight, mid-chapter has a Treasure Chest, and there's always a Rest Site right before the boss. Elites never show up before floor 4 and can always be avoided
+Ba trận thường đầu chương là nhóm dễ; sau đó địch đi đôi. Địch chương sau khỏe hơn. Hạ thủ lĩnh: +5 Sinh lực tối đa, mở rộng Hành Trang, chọn vật Truyền thuyết	A chapter's first three normal fights are easy groups; after that enemies come in pairs. Later chapters have tougher enemies. Boss kill: +5 Max HP, bigger backpack, pick a Legendary item
+Luyện Tập dành cho người mới. Thắng ở mức Thường mở Kiếm Cảnh 1–10, mỗi cấp thêm một luật khó	Practice is for new players. Winning on Normal unlocks Ascension 1–10, each level adds a harder rule
+Xếp bài & kiếm pháp	Cards & Techniques
+Thế, Nội Lực, Kiếm Ý	Posture, Qi, Sword Will
+Mỗi lượt là một khung 5 Nhịp. Biểu tượng đỏ trên khung cho biết địch sẽ đánh vào Nhịp nào và bao nhiêu sát thương (cũng ghi trên đầu địch: "Nhịp 2 · 6	Each turn is a 5-Beat frame. The red seals on the frame show which Beat the enemy will hit and for how much DMG (also shown above its head: "Beat 2 · 6
+Kéo lá bài vào các ô Nhịp rồi bấm XUẤT CHIÊU. Khung chạy lần lượt từ Nhịp 1 đến Nhịp cuối	Drag cards onto the Beat slots, then press STRIKE. The frame plays out from Beat 1 to the last Beat
+Lá nhiều Nhịp đang "tụ lực" ở các Nhịp đầu và ra đòn ở Nhịp CUỐI của nó	Multi-Beat cards "charge up" on their first Beats and strike on their LAST Beat
+Địch đánh trúng Nhịp có lá Thủ → đỡ; có lá Bộ né → tránh	Enemy hits a Beat with a Defense card → blocked; a Dodge Footwork card → avoided
+Địch đánh trúng đúng Nhịp bạn ra đòn → ĐỔI ĐÒN: cả hai cùng trúng đủ	Enemy hits the Beat you strike on → TRADE: both of you take full DMG
+Nhịp trống, đang tụ lực, hoặc ô bỏ bài → ăn trọn đòn	Empty Beat, charging, or a discard slot → you take the full hit
+Máu trừ ngay khi từng đòn nổ. "Dự kiến" bên phải cho biết bạn sẽ gây và nhận bao nhiêu	HP drops as each hit lands. The "Forecast" on the right shows how much you'll deal and take
+Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Lá dùng Nội Lực (số trên góc) và chiếm số Nhịp ghi trên lá	Every turn the whole deck is reshuffled and you draw 7. Cards cost Qi (the corner number) and take up the Beats shown on them
+KIẾM PHÁP: các lá của một chiêu đã học nằm LIỀN NHAU trên khung sẽ kích hoạt kiếm pháp ở lá cuối, cộng thêm sát thương lớn. Ví dụ Tấn Bộ → Trực Thứ = Thanh Phong Nhập Cốc. Lá nối được chuỗi đang xếp sẽ hiện nhãn "+1 LÁ NỮA". Mua kiếm pháp ở Thương nhân hoặc Người hướng dẫn bằng Bạc — thiếu Bạc thì đặt cược vòng quay	TECHNIQUES: the cards of a learned technique placed BACK TO BACK on the frame trigger it on the last card for big bonus DMG. E.g. Advance Step → Straight Thrust = Breeze Into the Valley. Cards that extend the chain you're building show a "+1 MORE" tag. Buy techniques from the Merchant or Mentor with Silver — short on Silver? Bet on the wheel
+Ô BỎ BÀI: tốn 1 Nhịp để bỏ một lá và rút lá khác	DISCARD SLOT: spend 1 Beat to discard a card and draw another
+Phím: Enter xuất chiêu · Backspace trả lá cuối · Esc gỡ hết · D bỏ bài · C bật/tắt chú giải lá · 1–4 dùng thuốc · ←/→ đổi mục tiêu · Tab Kiếm Phổ	Keys: Enter strike · Backspace return last card · Esc clear all · D discard · C toggle card details · 1–4 potions · ←/→ switch target · Tab Sword Manual
+THẾ: thanh vàng dưới máu địch. Lá có Phá Thế làm giảm Thế. Về 0 → THẤT THẾ: đòn kế tiếp của địch bị hủy và địch nhận thêm 30% sát thương đến hết lượt. Hạ Trảm gây gấp đôi lên địch Thất Thế	POSTURE: the gold bar under the enemy's HP. Cards with Break lower it. At 0 → STAGGERED: the enemy's next hit is cancelled and it takes +30% DMG for the rest of the turn. Downward Cleave deals double to Staggered enemies
+NỘI LỰC: hồi đầy 3 mỗi lượt. Điều Tức / Tụ Khí cho thêm Nội Lực trong lượt đó	QI: refills to 3 every turn. Steady Breath / Gather Qi add more Qi for that turn
+KIẾM Ý: +1 mỗi khi bạn đọc đúng một đòn có sát thương của địch — NÉ bằng lá né, ĐỠ TRỌN, hoặc ĐỔI ĐÒN mà vẫn sống (tối đa 5, giữ qua các lượt). Kiếm pháp gây sát thương kế tiếp được +15% mỗi điểm rồi tiêu hết	SWORD WILL: +1 each time you read a damaging enemy hit right — DODGE it with a Dodge card, FULLY BLOCK it, or TRADE and survive (max 5, kept between turns). Your next damaging technique gets +15% per point, then spends it all
+NÉ CỦA ĐỊCH: hiện trên khung như mọi Ý Đồ khác — đòn của bạn sau Nhịp đó bị né một lần. Thượng Khiêu xóa được Né	ENEMY DODGE: shown on the frame like any other Intent — your first hit after that Beat gets dodged once. Rising Flick strips Dodge
+Địch thường đánh 1 đòn/lượt (2 nếu đi một mình), tinh anh 2, thủ lĩnh 3. Từ chương 3, thủ lĩnh bị hạ sẽ hóa DẠNG 2 với 60% máu và đánh thêm 1 đòn	Normal enemies attack once per turn (twice when alone), Elites twice, Bosses 3 times. From chapter 3, a defeated Boss returns in PHASE 2 with 40–60% HP and one extra attack
+Chỉ vật đặt trong lưới Hành Trang mới có tác dụng. Balo lớn dần theo chương: 5×4 → 6×4 → 6×5 → 7×5 → 8×6. Kéo vật vào lưới, R hoặc chuột phải để xoay	Only items inside the backpack grid take effect. It grows each chapter: 5×4 → 6×4 → 6×5 → 7×5 → 8×6. Drag items into the grid; R or right-click to rotate
+Bảy phẩm từ thấp đến cao: Trắng, Xanh dương, Xanh lá, Cam, Vàng, Đỏ, Ma. Phẩm cao hiếm và đắt	Seven tiers from low to high: Common, Uncommon, Rare, Heroic, Epic, Legendary, Demonic. Higher tiers are rarer and pricier
+Nhiều vật phụ thuộc vị trí: mạnh theo số món kề bên, số ô trống, hoặc chép món ngay cạnh (Kính Chiếu Hồn, Thủy Nguyệt Kính). Vật "Tích lũy" mạnh dần qua cả hành trình — chân trang Hành Trang ghi tiến độ	Many items care about position: they scale with adjacent items, empty cells, or copy a neighbor (Soul Mirror, Water Moon Mirror). "Stacking" items grow over the whole run — the backpack footer tracks their progress
+Huyết Tế Đao ăn món bên phải nó lúc vào trận để mạnh vĩnh viễn	The Blood Sacrifice Sabre devours the item to its right at the start of a fight to grow stronger permanently
+Năm chương dài 8 / 10 / 10 / 10 / 6 tầng. Tầng đầu luôn là trận dễ, giữa chương có Bảo rương, trước thủ lĩnh luôn có Trạm nghỉ. Tinh anh xuất hiện từ tầng 4	Five chapters of 8 / 10 / 10 / 10 / 6 floors. The first floor is always an easy fight, mid-chapter has a Treasure Chest, and there's always a Rest Site before the boss. Elites appear from floor 4
+Thắng trận được chọn thẻ hoặc bỏ qua lấy 12 Bạc — bộ bài gọn rút trúng kiếm pháp dễ hơn. Hạ tinh anh: Bạc, Bạc và chọn vật phẩm. Hạ thủ lĩnh: +10 Sinh lực tối đa, thêm Bạc, balo lớn ở chương sau	Winning a fight lets you pick a card or skip for 12 Silver — a leaner deck draws techniques more often. Elite kill: Silver plus an item pick. Boss kill: +10 Max HP, more Silver, bigger backpack next chapter
+Kỳ ngộ giang hồ có lựa chọn may rủi cao: đọc kỹ dòng tím trước khi nhận	Wandering Encounters offer high-risk choices: read the purple line carefully before accepting
+Luyện Tập dành cho người mới, Khó dành cho người đã thông thạo	Practice is for new players, Hard is for veterans
+Bật	On
+Tắt	Off
+ÂM THANH	AUDIO
+Âm lượng	Volume
+Âm thanh	Sound
+HIỂN THỊ	DISPLAY
+Toàn màn hình	Fullscreen
+Chơi toàn màn hình hoặc trong cửa sổ	Play fullscreen or windowed
+Hạt bay & hoa rơi	Particles & Falling Petals
+Đom đóm, bào tử, hoa mai rơi… Tắt nếu máy chạy chậm	Fireflies, spores, falling plum petals… Turn off if your PC is slow
+Rung màn hình	Screen Shake
+Rung khi trúng đòn nặng, boss xuất hiện	Shakes on heavy hits and boss entrances
+Chớp sáng	Flashes
+Màn hình lóe đỏ / hồng khi trúng đòn và ra chiêu lớn	Red/pink screen flash on hits and big techniques
+TRẬN ĐẤU	COMBAT
+Tốc độ hoạt ảnh	Animation Speed
+Tốc độ chạy khung nhịp khi Xuất chiêu	How fast the frame plays out when you Strike
+Rất nhanh ×2	Very fast ×2
+Chú giải lá bài (C	Card Details (C
+Rê chuột vào lá sẽ hiện lá phóng to kèm giải thích	Hovering a card shows an enlarged version with explanations
+Tắt để chơi lối cũ. Đổi chế độ áp dụng từ trận sau	Turn off for the legacy mode. Takes effect from the next fight
+Hướng dẫn	Guide
+Cách chơi	How to Play
+Nhật ký trận	Combat Log
+Về màn hình chính	Main Menu
+Thoát game	Quit Game
+Hành trình sẽ được lưu. Bấm "Tiếp tục" ở màn hình chính để chơi tiếp	Your run will be saved. Press "Continue" on the main menu to pick it up again
+Trận đang đánh sẽ không được lưu. Lần sau bấm "Tiếp tục" sẽ quay về ngay trước trận này	The current fight won't be saved. Next time, "Continue" takes you back to just before it
+Hẹn gặp lại	See you soon
+Tiến trình quay về lần lưu gần nhất trên bản đồ	Progress returns to your last save on the map
+Thoát	Quit
+Ở lại	Stay
+Hạ tinh anh: +30 Bạc, +15 Bạc	Elite defeated: +30 Silver, +15 Silver
+SL	HP
+Mai Hoa	Plum Blossom
+Xoay: ngang	Rotate: horizontal
+Tinh anh	Elite
+cho	for
+sau	in
+trong kho</color>	in storage</color>
+Cam	Heroic
+Ma	Demonic
+Mua	Buy
+Trang	Page
+Balo	Backpack
+Nhanh ×1.5	Fast ×1.5
+QUAY	SPIN
+chia	split into
+Luyện Tập	Practice
+Khó	Hard
+trong kho	in storage
+<color=#3E7A5E>Bộ bài có	<color=#3E7A5E>Deck has
+<color=#A8322A>Bộ bài có	<color=#A8322A>Deck has
+Nhận 20 Bạc chỉ đường.	Got 20 Silver for directions.
+Bán sắt vụn: +15 Bạc.	Sold scrap iron: +15 Silver.
+Uống nước suối: +10 Sinh lực.	Drank from the spring: +10 HP.
+Hơ tay bên lò: +8 Sinh lực.	Warmed your hands by the furnace: +8 HP.
+Không xem quẻ.	You skipped the reading.
+còn 1 lượt chọn sau	1 more pick after this
+còn 2 lượt chọn sau	2 more picks after this
+còn 3 lượt chọn sau	3 more picks after this
+tầng	Floor
+Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Ô vuông ở góc trái lá cho biết lá chiếm mấy Nhịp; vòng vàng ở góc phải là Nội Lực lá tốn (số trắng) hoặc cộng thêm (+, nền xanh)	Every turn the whole deck is reshuffled and you draw 7 cards. The squares in a card's top-left corner show how many Beats it takes; the gold orb in the top-right is the Qi it costs (white number) or gives (+, green)
+Ô vuông = Nhịp. Ô vuông ở góc trái lá bài cho biết lá chiếm mấy nhịp; vòng vàng ở góc phải là Nội Lực lá tốn (số trắng) hoặc cộng (+, nền xanh)	Squares = Beats. The squares in a card's top-left corner show how many Beats it takes; the gold orb in the top-right is the Qi it costs (white number) or gives (+, green)
+Vòng vàng là <b>Nội Lực</b>, đầy lại mỗi lượt. Trên lá bài: <b>ô vuông góc trái là số nhịp</b>, <b>vòng vàng góc phải là Nội Lực</b>. <b>Kiếm Khí</b> tốn 1 Nội Lực nhưng đánh 9 và xuyên giáp. <b>Điều Tức</b> cộng thêm 2 Nội Lực (+2)	The gold orb is your <b>Qi</b>, refilled every turn. On a card: <b>the squares top-left are its Beats</b>, <b>the gold orb top-right is its Qi</b>. <b>Sword Qi</b> costs 1 Qi but deals 9 and pierces Block. <b>Steady Breath</b> gives +2 Qi
+Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Ô vuông ở góc trái lá cho biết lá chiếm mấy Nhịp; vòng vàng ở góc phải là Nội Lực lá tốn. LÁ VÀNG (khung vàng: Điều Tức, Tụ Khí, Tĩnh Tâm, Tâm Nhãn, Kiếm Khí) không ghi số: luôn chiếm 1 Nhịp và tốn 1 Nội Lực	Every turn the whole deck is reshuffled and you draw 7 cards. The squares in a card's top-left corner show how many Beats it takes; the gold orb in the top-right is the Qi it costs. GOLD CARDS (gold frame: Steady Breath, Gather Qi, Calm Mind, Mind's Eye, Sword Qi) show no numbers: they always take 1 Beat and cost 1 Qi
+NỘI LỰC: hồi đầy 3 mỗi lượt. Mỗi lá vàng tốn 1 Nội Lực. Điều Tức / Tụ Khí tốn 1 nhưng cho thêm 2 trong lượt đó (lời 1)	QI: refills to 3 every turn. Every gold card costs 1 Qi. Steady Breath / Gather Qi cost 1 but give +2 that turn (net +1)
+Mỗi lá vàng tốn 1 Nội Lực; vài lá và kiếm pháp nặng tốn thêm (vòng vàng góc phải lá). Điều Tức, Tụ Khí cộng 2	Every gold card costs 1 Qi; some heavy cards and techniques cost Qi too (gold orb, top-right of the card). Steady Breath and Gather Qi give +2
+Ô vuông = Nhịp. Ô vuông ở góc trái lá bài cho biết lá chiếm mấy nhịp; vòng vàng ở góc phải là Nội Lực lá tốn. Lá vàng không ghi số: luôn 1 Nhịp, tốn 1 Nội Lực	Squares = Beats. The squares in a card's top-left corner show how many Beats it takes; the gold orb in the top-right is the Qi it costs. Gold cards show no numbers: always 1 Beat, 1 Qi
+Nội Lực đầy lại mỗi lượt; mỗi lá vàng tốn 1, Điều Tức cộng 2	Qi refills every turn; every gold card costs 1, Steady Breath gives +2
+Vòng vàng là <b>Nội Lực</b>, đầy lại mỗi lượt. <b>Lá vàng</b> (khung vàng) không ghi số ở góc: luôn chiếm <b>1 Nhịp</b> và tốn <b>1 Nội Lực</b>. <b>Kiếm Khí</b> đánh 9 và xuyên giáp. <b>Điều Tức</b> tốn 1 nhưng cộng 2 (lời 1)	The gold orb is your <b>Qi</b>, refilled every turn. <b>Gold cards</b> (gold frame) show no corner numbers: they always take <b>1 Beat</b> and cost <b>1 Qi</b>. <b>Sword Qi</b> deals 9 and pierces Block. <b>Steady Breath</b> costs 1 but gives +2 (net +1)
+Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Số ở góc trái lá là số Nhịp lá chiếm. LÁ VÀNG (khung vàng: Điều Tức, Tụ Khí, Tĩnh Tâm, Tâm Nhãn, Kiếm Khí) không ghi số: luôn chiếm 1 Nhịp và tốn 1 Nội Lực	Every turn the whole deck is reshuffled and you draw 7 cards. The number in a card's top-left corner is how many Beats it takes. GOLD CARDS (gold frame: Steady Breath, Gather Qi, Calm Mind, Mind's Eye, Sword Qi) show no number: they always take 1 Beat and cost 1 Qi
+Mỗi lá vàng tốn 1 Nội Lực; vài lá và kiếm pháp nặng cũng tốn (ghi trong mô tả lá). Điều Tức, Tụ Khí cộng 2	Every gold card costs 1 Qi; some heavy cards and techniques cost Qi too (see the card text). Steady Breath and Gather Qi give +2

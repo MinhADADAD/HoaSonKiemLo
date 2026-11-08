@@ -72,7 +72,7 @@ namespace HoaSon.UI
             var rt=Node(parent,"txt",x,y,w,h);
             var t=rt.gameObject.AddComponent<Text>();
             t.font=font??Art.Body;
-            t.text=text;
+            t.text=Loc.T(text); // Ngôn ngữ (09/11): English is applied here, at display time only
             t.fontSize=size;
             t.color=color;
             t.alignment=align;
@@ -216,8 +216,8 @@ namespace HoaSon.UI
             if(inst==null)return;
             inst.current=text;
             string[] parts=text.Split(new[]{'|'},2);
-            inst.title.text=parts.Length>1?parts[0]:"";
-            inst.body.text=parts.Length>1?parts[1]:parts[0];
+            inst.title.text=Loc.T(parts.Length>1?parts[0]:"");
+            inst.body.text=Loc.T(parts.Length>1?parts[1]:parts[0]);
             float bodyH=Mathf.Max(30,inst.body.preferredHeight);
             float top=parts.Length>1?48:18;
             inst.body.rectTransform.anchoredPosition=new Vector2(inst.body.rectTransform.anchoredPosition.x,-(top+bodyH/2));

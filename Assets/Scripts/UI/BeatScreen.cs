@@ -40,6 +40,7 @@ namespace HoaSon.UI
             BuildEnemies();BuildHeroStatus();BuildTimeline5();BuildHud5();BuildHand5();
             K.Clear(beatRoot);K.Clear(trayRoot);
             K.Clear(topLayer);BuildTop();
+            if(game.tutorial!=null){game.tutorial.Update(b,forecast);BuildCoach();}
         }
 
         // Per-beat forecast: what happens to each enemy hit with the current plan.
@@ -192,7 +193,7 @@ namespace HoaSon.UI
             // nothing on the frame yet: remind which kiếm pháp the hand can start
             var hand=b.s.hand.Select(c=>c.id).ToList();
             var startable=b.KnownMoves().Select(id=>data.moves.FirstOrDefault(m=>m.id==id)).Where(m=>m!=null&&m.slots.Length<=FrameN&&m.slots.All(sl=>sl.Split('|').Any(hand.Contains))).ToList();
-            if(startable.Count>0)
+            if(startable.Count>0&&game.tutorial==null) // Học Kiếm: bảng hướng dẫn và mũi tên ▼ đã chỉ việc cần làm, gợi ý này chỉ đè chữ
             {
                 var bg=K.Panel(tl,"panel_dark",px,py+30,pw,54,new Color(1,1,1,.7f));
                 K.Txt(tl,"Tay bài ghép được: "+string.Join("  ·  ",startable.Take(3).Select(m=>m.name+" ("+string.Join("→",m.slots.Select(sl=>data.Card(sl.Split('|').First(hand.Contains)).name))+")")),px+16,py+34,pw-28,46,16,Art.Bright,TextAnchor.MiddleLeft,Art.Heavy,1.2f);
@@ -209,7 +210,7 @@ namespace HoaSon.UI
             var orb=K.Img(hudRoot,Art.UI("orb_qi"),OrbCX-OrbR,OrbCY-OrbR,OrbR*2,OrbR*2);
             K.Txt(orb.transform,qiLeft+"/"+qiTotal,0,26,OrbR*2,70,48,qiLeft<0?Art.Red:Art.Ink,TextAnchor.MiddleCenter,Art.Title);
             K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.Ink,TextAnchor.MiddleCenter,Art.Heavy);
-            Tip.Attach(orb.gameObject,"Nội Lực|Đầy lại mỗi lượt ("+BeatEngine.BaseQi+"). Kiếm Khí và vài kiếm pháp tốn Nội Lực; Điều Tức, Tụ Khí cộng thêm.");
+            Tip.Attach(orb.gameObject,"Nội Lực|Đầy lại mỗi lượt ("+BeatEngine.BaseQi+"). Mỗi lá vàng tốn 1 Nội Lực; vài lá và kiếm pháp nặng cũng tốn (ghi trong mô tả lá). Điều Tức, Tụ Khí cộng 2.");
             K.Txt(hudRoot,"Nhịp đã dùng "+b.UsedBeats+"/"+FrameN,OrbCX-100,OrbCY-OrbR-40,200,24,16,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.3f);
             // D2 Kiếm Ý: 5 pips above the Nội Lực orb, what the next damaging kiếm pháp gets, and what this plan would add
             int yiNext=forecast!=null?forecast.yiGain:0;
@@ -351,9 +352,13 @@ namespace HoaSon.UI
         {
             if(game.screen!="combat"||animating||game.beat==null)return;
             var b=game.beat;var s=b.s;
+            // Học Kiếm: Xuất Chiêu waits until the current lesson step asks for it
+            if(game.tutorial!=null&&!game.tutorial.CanExecute(b)){FloatText(new Vector2(1500,740),"Làm theo khung hướng dẫn trước",Art.Gold,30);if(coachRoot)Tw.Shake(coachRoot,8,.25f);return;}
             discardMode=false;
             int hp0=s.hp;
+            int turnPlayed=b.turn;
             var o=b.Execute();
+            if(game.tutorial!=null){game.tutorial.Executed(turnPlayed);if(coachRoot)Destroy(coachRoot.gameObject);}
             lastSnap=-1;ClearTallies();
             animating=true;screenLocked=true;
             HidePeek();Tip.Hide();
@@ -400,7 +405,7 @@ namespace HoaSon.UI
                 game.CheckCombat();
                 if(game.screen!="combat")
                 {
-                    bool win=game.screen=="reward"||(game.screen=="end"&&game.run.hp>0);
+                    bool win=game.screen=="reward"||game.screen=="tutorial_end"||(game.screen=="end"&&game.run.hp>0);
                     if(win){Sfx.Play("win");Banner("THẮNG TRẬN",Art.Bright,.8f);CoinShower();HeroAct("victory");}
                     else{Banner("KIẾM CHƯA TẬN Ý",Art.Hex(0xFF7060),.9f);}
                     Tw.After(1.1f,()=>{screenLocked=false;Dirty();});
@@ -555,6 +560,86 @@ namespace HoaSon.UI
         {
             if(game.beat==null||animating||game.run.potions[i]<=0)return;
             if(game.beat.Potion(i)){Sfx.Play("coin");FloatText(new Vector2(HeroFeet.x,HeroFeet.y-360),"Dụng dược",Art.Green,40);RefreshCombat();}
+        }
+    }
+
+}
+// ===== Học Kiếm (07/11): coach panel over the 5-beat combat screen + the closing screen =====
+namespace HoaSon.UI
+{
+    public partial class GameUI
+    {
+        RectTransform coachRoot;
+        // where each lesson points (stage coordinates, top-left origin)
+        Rect CoachFocus(string f)
+        {
+            float W=BCW*FrameN;
+            switch(f)
+            {
+                case "timeline":return new Rect(BX-10,BY-4,W+20,EH+PH+16);
+                case "move":return new Rect(BX-10,LY-92,W+20,84);
+                case "forecast":return new Rect(1508,764,364,48);
+                case "exec":return new Rect(1558,812,264,84);
+                case "yi":return new Rect(OrbCX-124,OrbCY-OrbR-110,248,64);
+                case "qi":return new Rect(OrbCX-OrbR-6,OrbCY-OrbR-6,OrbR*2+12,OrbR*2+12);
+                case "hand":return new Rect(HandL,SafeB-262,HandR-HandL,262);
+            }
+            if(f.StartsWith("beat")){int n;if(int.TryParse(f.Substring(4),out n)&&n>=1&&n<=FrameN)return new Rect(ColX(n)-2,BY-4,BCW,EH+PH+16);}
+            return new Rect(0,0,0,0);
+        }
+        void BuildCoach()
+        {
+            var t=game.tutorial;var st=t.Current;
+            if(st==null||animating)return;
+            coachRoot=K.Node(topLayer,"coach",0,0,1920,1080);
+            // highlight: soft glow, gold outline and a bouncing marker above the target
+            var r=CoachFocus(st.focus);
+            if(r.width>0&&!(st.free&&t.hidden))
+            {
+                // QA 07/11: card_glow + Pulse painted an opaque block over the target — now a breathing translucent fill + double gold frame
+                var fill=K.Rect(coachRoot,r.x,r.y,r.width,r.height,new Color(1f,.85f,.35f,.10f));
+                Tw.Run(60f,k=>{if(fill)fill.color=new Color(1f,.85f,.35f,.06f+.10f*(Mathf.Sin(Time.time*4)+1)*.5f);});
+                SlotOutline(coachRoot,r.x-4,r.y-4,r.width+8,r.height+8,Art.Gold);
+                SlotOutline(coachRoot,r.x-1,r.y-1,r.width+2,r.height+2,new Color(1f,.9f,.55f,.8f));
+                var mark=K.Txt(coachRoot,"▼",r.x+r.width/2-30,r.y-58,60,50,44,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,2.4f);
+                var mrt=mark.rectTransform;Vector2 m0=mrt.anchoredPosition;
+                Tw.Run(60f,k=>{if(mrt)mrt.anchoredPosition=m0+new Vector2(0,Mathf.Abs(Mathf.Sin(Time.time*4))*12);});
+            }
+            if(st.free&&t.hidden)return;
+            // the lesson card, top centre (clear of the fighters' heads and the kiếm pháp panel)
+            float px=580,py=96,pw=760,ph=212;
+            K.Panel(coachRoot,"panel_paper",px,py,pw,ph,new Color(1,1,1,.97f));
+            K.Hit(coachRoot,px,py,pw,ph); // swallow clicks on the card itself
+            int total=t.steps.Count(z=>!z.free),at=Mathf.Min(t.index+1,total);
+            K.Txt(coachRoot,"HỌC KIẾM"+(st.free?"":" · "+at+"/"+total),px+32,py+18,300,24,15,Art.Hex(0x8A5A2A),TextAnchor.MiddleLeft,Art.Heavy);
+            K.Txt(coachRoot,st.title,px+32,py+40,pw-64,40,30,Art.Hex(0xA8322A),TextAnchor.MiddleLeft,Art.Title);
+            var body=K.Txt(coachRoot,st.text,px+32,py+84,pw-64,76,21,Art.Ink,TextAnchor.UpperLeft,Art.Body);
+            body.supportRichText=true;body.resizeTextForBestFit=true;body.resizeTextMaxSize=21;body.resizeTextMinSize=15;
+            float by=py+ph-50;
+            if(st.manual)K.Button(coachRoot,"Tiếp ▶",px+pw-212,by,180,40,Btn.Red,()=>{game.tutorial.Next();Sfx.Play("card");RefreshCombat();},true,19);
+            else if(st.free)K.Button(coachRoot,"Đã hiểu",px+pw-212,by,180,40,Btn.Jade,()=>{game.tutorial.hidden=true;RefreshCombat();},true,19);
+            else K.Txt(coachRoot,st.exec?"Bấm XUẤT CHIÊU để tiếp tục":"Làm theo để tiếp tục",px+pw-372,by,340,40,16,Art.Hex(0x8A5A2A),TextAnchor.MiddleRight,Art.Heavy);
+            K.Button(coachRoot,"Bỏ qua Học Kiếm",px+32,by,200,40,Btn.Dark,GoMainMenu,true,16);
+        }
+        void BuildTutorialEnd()
+        {
+            K.Img(screenLayer,Art.UI("vignette"),0,0,1920,1080);
+            K.Title(screenLayer,"HỌC KIẾM VIÊN MÃN",0,150,1920,130,92,Art.Bright);
+            K.Txt(screenLayer,"Sư huynh thu kiếm, gật đầu: \"Đủ để hạ sơn rồi.\"",260,290,1400,50,28,Art.Paper,TextAnchor.MiddleCenter,Art.Light,1.4f);
+            K.Panel(screenLayer,"panel_paper",460,370,1000,370);
+            K.Txt(screenLayer,"ĐIỀU ĐÃ HỌC",500,392,920,34,22,Art.Hex(0xA8322A),TextAnchor.MiddleLeft,Art.Heavy);
+            string[] lessons=
+            {
+                "Đọc đòn địch trên khung trước, thủ đúng nhịp nó đánh",
+                "Nhịp để trống là đứng yên: trúng đòn nếu địch đánh vào đó",
+                "Lá liền nhau đúng thứ tự thành kiếm pháp, nổ ở lá cuối",
+                "Né, đỡ trọn hoặc trần đòn mà sống: +1 Kiếm Ý, kiếm pháp kế mạnh hơn",
+                "Nội Lực đầy lại mỗi lượt; mỗi lá vàng tốn 1, Điều Tức cộng 2"
+            };
+            for(int i=0;i<lessons.Length;i++)K.Txt(screenLayer,"✦  "+lessons[i],500,436+i*56,920,48,22,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+            K.Txt(screenLayer,"Quên luật thì mở Cài đặt → Hướng dẫn, hoặc rê chuột vào bất kỳ thứ gì trên màn hình.",260,760,1400,36,19,Art.Gold,TextAnchor.MiddleCenter,Art.Light);
+            K.Button(screenLayer,"Về Hoa Sơn Kiếm Các",460,830,480,90,Btn.Paper,()=>{game.QuitTutorial();game.screen="menu";Dirty();},true,28);
+            K.Button(screenLayer,"HẠ SƠN",980,830,480,90,Btn.Red,()=>{game.New();Dirty();},true,32);
         }
     }
 }

@@ -119,10 +119,10 @@ namespace HoaSon.UI
         static readonly string[] BeatHeads={"Khung 5 Nhịp","Xếp bài & kiếm pháp","Thế, Nội Lực, Kiếm Ý","Hành Trang","Hành trình & độ khó"};
         static readonly string[] BeatBody={
             "Mỗi lượt là một khung 5 Nhịp. Biểu tượng đỏ trên khung cho biết địch sẽ đánh vào Nhịp nào và bao nhiêu sát thương (cũng ghi trên đầu địch: \"Nhịp 2 · 6\").\n\nKéo lá bài vào các ô Nhịp rồi bấm XUẤT CHIÊU. Khung chạy lần lượt từ Nhịp 1 đến Nhịp cuối:\n· Lá nhiều Nhịp đang \"tụ lực\" ở các Nhịp đầu và ra đòn ở Nhịp CUỐI của nó.\n· Địch đánh trúng Nhịp có lá Thủ → đỡ; có lá Bộ né → tránh.\n· Địch đánh trúng đúng Nhịp bạn ra đòn → ĐỔI ĐÒN: cả hai cùng trúng đủ.\n· Nhịp trống, đang tụ lực, hoặc ô bỏ bài → ăn trọn đòn.\n\nMáu trừ ngay khi từng đòn nổ. \"Dự kiến\" bên phải cho biết bạn sẽ gây và nhận bao nhiêu.",
-            "Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Lá dùng Nội Lực (số trên góc) và chiếm số Nhịp ghi trên lá.\n\nKIẾM PHÁP: các lá của một chiêu đã học nằm LIỀN NHAU trên khung sẽ kích hoạt kiếm pháp ở lá cuối, cộng thêm sát thương lớn. Ví dụ Tấn Bộ → Trực Thứ = Thanh Phong Nhập Cốc. Lá nối được chuỗi đang xếp sẽ hiện nhãn \"+1 LÁ NỮA\". Mua kiếm pháp ở Thương nhân hoặc Người hướng dẫn bằng Bạc — thiếu Bạc thì đặt cược vòng quay.\n\nÔ BỎ BÀI: tốn 1 Nhịp để bỏ một lá và rút lá khác.\n\nPhím: Enter xuất chiêu · Backspace trả lá cuối · Esc gỡ hết · D bỏ bài · C bật/tắt chú giải lá · 1–4 dùng thuốc · ←/→ đổi mục tiêu · Tab Kiếm Phổ.",
-            "THẾ: thanh vàng dưới máu địch. Lá có Phá Thế làm giảm Thế. Về 0 → THẤT THẾ: đòn kế tiếp của địch bị hủy và địch nhận thêm 30% sát thương đến hết lượt. Hạ Trảm gây gấp đôi lên địch Thất Thế.\n\nNỘI LỰC: hồi đầy 3 mỗi lượt. Điều Tức / Tụ Khí cho thêm Nội Lực trong lượt đó.\n\nKIẾM Ý: +1 mỗi khi bạn đọc đúng một đòn có sát thương của địch — NÉ bằng lá né, ĐỠ TRỌN, hoặc ĐỔI ĐÒN mà vẫn sống (tối đa 5, giữ qua các lượt). Kiếm pháp gây sát thương kế tiếp được +15% mỗi điểm rồi tiêu hết.\n\nNÉ CỦA ĐỊCH: hiện trên khung như mọi Ý Đồ khác — đòn của bạn sau Nhịp đó bị né một lần. Thượng Khiêu xóa được Né.\n\nĐịch thường đánh 1 đòn/lượt (2 nếu đi một mình), tinh anh 2, thủ lĩnh 3. Từ chương 3, thủ lĩnh bị hạ sẽ hóa DẠNG 2 với 60% máu và đánh thêm 1 đòn.",
+            "Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Số ở góc trái lá là số Nhịp lá chiếm. LÁ VÀNG (khung vàng: Điều Tức, Tụ Khí, Tĩnh Tâm, Tâm Nhãn, Kiếm Khí) không ghi số: luôn chiếm 1 Nhịp và tốn 1 Nội Lực.\n\nKIẾM PHÁP: các lá của một chiêu đã học nằm LIỀN NHAU trên khung sẽ kích hoạt kiếm pháp ở lá cuối, cộng thêm sát thương lớn. Ví dụ Tấn Bộ → Trực Thứ = Thanh Phong Nhập Cốc. Lá nối được chuỗi đang xếp sẽ hiện nhãn \"+1 LÁ NỮA\". Mua kiếm pháp ở Thương nhân hoặc Người hướng dẫn bằng Bạc — thiếu Bạc thì đặt cược vòng quay.\n\nÔ BỎ BÀI: tốn 1 Nhịp để bỏ một lá và rút lá khác.\n\nPhím: Enter xuất chiêu · Backspace trả lá cuối · Esc gỡ hết · D bỏ bài · C bật/tắt chú giải lá · 1–4 dùng thuốc · ←/→ đổi mục tiêu · Tab Kiếm Phổ.",
+            "THẾ: thanh vàng dưới máu địch. Lá có Phá Thế làm giảm Thế. Về 0 → THẤT THẾ: đòn kế tiếp của địch bị hủy và địch nhận thêm 30% sát thương đến hết lượt. Hạ Trảm gây gấp đôi lên địch Thất Thế.\n\nNỘI LỰC: hồi đầy 3 mỗi lượt. Mỗi lá vàng tốn 1 Nội Lực. Điều Tức / Tụ Khí tốn 1 nhưng cho thêm 2 trong lượt đó (lời 1).\n\nKIẾM Ý: +1 mỗi khi bạn đọc đúng một đòn có sát thương của địch — NÉ bằng lá né, ĐỠ TRỌN, hoặc ĐỔI ĐÒN mà vẫn sống (tối đa 5, giữ qua các lượt). Kiếm pháp gây sát thương kế tiếp được +15% mỗi điểm rồi tiêu hết.\n\nNÉ CỦA ĐỊCH: hiện trên khung như mọi Ý Đồ khác — đòn của bạn sau Nhịp đó bị né một lần. Thượng Khiêu xóa được Né.\n\nĐịch thường đánh 1 đòn/lượt (2 nếu đi một mình), tinh anh 2, thủ lĩnh 3. Từ chương 3, thủ lĩnh bị hạ sẽ hóa DẠNG 2 với 60% máu và đánh thêm 1 đòn.",
             "Chỉ vật đặt trong lưới Hành Trang mới có tác dụng. Balo lớn dần theo chương: 5×4 → 6×4 → 6×5 → 7×5 → 8×6. Kéo vật vào lưới, R hoặc chuột phải để xoay.\n\nBảy phẩm từ thấp đến cao: Trắng, Xanh dương, Xanh lá, Cam, Vàng, Đỏ, Ma. Phẩm cao hiếm và đắt.\n\nNhiều vật phụ thuộc vị trí: mạnh theo số món kề bên, số ô trống, hoặc chép món ngay cạnh (Kính Chiếu Hồn, Thủy Nguyệt Kính). Vật \"Tích lũy\" mạnh dần qua cả hành trình — chân trang Hành Trang ghi tiến độ.\n\nHuyết Tế Đao ăn món bên phải nó lúc vào trận để mạnh vĩnh viễn.",
-            "Năm chương dài 8 / 10 / 10 / 10 / 6 tầng. Tầng đầu luôn là trận dễ, giữa chương có Bảo rương, trước thủ lĩnh luôn có Trạm nghỉ. Tinh anh xuất hiện từ tầng 4.\n\nThắng trận được chọn thẻ hoặc bỏ qua lấy 12 Bạc — bộ bài gọn rút trúng kiếm pháp dễ hơn. Hạ tinh anh: Bạc, Bạc và chọn vật phẩm. Hạ thủ lĩnh: +5 Sinh lực tối đa, thêm Bạc, balo lớn ở chương sau.\n\nKỳ ngộ giang hồ có lựa chọn may rủi cao: đọc kỹ dòng tím trước khi nhận.\n\nLuyện Tập dành cho người mới, Khó dành cho người đã thông thạo."};
+            "Năm chương dài 8 / 10 / 10 / 10 / 6 tầng. Tầng đầu luôn là trận dễ, giữa chương có Bảo rương, trước thủ lĩnh luôn có Trạm nghỉ. Tinh anh xuất hiện từ tầng 4.\n\nThắng trận được chọn thẻ hoặc bỏ qua lấy 12 Bạc — bộ bài gọn rút trúng kiếm pháp dễ hơn. Hạ tinh anh: Bạc, Bạc và chọn vật phẩm. Hạ thủ lĩnh: +10 Sinh lực tối đa, thêm Bạc, balo lớn ở chương sau.\n\nKỳ ngộ giang hồ có lựa chọn may rủi cao: đọc kỹ dòng tím trước khi nhận.\n\nLuyện Tập dành cho người mới, Khó dành cho người đã thông thạo."};
         void OverlayHelp()
         {
             K.Panel(overlayLayer,"panel_paper",260,120,1400,820);
@@ -136,7 +136,7 @@ namespace HoaSon.UI
         // ------------------------------------------------------------- settings (Esc / gear icon / menu)
         void OverlaySettings()
         {
-            float w=920,h=880,x=(1920-w)/2,y=(1080-h)/2;
+            float w=920,h=940,x=(1920-w)/2,y=(1080-h)/2;
             K.Panel(overlayLayer,"panel_paper",x,y,w,h);
             K.Title(overlayLayer,"Cài đặt",x,y+18,w,64,48,Art.Red);
             float lx=x+70,cx=x+470,cw=380,ry=y+100;
@@ -161,6 +161,11 @@ namespace HoaSon.UI
             toggle("Hạt bay & hoa rơi",Settings.Particles,v=>{Settings.Particles=v;Dirty();},"Đom đóm, bào tử, hoa mai rơi… Tắt nếu máy chạy chậm.");
             toggle("Rung màn hình",Settings.Shake,v=>Settings.Shake=v,"Rung khi trúng đòn nặng, boss xuất hiện.");
             toggle("Chớp sáng",Settings.Flash,v=>Settings.Flash=v,"Màn hình lóe đỏ / hồng khi trúng đòn và ra chiêu lớn.");
+            // Ngôn ngữ (09/11): button labels stay in their own language so either player can find them
+            label("Ngôn ngữ / Language",null);
+            K.Button(overlayLayer,"Tiếng Việt",cx,ry+2,cw/2-6,42,!Loc.En?Btn.Jade:Btn.Paper,()=>{Loc.En=false;Sfx.Play("card");Dirty();BuildOverlay();},true,19);
+            K.Button(overlayLayer,"English",cx+cw/2+6,ry+2,cw/2-6,42,Loc.En?Btn.Jade:Btn.Paper,()=>{Loc.En=true;Sfx.Play("card");Dirty();BuildOverlay();},true,19);
+            ry+=52;
             head("TRẬN ĐẤU");
             label("Tốc độ hoạt ảnh","Tốc độ chạy khung nhịp khi Xuất chiêu.");
             string[] sp={"Thường","Nhanh ×1.5","Rất nhanh ×2"};
@@ -196,6 +201,7 @@ namespace HoaSon.UI
         {
             if(game.screen=="map")game.Save();
             CloseOverlay();animating=false;screenLocked=false;Tw.Speed=1;discardMode=false;
+            game.QuitTutorial();
             game.screen="menu";Dirty();
         }
         void QuitGame()
@@ -225,8 +231,20 @@ namespace HoaSon.UI
             System.IO.Directory.CreateDirectory(dir);
             Func<string,IEnumerator> shot=name=>Shot(dir,name);
             qaStill=true; // screenshots must not catch cards mid-deal or the boss-intro flash
+            bool langStart=Loc.En;Loc.En=false; // Vietnamese pass first, English pass at the end
             yield return new WaitForSeconds(1.5f);
             yield return shot("01-menu");
+            // Học Kiếm (07/11): first lesson card, the "defend on beat 2" step with its highlight, after placing, and the closing screen
+            game.StartTutorial();Dirty();yield return null;yield return null;
+            yield return shot("01b-hockiem-buoc1");
+            game.tutorial.Next();game.tutorial.Next();RefreshCombat();yield return null;yield return null;
+            yield return shot("01c-hockiem-thu-nhip2");
+            {var tb=game.beat;int gi=tb.s.hand.FindIndex(c=>c.id=="gat");if(gi>=0)tb.Place(gi,2);int ti=tb.s.hand.FindIndex(c=>c.id=="truc");if(ti>=0)tb.Place(ti,1);}
+            RefreshCombat();yield return null;yield return null;
+            yield return shot("01d-hockiem-dat-la");
+            game.screen="tutorial_end";Dirty();yield return null;yield return null;
+            yield return shot("01e-hockiem-xong");
+            game.QuitTutorial();
             game.New(62891);Dirty();yield return null;yield return null;
             yield return shot("02-map");
             game.run.chapter=1;game.Map();Dirty();yield return null;yield return null;
@@ -318,6 +336,68 @@ namespace HoaSon.UI
             game.screen="event";game.eventIndex=6;Dirty();yield return null;yield return null;yield return shot("14-event");
             OpenOverlay("help");yield return null;yield return shot("15-help");CloseOverlay();
             game.outcome="KIẾM LỘ VIÊN THÀNH";game.screen="end";Dirty();yield return null;yield return null;yield return shot("16-end");
+            // Ngôn ngữ (09/11): the same key screens again in English, to check for overflow and untranslated text
+            Loc.En=true;Loc.Missing.Clear();Loc.Seen.Clear();Loc.Record=true;
+            game.screen="menu";Dirty();yield return null;yield return null;yield return shot("en-01-menu");
+            game.screen="map";Dirty();yield return null;yield return null;yield return shot("en-02-map");
+            game.screen="inventory";returnScreen="map";Dirty();yield return null;yield return null;yield return shot("en-07-inventory");
+            game.screen="shop";Dirty();yield return null;yield return null;yield return shot("en-11-shop");
+            game.screen="event";game.eventIndex=6;Dirty();yield return null;yield return null;yield return shot("en-14-event");
+            OpenOverlay("help");yield return null;yield return shot("en-15-help");CloseOverlay();
+            OpenOverlay("settings");yield return null;yield return shot("en-16-settings");CloseOverlay();
+            OpenOverlay("deck");yield return null;yield return shot("en-08-deck");CloseOverlay();
+            OpenOverlay("book");yield return null;yield return shot("en-09-book");CloseOverlay();
+            foreach(var ov in new[]{"moves","remove","upgrade","confirm_menu","confirm_quit","bag"}){OpenOverlay(ov);yield return null;if(ov=="moves"||ov=="upgrade")yield return shot("en-09-"+ov);CloseOverlay();}
+            game.rewardTitle="Chiến lợi phẩm tinh anh";game.notice="Hạ tinh anh: +30 Bạc, +15 Bạc.";
+            game.rewardGroups=new List<string[]>{game.Items(3,true),game.Cards(3)};game.rewards=game.rewardGroups[0];
+            game.screen="reward";Dirty();yield return null;yield return null;yield return shot("en-10-reward");
+            game.rewardGroups.RemoveAt(0);game.rewards=game.rewardGroups[0];Dirty();yield return null;yield return null;yield return shot("en-10b-reward-cards");
+            game.notice="";game.screen="rest";Dirty();yield return null;yield return null;yield return shot("en-12-rest");
+            game.screen="mentor";game.run.silver=120;Dirty();yield return null;yield return null;yield return shot("en-13-mentor");
+            // every event screen (only a few kept as pictures; the rest just feed en-missing.txt)
+            for(int ev=0;ev<Journey.EventCount;ev++){game.screen="event";game.eventIndex=ev;Dirty();yield return null;yield return null;if(ev==11||ev==16)yield return shot("en-14-event-"+ev);}
+            game.outcome="KIẾM LỘ VIÊN THÀNH";game.screen="end";Dirty();yield return null;yield return null;yield return shot("en-17-end");
+            game.outcome="KIẾM CHƯA TẬN Ý";Dirty();yield return null;yield return null;
+            // a real fight in English: plan, peek, resolve, then two enemies and the final boss
+            game.New(62891);game.Enter(0,1);Dirty();yield return null;yield return null;yield return shot("en-18-combat");
+            if(game.beat!=null)
+            {
+                var eb=game.beat;for(int k=0;k<3&&eb.s.hand.Count>0;k++)eb.Place(0);
+                RefreshCombat();yield return null;yield return null;yield return shot("en-19-combat-plan");
+                discardMode=true;RefreshCombat();yield return null;yield return null;discardMode=false;RefreshCombat();yield return null;
+                OpenOverlay("log");yield return null;CloseOverlay();
+                Execute5();yield return new WaitForSeconds(1.0f);yield return shot("en-20-resolving");
+                while(animating||screenLocked)yield return null;yield return null;
+                OpenOverlay("log");yield return null;yield return shot("en-21-log");CloseOverlay();
+                foreach(var grp in new[]{new[]{"poison","guard"},new[]{"elite1"},new[]{"boss3"},new[]{"boss5"}})
+                {
+                    game.run.chapter=grp[0]=="boss5"?4:grp[0]=="boss3"?2:1;
+                    game.battle=new CombatEngine(data,game.run,CombatEngine.Start(data,game.run,grp));game.beat=new BeatEngine(data,game.run,game.battle.s);game.beat.Begin();target=0;
+                    game.screen="combat";Dirty();yield return null;yield return null;
+                    var gb=game.beat;var fh=gb.hits.FirstOrDefault(h=>h.Harms);
+                    for(int k=0;k<gb.s.hand.Count;k++){if(gb.CanPlace(k)=="")gb.Place(k);if(gb.plan.Count>=3)break;}
+                    RefreshCombat();yield return null;yield return null;yield return shot("en-22-fight-"+grp[0]);
+                    Execute5();yield return new WaitForSeconds(.4f);while(animating||screenLocked)yield return null;yield return null;
+                }
+                game.run.chapter=0;
+            }
+            game.StartTutorial();Dirty();yield return null;yield return null;
+            game.tutorial.Next();game.tutorial.Next();RefreshCombat();yield return null;yield return null;yield return shot("en-03-training");
+            {var tb=game.beat;int gi=tb.s.hand.FindIndex(c=>c.id=="gat");if(gi>=0)tb.Place(gi,2);int ti=tb.s.hand.FindIndex(c=>c.id=="tan");if(ti>=0)tb.Place(ti,3);int ki=tb.s.hand.FindIndex(c=>c.id=="truc");if(ki>=0)tb.Place(ki,4);}
+            RefreshCombat();yield return null;yield return null;
+            if(handRoot.childCount>1){bool pdPrev=PeekDetails;PeekDetails=true;ShowPeek((RectTransform)handRoot.GetChild(0),game.beat.s.hand[0],false);yield return null;yield return shot("en-04-combat-peek");HidePeek();PeekDetails=pdPrev;}
+            game.screen="tutorial_end";Dirty();yield return null;yield return null;yield return shot("en-05-training-done");
+            game.QuitTutorial();
+            // anything that still looked Vietnamese on an English screen (read by Claude / the dev to fill Lang/en.txt)
+            try{System.IO.File.WriteAllLines(System.IO.Path.Combine(dir,"en-missing.txt"),Loc.Missing.OrderBy(x=>x).ToArray());}catch(Exception e){Debug.LogWarning("en-missing: "+e.Message);}
+            Loc.Record=false;
+            try{
+                var probe=new List<string>{"# probe: "+Loc.Count+" keys"};
+                foreach(var pz in new[]{"Mua","Mua · 20","Balo","Balo 6×5 ô","Cam","<color=#C8701A>Cam</color> · Lặp lại · 2×2","Ma"})probe.Add(pz+"\t"+Loc.T(pz));
+                probe.AddRange(Loc.Seen.OrderBy(x=>x));
+                System.IO.File.WriteAllLines(System.IO.Path.Combine(dir,"en-all.txt"),probe.ToArray());
+            }catch(Exception e){Debug.LogWarning("en-all: "+e.Message);}
+            Loc.En=langStart;
             Debug.Log("QA CAPTURE COMPLETE");
             Application.Quit();
         }

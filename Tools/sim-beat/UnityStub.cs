@@ -7,7 +7,7 @@ public static class Debug{public static void Log(object o){}public static void L
 public static class Application{public static string persistentDataPath=Path.GetTempPath()+"hs-sim";public static string streamingAssetsPath="";}
 public class TextAsset{public string text;}
 public static class PlayerPrefs{static Dictionary<string,int> d=new Dictionary<string,int>();public static int GetInt(string k,int v=0){int r;return d.TryGetValue(k,out r)?r:v;}public static void SetInt(string k,int v){d[k]=v;}}
-public static class Resources{public static string Root="";public static T Load<T>(string n) where T:class{var p=Path.Combine(Root,n+".json");if(!File.Exists(p))return null;return new TextAsset{text=File.ReadAllText(p)} as T;}}
+public static class Resources{public static string Root="";public static T Load<T>(string n) where T:class{var p=Path.Combine(Root,n+".json");if(!File.Exists(p))p=Path.Combine(Root,n+".txt");if(!File.Exists(p))return null;return new TextAsset{text=File.ReadAllText(p)} as T;}}
 public static class JsonUtility{
  public static T FromJson<T>(string s){int i=0;var v=Parse(s,ref i);return (T)Bind(typeof(T),v);}
  public static string ToJson(object o){var sb=new StringBuilder();Write(o,sb);return sb.ToString();}

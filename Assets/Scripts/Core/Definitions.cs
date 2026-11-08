@@ -315,4 +315,102 @@ namespace HoaSon
             return true;
         }
     }
+
+    // ------------------------------------------------------------------ Ngôn ngữ (09/11)
+    // The game is written in Vietnamese. English is applied where text is SHOWN (K.Txt, tooltips), never to data or
+    // logic: game rules keep comparing Vietnamese names. Resources/Lang/en.txt holds "vi<TAB>en" lines for every
+    // displayed fragment; a built string ("Dự kiến: gây 12 · nhận 7") is translated fragment by fragment,
+    // longest fragment first, so numbers and names in between stay in place.
+    public static class Loc
+    {
+        static int lang=-2;
+        public static bool En
+        {
+            get
+            {
+                if(lang==-2){int v=-1;try{v=PlayerPrefs.GetInt("lang",-1);}catch{}
+                    if(v<0){string sys="";try{sys=System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;}catch{}v=sys=="vi"?0:1;}
+                    lang=v;}
+                return lang==1;
+            }
+            set{lang=value?1:0;try{PlayerPrefs.SetInt("lang",lang);}catch{}cache.Clear();}
+        }
+        static Dictionary<string,string> exact,lower;
+        static List<string> order;      // keys, longest first
+        static readonly Dictionary<string,string> cache=new Dictionary<string,string>();
+        public static int Count{get{Load();return exact.Count;}}
+        public static IEnumerable<string> Keys{get{Load();return exact.Keys;}}
+        static void Load()
+        {
+            if(exact!=null)return;
+            exact=new Dictionary<string,string>();lower=new Dictionary<string,string>();
+            var ta=Resources.Load<TextAsset>("Lang/en");
+            if(ta!=null)foreach(var raw in ta.text.Split('\n'))
+            {
+                var line=raw.TrimEnd('\r');int tab=line.IndexOf('\t');
+                if(tab<=0)continue;
+                exact[line.Substring(0,tab)]=line.Substring(tab+1);
+            }
+            // case-insensitive fallback prefers the normally-cased key ("Lượt"→"Turn" over "LƯỢT"→"TURN")
+            foreach(var kv in exact.OrderBy(kv=>Upper(kv.Key)?1:0)){var lk=kv.Key.ToLowerInvariant();if(!lower.ContainsKey(lk))lower[lk]=kv.Value;}
+            order=exact.Keys.OrderByDescending(k=>k.Length).ToList();
+        }
+        // English number agreement for fragments glued around a number: "1 cards" → "1 card", "2 Beat" → "2 Beats"
+        static readonly System.Text.RegularExpressions.Regex one=new System.Text.RegularExpressions.Regex(@"(?<![\d.,])\b1 (card|hit|item|technique|Beat|fight|cell|run|boss|win|more pick|Silver)s?\b");
+        static readonly System.Text.RegularExpressions.Regex many=new System.Text.RegularExpressions.Regex(@"(?<![\d.,])\b(0|[2-9]|\d{2,}) (card|hit|item|technique|Beat|fight|cell|run|win|Elite|pick)\b(?!s)");
+        static string Plural(string s)
+        {
+            s=one.Replace(s,m=>"1 "+m.Groups[1].Value);
+            s=many.Replace(s,m=>m.Groups[1].Value+" "+m.Groups[2].Value+"s");
+            return s;
+        }
+        // strings that still look Vietnamese after translation; the QA capture writes them to QA/en-missing.txt
+        public static readonly HashSet<string> Missing=new HashSet<string>();
+        public static bool Record; public static readonly HashSet<string> Seen=new HashSet<string>(); // QA: every source→English pair shown, written to QA/en-all.txt
+        static readonly System.Text.RegularExpressions.Regex viChar=new System.Text.RegularExpressions.Regex("[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđĐÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂƠƯẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ]");
+        static readonly System.Text.RegularExpressions.Regex viWord=new System.Text.RegularExpressions.Regex(@"\b(Mua|Balo|chia|cho|sau|trong|Xoay|Tinh|Nhanh|Kho|QUAY|Trang|Luyen|Thoat|Tiep|Choi|nhan|khi|hoac|va|cua|mot|cac|Nhap|Bam)\b");
+        public static bool Leftover(string s){return !string.IsNullOrEmpty(s)&&(viChar.IsMatch(s)||viWord.IsMatch(s));}
+        static bool Upper(string s){bool any=false;foreach(var c in s){if(char.IsLower(c))return false;if(char.IsUpper(c))any=true;}return any;}
+        static bool Letter(char c){var u=char.GetUnicodeCategory(c);return char.IsLetter(c)||u==System.Globalization.UnicodeCategory.NonSpacingMark;}
+        public static string T(string s)
+        {
+            if(string.IsNullOrEmpty(s)||!En)return s;
+            string r;if(cache.TryGetValue(s,out r)){if(Record)Seen.Add(s+"\t"+r);return r;}
+            Load();
+            if(exact.Count==0)return s;
+            if(!exact.TryGetValue(s,out r))
+            {
+                // longest fragment first; a matched fragment becomes a placeholder so shorter keys can't split it
+                var w=new System.Text.StringBuilder(s);string lw=s.ToLowerInvariant();
+                var parts=new List<string>();
+                if(lw.Length==s.Length)foreach(var k in order)
+                {
+                    if(k.Length>w.Length)continue;
+                    string lk=k.ToLowerInvariant();int at=0;
+                    while((at=lw.IndexOf(lk,at,StringComparison.Ordinal))>=0)
+                    {
+                        int end=at+lk.Length;
+                        bool okL=at==0||!Letter(w[at-1])||!Letter(k[0]),okR=end>=w.Length||!Letter(w[end])||!Letter(k[k.Length-1]);
+                        if(okL&&okR)
+                        {
+                            string hit=w.ToString(at,lk.Length),en;
+                            if(!exact.TryGetValue(hit,out en)){en=lower[lk];if(Upper(hit)&&hit.Length>1)en=en.ToUpperInvariant();}
+                            char ph=(char)(0xE000+parts.Count);parts.Add(en);
+                            w.Remove(at,lk.Length).Insert(at,ph);lw=lw.Substring(0,at)+ph+lw.Substring(end);
+                            at++;
+                        }
+                        else at++;
+                        if(parts.Count>6000)break;
+                    }
+                }
+                var o=new System.Text.StringBuilder();
+                foreach(var c in w.ToString()){int i=c-0xE000;o.Append(i>=0&&i<parts.Count?parts[i]:c.ToString());}
+                r=Plural(o.ToString());
+            }
+            if(cache.Count>20000)cache.Clear();
+            if(Leftover(r)&&Missing.Count<4000)Missing.Add(r);
+            if(Record&&Seen.Count<20000)Seen.Add(s+"\t"+r);
+            cache[s]=r;return r;
+        }
+    }
 }
