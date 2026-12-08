@@ -1,0 +1,45 @@
+<div id="hoa-son-animation-gallery">
+  <style>
+    #hoa-son-animation-gallery{background:#101713;color:#e8e1cf;font-family:Arial,sans-serif;max-width:1024px;margin:auto;image-rendering:pixelated}
+    #hoa-son-animation-gallery .buttons{display:flex;flex-wrap:wrap;gap:6px;background:#0c0b0a;padding:10px;border-bottom:1px solid #9a9384}
+    #hoa-son-animation-gallery button{background:#171411;color:#e8e1cf;border:1px solid #9a9384;padding:8px 10px;font-size:12px;cursor:pointer}
+    #hoa-son-animation-gallery button.active{background:#b3341f;border-color:#ee6b55}
+    #hoa-son-animation-gallery .stage{position:relative;height:490px;overflow:hidden;background:#16251f url('Assets/Resources/ArtPixel/Bg/bg_ch1.png') center/cover}
+    #hoa-son-animation-gallery .stage:after{content:"";position:absolute;inset:0;background:rgba(12,11,10,.18);pointer-events:none}
+    #hoa-son-animation-gallery .hero,#hoa-son-animation-gallery .foe{position:absolute;z-index:3;bottom:62px;width:190px;height:250px;object-fit:contain;transition:transform .08s steps(2),filter .08s steps(2)}
+    #hoa-son-animation-gallery .hero{left:190px}.foe{right:205px}
+    #hoa-son-animation-gallery .hero.anticipate{transform:translate(-18px,8px)}
+    #hoa-son-animation-gallery .hero.attack{transform:translate(92px,-8px)}
+    #hoa-son-animation-gallery .hero.dodge{transform:translate(-80px,-20px)}
+    #hoa-son-animation-gallery .hero.cast{transform:translateY(-5px)}
+    #hoa-son-animation-gallery .foe.recoil{transform:translate(34px,-18px);filter:brightness(1.8) sepia(1) saturate(4)}
+    #hoa-son-animation-gallery .foe.guard{transform:translateY(-4px);filter:brightness(1.3)}
+    #hoa-son-animation-gallery .fx{position:absolute;z-index:4;width:220px;height:220px;object-fit:contain;right:285px;bottom:155px;opacity:0;pointer-events:none}
+    #hoa-son-animation-gallery .fx.play{animation:fx .55s steps(6) forwards}
+    @keyframes fx{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(.75)}54%{opacity:1;transform:scale(1.12)}100%{opacity:0;transform:scale(1.45)}}
+    #hoa-son-animation-gallery .label{position:absolute;z-index:6;left:18px;bottom:15px;color:#ee6b55;font-size:14px;letter-spacing:1px}
+    #hoa-son-animation-gallery .timeline{display:flex;gap:10px;padding:10px 14px;background:#0c0b0a;border-top:1px solid #9a9384;color:#9a9384;font-size:12px}
+    #hoa-son-animation-gallery .timeline b{color:#e8e1cf}.dot{color:#ee6b55}
+  </style>
+  <div class="buttons" role="toolbar" aria-label="Animation samples">
+    <button data-a="thrust">Kiếm đâm</button><button data-a="slash">Chém ngang</button><button data-a="heavy">Trọng kích</button><button data-a="dodge">Né đòn</button><button data-a="block">Đỡ / Parry</button><button data-a="cast">Tụ khí</button><button data-a="hurt">Bị đánh</button><button data-a="victory">Chiến thắng</button>
+  </div>
+  <div class="stage"><img id="ag-hero" class="hero" src="Assets/Resources/ArtPixel/Chars/char_hero_ready.png" alt="Hero pixel"/><img id="ag-foe" class="foe" src="Assets/Resources/ArtPixel/Chars/enemy_assassin_ready.png" alt="Enemy pixel"/><img id="ag-fx" class="fx" src="Assets/Resources/ArtPixel/FX/thrust_gold.png" alt="Pixel effect"/><div class="label" id="ag-label">KIẾM ĐÂM · READY → ANTICIPATION → IMPACT → RECOVERY</div></div>
+  <div class="timeline"><span><b>1</b> anticipation</span><span class="dot">→</span><span><b>2</b> pose/đà</span><span class="dot">→</span><span><b>3</b> impact FX</span><span class="dot">→</span><span><b>4</b> recoil / recovery</span></div>
+  <script>
+    const root=document.getElementById('hoa-son-animation-gallery');const hero=root.querySelector('#ag-hero'),foe=root.querySelector('#ag-foe'),fx=root.querySelector('#ag-fx'),label=root.querySelector('#ag-label');let timer;
+    const A={
+      thrust:{name:'KIẾM ĐÂM',hero:['ready','thrust','ready'],foe:'hurt',fx:'thrust_gold',cls:'attack',dur:920},
+      slash:{name:'CHÉM NGANG',hero:['ready','slash','ready'],foe:'hurt',fx:'slash_red',cls:'attack',dur:900},
+      heavy:{name:'TRỌNG KÍCH',hero:['ready','jump','slam'],foe:'launch',fx:'cleave_red',cls:'attack',dur:1100},
+      dodge:{name:'NÉ ĐÒN',hero:['ready','dodge','ready'],foe:'attack',fx:'block_jade',cls:'dodge',dur:850},
+      block:{name:'ĐỠ / PARRY',hero:['ready','guard','ready'],foe:'attack',fx:'parry',cls:'cast',dur:850},
+      cast:{name:'TỤ KHÍ',hero:['ready','cast','ready'],foe:'ready',fx:'charge_gold',cls:'cast',dur:1100},
+      hurt:{name:'BỊ ĐÁNH',hero:['ready','hurt','ready'],foe:'attack',fx:'hit',cls:'',dur:850},
+      victory:{name:'CHIẾN THẮNG',hero:['win','win','win'],foe:'hurt',fx:'burst_gold',cls:'cast',dur:1200}
+    };
+    function src(folder,name){return 'Assets/Resources/ArtPixel/'+folder+'/'+name+'.png'}
+    function play(key){clearTimeout(timer);const a=A[key];document.querySelectorAll('#hoa-son-animation-gallery button').forEach(b=>b.classList.toggle('active',b.dataset.a===key));hero.className='hero anticipate';foe.className='foe';fx.className='fx';hero.src=src('Chars','char_hero_'+a.hero[0]);foe.src=src('Chars','enemy_assassin_'+a.foe);fx.src=src('FX',a.fx);label.textContent=a.name+' · READY → ANTICIPATION → IMPACT → RECOVERY';setTimeout(()=>{hero.className='hero '+a.cls;hero.src=src('Chars','char_hero_'+a.hero[1])},180);setTimeout(()=>{fx.className='fx play';foe.className='foe recoil';hero.src=src('Chars','char_hero_'+a.hero[2])},430);setTimeout(()=>{hero.className='hero';foe.className='foe';hero.src=src('Chars','char_hero_'+a.hero[2])},680);timer=setTimeout(()=>play(key),a.dur)}
+    root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>play(b.dataset.a)));play('thrust');
+  </script>
+</div>

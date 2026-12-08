@@ -5,6 +5,15 @@ public class ArtImporter:AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
+        // bản pixel (Resources/ArtPixel): điểm ảnh sắc cạnh, không nén, không thu nhỏ
+        if(assetPath.Contains("/Resources/ArtPixel/"))
+        {
+            var p=(TextureImporter)assetImporter;
+            p.textureType=TextureImporterType.Default;p.alphaIsTransparency=true;p.wrapMode=TextureWrapMode.Clamp;
+            p.filterMode=FilterMode.Point;p.npotScale=TextureImporterNPOTScale.None;p.maxTextureSize=4096;
+            p.mipmapEnabled=false;p.textureCompression=TextureImporterCompression.Uncompressed;p.isReadable=false;
+            return;
+        }
         if(!assetPath.Contains("/Resources/Art/"))return;
         var t=(TextureImporter)assetImporter;
         t.textureType=TextureImporterType.Default;

@@ -65,7 +65,6 @@ namespace HoaSon.UI
             BuildMovePanel(tl,b,moves);
             K.Panel(tl,"panel_dark",BX-10,BY-4,W+20,EH+PH+16,new Color(1,1,1,.86f));
             // enemy lane
-            bool anyHidden=Enumerable.Range(0,s.enemies.Count).Any(i=>s.enemies[i].hp>0&&b.Hidden(i));
             for(int c=1;c<=FrameN;c++)
             {
                 float x=ColX(c);
@@ -74,7 +73,7 @@ namespace HoaSon.UI
                 K.Txt(tl,(b.HiddenBeat?c-1:c).ToString(),x+4,BY+2,20,18,14,hb?Art.Gold:Art.Muted,TextAnchor.UpperLeft,Art.Heavy);
                 if(hb){K.Txt(tl,"ẨN",x,BY+14,BCW-4,26,13,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.2f);Tip.Attach(K.Hit(tl,x,BY,BCW-4,EH).gameObject,"Nhịp 0 · Tiên Cơ Lệnh|Địch không thể đánh vào nhịp này.");}
                 if(c>1)K.Rect(tl,x-3,BY,2,EH+PH+8,new Color(1,1,1,.12f));
-                var here=b.hits.Where(h=>h.beat==c&&s.enemies[h.enemy].hp>0&&!b.Hidden(h.enemy)).ToList();
+                var here=b.hits.Where(h=>h.beat==c&&s.enemies[h.enemy].hp>0).ToList();
                 for(int k=0;k<here.Count;k++)
                 {
                     var h=here[k];var foe=s.enemies[h.enemy];
@@ -90,11 +89,6 @@ namespace HoaSon.UI
                     string res=oc=="block"?"Đỡ trọn":oc=="dodge"?"Né được":oc=="trade"?"Đổi đòn: cả hai cùng trúng":oc=="cancel"?"Bị hủy (Thất Thế)":oc=="hit"?"Trúng đòn":"";
                     Tip.Attach(mk.gameObject,data.Enemy(foe.id).name+" · Nhịp "+c+"|"+h.name+(h.Harms?" · "+h.damage+" sát thương":h.kind=="guard"?" · +"+h.amount+" Đỡ":" · né đòn kế của bạn")+(res!=""?"\n<b>Với kế hoạch hiện tại:</b> "+res:""));
                 }
-            }
-            if(anyHidden)
-            {
-                int n=b.hits.Count(h=>b.Hidden(h.enemy));
-                K.Txt(tl,n+" đòn ẨN — không biết rơi vào nhịp nào. Đặt Tâm Nhãn để lộ.",BX+20,BY+8,W-40,EH-12,16,Art.Hex(0xFF9080),TextAnchor.MiddleCenter,Art.Heavy,1.4f);
             }
             // player lane
             var usedBeats=new HashSet<int>();
@@ -119,7 +113,7 @@ namespace HoaSon.UI
                     node=K.Node(tl,"slot"+i,sx,PY,sw,PH);
                     var mini=MiniCard(node,p.card,0,0,sw,PH);
                     var inMove=moves.FirstOrDefault(m=>i>=m.fromSlot&&i<=m.toSlot);
-                    if(inMove!=null){var tag=K.Img(node,Art.UI("btn_gold",30),sw-58,-12,62,24,null,true,3f);K.Txt(tag.transform,"+"+Mathf.RoundToInt((BeatEngine.ChainMul(inMove.move)-1)*100)+"%",0,0,62,24,14,Art.Ink,TextAnchor.MiddleCenter,Art.Heavy);Tip.Attach(tag.gameObject,"Liên chiêu|Lá này nằm trong "+inMove.move.name+": +"+Mathf.RoundToInt((BeatEngine.ChainMul(inMove.move)-1)*100)+"% sát thương.");}
+                    if(inMove!=null){var tag=K.Img(node,Art.UI("btn_gold",30),sw-58,-12,62,24,null,true,3f);K.Txt(tag.transform,"+"+Mathf.RoundToInt((BeatEngine.ChainMul(inMove.move)-1)*100)+"%",0,0,62,24,14,Art.TextOnLight,TextAnchor.MiddleCenter,Art.Heavy);Tip.Attach(tag.gameObject,"Liên chiêu|Lá này nằm trong "+inMove.move.name+": +"+Mathf.RoundToInt((BeatEngine.ChainMul(inMove.move)-1)*100)+"% sát thương.");}
                     if(!placedSeen.Contains(p.card)){placedSeen.Add(p.card);if(!animating&&!qaStill)PopPlaced(node,sw,PH);}
                     if(p.beats>1)
                     {
@@ -208,8 +202,8 @@ namespace HoaSon.UI
             var b=game.beat;var s=b.s;
             int qiTotal=b.PlannedQi,qiLeft=qiTotal-b.PlannedCost;
             var orb=K.Img(hudRoot,Art.UI("orb_qi"),OrbCX-OrbR,OrbCY-OrbR,OrbR*2,OrbR*2);
-            K.Txt(orb.transform,qiLeft+"/"+qiTotal,0,26,OrbR*2,70,48,qiLeft<0?Art.Red:Art.Ink,TextAnchor.MiddleCenter,Art.Title);
-            K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.Ink,TextAnchor.MiddleCenter,Art.Heavy);
+            K.Txt(orb.transform,qiLeft+"/"+qiTotal,0,26,OrbR*2,70,48,qiLeft<0?Art.ThemeSonBright:Art.TextOnLight,TextAnchor.MiddleCenter,Art.Title);
+            K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.TextOnLight,TextAnchor.MiddleCenter,Art.Heavy);
             Tip.Attach(orb.gameObject,"Nội Lực|Đầy lại mỗi lượt ("+BeatEngine.BaseQi+"). Mỗi lá vàng tốn 1 Nội Lực; vài lá và kiếm pháp nặng cũng tốn (ghi trong mô tả lá). Điều Tức, Tụ Khí cộng 2.");
             K.Txt(hudRoot,"Nhịp đã dùng "+b.UsedBeats+"/"+FrameN,OrbCX-100,OrbCY-OrbR-40,200,24,16,Art.Gold,TextAnchor.MiddleCenter,Art.Heavy,1.3f);
             // D2 Kiếm Ý: 5 pips above the Nội Lực orb, what the next damaging kiếm pháp gets, and what this plan would add
@@ -233,10 +227,9 @@ namespace HoaSon.UI
             if(forecast!=null)
             {
                 bool danger=forecast.taken>=s.hp;
-                // L4/L7 (03/11): the preview leaves out hidden blows and dice rolls, so say so instead of showing a false certainty
-                bool hiddenFoe=Enumerable.Range(0,s.enemies.Count).Any(j=>s.enemies[j].hp>0&&b.Hidden(j));
+                // L7 (03/11): bản dự kiến không tính xúc xắc, nên nói rõ thay vì làm ra vẻ chắc chắn (xem đoạn "chưa tính xúc xắc" bên dưới)
                 // 04/11 UX: số "gây" vàng, "nhận" đỏ, chữ to hơn, tự co khi dòng dài
-                string f="Dự kiến: gây <color=#FFD35A>"+forecast.dealt+"</color> · nhận <color=#FF7A6A>"+forecast.taken+"</color>"+(hiddenFoe?" + ? (đòn ẩn)":"")+(forecast.breaks>0?" · Thất Thế":"")+(forecast.yiGain>0?" · +"+forecast.yiGain+" Kiếm Ý":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
+                string f="Dự kiến: gây <color=#FFD35A>"+forecast.dealt+"</color> · nhận <color=#FF7A6A>"+forecast.taken+"</color>"+(forecast.breaks>0?" · Thất Thế":"")+(forecast.yiGain>0?" · +"+forecast.yiGain+" Kiếm Ý":"")+(b.C(9)>0?" · chưa tính xúc xắc":"");
                 var ft=K.Txt(hudRoot,f,ax-50,768,aw+80,40,21,danger?Art.Hex(0xFF8070):Art.Paper,TextAnchor.MiddleCenter,Art.Heavy,1.4f);
                 ft.supportRichText=true;ft.resizeTextForBestFit=true;ft.resizeTextMaxSize=21;ft.resizeTextMinSize=13;
             }
@@ -513,8 +506,9 @@ namespace HoaSon.UI
                             }
                             foreach(var j in idxs)
                             {
-                                int jj=j;Tw.After(Arrive,()=>{var pj=jj<enemySprites.Count?Pup(enemySprites[jj]):null;if(pj!=null)pj.Shake(16,.3f);});
+                                int jj=j;Tw.After(Arrive,()=>{var pj=jj<enemySprites.Count?Pup(enemySprites[jj]):null;if(pj!=null)pj.Shake(16,.3f);PixAt("hit",FoeFloor(jj,-40));});
                                 if(!string.IsNullOrEmpty(ev.id))continue; // Hoa Sơn pink sword-light replaces the plain slash
+                                if(Pix.On&&PixAt("slash_red",StrikeFeet(j))!=null)continue;
                                 var feet=EnemyFeet(j,s.enemies.Count);
                                 var fx=K.Img(fxLayer,Art.UI("fx_slash"),feet.x-200,feet.y-330,400,200,Art.Cream);
                                 fx.rectTransform.localRotation=Quaternion.Euler(0,0,UnityEngine.Random.Range(-35,15));
@@ -527,17 +521,17 @@ namespace HoaSon.UI
                 case "move":
                     Tw.After(t0+.2f,()=>{Banner(ev.text,Art.Bright,.3f);Sfx.Play("heavy");Tw.Shake(screenLayer,10,.25f);MoveBurst();MoveFx(ev);HeroAct("spin");});
                     break;
-                case "break":Tw.After(t0+.18f,()=>{Sfx.Play("heavy",.8f,.8f);onFoe(ev.enemy,"THẤT THẾ",Art.Gold,46);ShatterFx(ev.enemy);FoeAct(ev.enemy,"stagger");});break;
+                case "break":Tw.After(t0+.18f,()=>{Sfx.Play("heavy",.8f,.8f);onFoe(ev.enemy,"THẤT THẾ",Art.Gold,46);ShatterFx(ev.enemy);FoeAct(ev.enemy,"stagger");if(ev.enemy>=0){PixAt("crit_gold",FoeFloor(ev.enemy,-20));PixAt("stun_gold",FoeFloor(ev.enemy,0)+new Vector2(0,-84),false,.1f,1.1f);}});break;
                 case "kill":Tw.After(t0+.25f,()=>Sfx.Play("heavy",.7f,.7f));break;
                 case "phase":
                     Tw.After(t0+.3f,()=>{Sfx.Play("heavy",1f,.6f);Flash(new Color(.5f,0,0,.35f),.6f);Tw.Shake(screenLayer,22,.5f);Banner("DẠNG 2 · "+ev.text,Art.Hex(0xFF5A3A),.9f);
-                        if(ev.enemy>=0&&ev.enemy<enemySprites.Count&&enemySprites[ev.enemy]){var sp=enemySprites[ev.enemy];Revive(sp);Tw.Scale(sp,1.25f,1f,.5f);RingFx(SpriteCenter(sp),Art.Hex(0xFF3A2A,.9f),620,.7f);Burst(SpriteCenter(sp),Art.Hex(0xFF5A3A),24,320,14,.8f,60);}});
+                        if(ev.enemy>=0&&ev.enemy<enemySprites.Count&&enemySprites[ev.enemy]){var sp=enemySprites[ev.enemy];Revive(sp);Tw.Scale(sp,1.25f,1f,.5f);PixAt("darkboom",FoeFloor(ev.enemy));RingFx(SpriteCenter(sp),Art.Hex(0xFF3A2A,.9f),620,.7f);Burst(SpriteCenter(sp),Art.Hex(0xFF5A3A),24,320,14,.8f,60);}});
                     break;
                 case "movefx":Tw.After(t0+.3f,()=>FloatText(new Vector2(hero.x,hero.y-40),ev.text,Art.Bright,34));break;
                 case "reveal":Tw.After(t0,()=>onFoe(ev.enemy,"LỘ SƠ HỞ",Art.Gold,40));break;
                 case "fizzle":Tw.After(t0,()=>FloatText(hero,ev.text,Art.Muted,30));break;
                 case "qi":Tw.After(t0,()=>FloatText(hero,"+"+ev.amount+" Nội Lực",Art.BlockBlue,36));break;
-                case "yi":Tw.After(t0+.5f,()=>FloatText(new Vector2(hero.x,hero.y-70),"+1 Kiếm Ý ("+ev.amount+")",Art.Bright,32));break;
+                case "yi":Tw.After(t0+.5f,()=>{FloatText(new Vector2(hero.x,hero.y-70),"+1 Kiếm Ý ("+ev.amount+")",Art.Bright,32);PixAt("burst_gold",new Vector2(HeroFeet.x,FeetY-60));});break;
                 case "guard":Tw.After(t0+.25f,()=>{Sfx.Play("block");onFoe(ev.enemy,"+"+ev.amount+" Đỡ",Art.BlockBlue,40);FoeAct(ev.enemy,"block");});break;
                 case "evade":Tw.After(t0+.25f,()=>{onFoe(ev.enemy,ev.text,Art.Green,38);FoeAct(ev.enemy,"dodge");});break;
                 case "cancel":Tw.After(t0+.25f,()=>onFoe(ev.enemy,"Đòn bị hủy",Art.Muted,36));break;
@@ -545,15 +539,15 @@ namespace HoaSon.UI
                     EnemyAttackFx(ev,t0);
                     Tw.After(t0+.38f,()=>{
                         if(ev.kind=="dodge"){Sfx.Play("hover",1,1.6f);FloatText(hero,"NÉ!",Art.Green,52);Afterimage(heroSprite,new Vector2(90,0),new Color(.55f,1f,.85f,.8f));HeroAct("dodge");}
-                        else if(ev.kind=="block"){Sfx.Play("block");FloatText(hero,"ĐỠ",Art.BlockBlue,50);HeroAct("block");RingFx(SpriteCenter(heroSprite),Art.Hex(0x7FB8FF,.9f),360,.4f);Burst(SpriteCenter(heroSprite)+new Vector2(80,0),Art.Hex(0xBFE0FF),8,220,8,.35f,200);}
+                        else if(ev.kind=="block"){Sfx.Play("block");FloatText(hero,"ĐỠ",Art.BlockBlue,50);HeroAct("block");PixAt("parry",new Vector2(HeroFeet.x+110,FeetY));RingFx(SpriteCenter(heroSprite),Art.Hex(0x7FB8FF,.9f),360,.4f);Burst(SpriteCenter(heroSprite)+new Vector2(80,0),Art.Hex(0xBFE0FF),8,220,8,.35f,200);}
                         else
                         {
-                            Sfx.Play("hurt");var ph=Pup(heroSprite);if(ph!=null)ph.Shake(20,.3f);HitTint(heroSprite,new Color(1f,.35f,.3f),.3f);HeroAct("hurt");
+                            Sfx.Play("hurt");var ph=Pup(heroSprite);if(ph!=null)ph.Shake(20,.3f);HitTint(heroSprite,new Color(1f,.35f,.3f),.3f);HeroAct("hurt");PixAt("hit",new Vector2(HeroFeet.x+40,FeetY),true);
                             if(ev.amount>0){Flash(new Color(.6f,0,0,.22f));FloatText(hero,(ev.kind=="trade"?"ĐỔI ĐÒN −":"−")+ev.amount,ev.kind=="trade"?Art.Hex(0xFFA040):Art.Hex(0xFF6A5A),ev.kind=="trade"?48:60);}
                         }
                     });
                     break;
-                case "status":Tw.After(t0+.45f,()=>FloatText(hero,"−"+ev.amount+" "+ev.text,Art.Green,34));break;
+                case "status":Tw.After(t0+.45f,()=>{FloatText(hero,"−"+ev.amount+" "+ev.text,Art.Green,34);PixAt("poison",new Vector2(HeroFeet.x,FeetY+12),false,0,1.4f);});break;
             }
         }
         void UsePotion5(int i)
@@ -613,7 +607,7 @@ namespace HoaSon.UI
             int total=t.steps.Count(z=>!z.free),at=Mathf.Min(t.index+1,total);
             K.Txt(coachRoot,"HỌC KIẾM"+(st.free?"":" · "+at+"/"+total),px+32,py+18,300,24,15,Art.Hex(0x8A5A2A),TextAnchor.MiddleLeft,Art.Heavy);
             K.Txt(coachRoot,st.title,px+32,py+40,pw-64,40,30,Art.Hex(0xA8322A),TextAnchor.MiddleLeft,Art.Title);
-            var body=K.Txt(coachRoot,st.text,px+32,py+84,pw-64,76,21,Art.Ink,TextAnchor.UpperLeft,Art.Body);
+            var body=K.Txt(coachRoot,st.text,px+32,py+84,pw-64,76,21,Art.TextOnDark,TextAnchor.UpperLeft,Art.Body);
             body.supportRichText=true;body.resizeTextForBestFit=true;body.resizeTextMaxSize=21;body.resizeTextMinSize=15;
             float by=py+ph-50;
             if(st.manual)K.Button(coachRoot,"Tiếp ▶",px+pw-212,by,180,40,Btn.Red,()=>{game.tutorial.Next();Sfx.Play("card");RefreshCombat();},true,19);
@@ -636,7 +630,7 @@ namespace HoaSon.UI
                 "Né, đỡ trọn hoặc trần đòn mà sống: +1 Kiếm Ý, kiếm pháp kế mạnh hơn",
                 "Nội Lực đầy lại mỗi lượt; mỗi lá vàng tốn 1, Điều Tức cộng 2"
             };
-            for(int i=0;i<lessons.Length;i++)K.Txt(screenLayer,"✦  "+lessons[i],500,436+i*56,920,48,22,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+            for(int i=0;i<lessons.Length;i++)K.Txt(screenLayer,"✦  "+lessons[i],500,436+i*56,920,48,22,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);
             K.Txt(screenLayer,"Quên luật thì mở Cài đặt → Hướng dẫn, hoặc rê chuột vào bất kỳ thứ gì trên màn hình.",260,760,1400,36,19,Art.Gold,TextAnchor.MiddleCenter,Art.Light);
             K.Button(screenLayer,"Về Hoa Sơn Kiếm Các",460,830,480,90,Btn.Paper,()=>{game.QuitTutorial();game.screen="menu";Dirty();},true,28);
             K.Button(screenLayer,"HẠ SƠN",980,830,480,90,Btn.Red,()=>{game.New();Dirty();},true,32);

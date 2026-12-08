@@ -47,6 +47,14 @@ namespace HoaSon
         public int heroHp,heroBlock;
         public int[] foeHp,foePost,foeBlock;
     }
+    /// <summary>
+    /// ĐỘNG CƠ TRẬN ĐẤU KHUNG 5 NHỊP (không vẽ gì, chỉ tính toán). Một lượt đánh diễn ra như sau:
+    ///   1. <see cref="Begin"/>/<c>NewTurn</c>: rút 7 lá, chọn độ dài khung (mặc định 5 Nhịp), kẻ địch "báo đòn" lên các Nhịp.
+    ///   2. Người chơi xếp lá lên các Nhịp: <see cref="CanPlace"/> kiểm tra, <see cref="Place"/> đặt, <see cref="RemoveAt"/> gỡ.
+    ///   3. <see cref="Preview"/> cho xem trước kết quả mà không đổi trạng thái thật.
+    ///   4. <see cref="Execute"/> "Xuất Chiêu": chạy lần lượt từng Nhịp, lá bài ra đòn, kẻ địch đánh, tính sát thương/đỡ/né.
+    /// Dữ liệu một trận nằm ở <c>s</c> (Combat); kế hoạch xếp bài ở <c>plan</c>; các đòn kẻ địch báo ở <c>hits</c>.
+    /// </summary>
     public class BeatEngine
     {
         public const int BaseFrame=5,MaxFrame=9,HandSize=7,BaseQi=3;
@@ -62,6 +70,8 @@ namespace HoaSon
         public readonly Run run;
         public readonly Combat s;
         public readonly List<BeatSlot> plan=new List<BeatSlot>();
+        /// <summary>Chỉ các ô kế hoạch có LÁ BÀI (bỏ các ô "bỏ bài"). Trước đây câu lệnh này lặp lại ở 6 nơi.</summary>
+        IEnumerable<BeatSlot> CardSlots(){return plan.Where(p=>p.card!=null);}
         public readonly List<BeatHit> hits=new List<BeatHit>();
         public List<BeatEvent> lastEvents=new List<BeatEvent>();
         public int turn,maxQi=BaseQi,Revision;
@@ -86,6 +96,11 @@ namespace HoaSon
             list.Add(new CardDef{id="kiemtam4",name="Kiếm Tâm Nhất Kích",group="Kiếm",keyword="Tuyệt kích",stance="Áp",rarity="rare",damage=34,breakPower=14,text="4 Nhịp: gây 34, xuyên Đỡ.",description="Dồn trọn kiếm tâm vào một nhát."});
             d.cards=list.ToArray();
         }
+        /// <summary>
+        /// BẢNG CHỈ SỐ của từng lá bài ở khung 5 Nhịp (sát thương dmg, phá thế bp, đỡ blk, số Nhịp chiếm beats, tốn Nội Lực cost...).
+        /// Mỗi dòng <c>case</c> là một lá: đọc như một bảng dữ liệu. Sau bảng, nếu <paramref name="up"/> (đã nâng cấp) thì cộng thêm:
+        /// sát thương +⅓ (tối thiểu +2), đỡ +3, phản +2... Lá không có số nào để tăng thì có quy tắc riêng ở cuối hàm.
+        /// </summary>
         public static BeatCardStat Stat(string id,bool up)
         {
             var t=new BeatCardStat();
@@ -140,6 +155,7 @@ namespace HoaSon
             }
             return t;
         }
+        /// <summary>Chỉ số của một lá cụ thể trong bộ bài: bảng gốc <see cref="Stat(string,bool)"/> cộng hiệu ứng của Ấn Kim (+50% sát thương) và Thời Sa Lậu (bớt 1 Nhịp).</summary>
         public BeatCardStat Stat(Card c)
         {
             var t=Stat(c.id,c.upgraded);
@@ -178,7 +194,7 @@ namespace HoaSon
         // How many more cards (after this one) complete a learned move if this card is appended to the plan tail; -1 = none.
         public int StepsAfter(Card c)
         {
-            var tail=plan.Where(p=>p.card!=null).Select(p=>p.card.id).ToList();tail.Add(c.id);
+            var tail=CardSlots().Select(p=>p.card.id).ToList();tail.Add(c.id);
             int best=-1;
             foreach(var id in KnownMoves())
             {
@@ -207,6 +223,7 @@ namespace HoaSon
         // Bước 1 (04/11): dạng 2 của boss chương 3 hồi 40% (bức tường ch.2 → ch.3), từ chương 4 giữ 60%
         public static float PhaseTwoHeal(Run r){return r!=null&&r.chapter==2?.4f:.6f;}
 
+        /// <summary>Bắt đầu trận: tăng máu kẻ địch theo cấp (thường/tinh anh/thủ lĩnh) và chương, cộng Hộ Thể khởi đầu từ đồ, rồi mở lượt 1.</summary>
         public void Begin()
         {
             foreach(var e in s.enemies)
@@ -230,6 +247,10 @@ namespace HoaSon
         }
         public void Log(string t){s.log.Add(t);if(s.log.Count>120)s.log.RemoveAt(0);}
 
+        /// <summary>
+        /// Mở một lượt mới: xoá kế hoạch cũ, hồi Nội Lực, thu toàn bộ bài về rồi xáo (mỗi lượt xáo lại cả bộ) và rút 7 lá,
+        /// tính độ dài khung (5 Nhịp ± đồ, trong khoảng 3–8), rồi cho kẻ địch báo đòn (<c>RollIntents</c>).
+        /// </summary>
         void NewTurn()
         {
             turn++;Revision++;
@@ -263,6 +284,11 @@ namespace HoaSon
         }
 
         public const float EvadeChance=.4f; // chance a turn that an enemy with an evade move also telegraphs a Né
+        /// <summary>
+        /// Kẻ địch "báo đòn": với mỗi kẻ còn sống, chọn ngẫu nhiên các Nhịp khác nhau để ra đòn (thường 1, tinh anh 2, thủ lĩnh 3,
+        /// thủ lĩnh cuối 4; thường đi một mình đánh 2). Sát thương = sát thương gốc × độ khó × hệ số cấp. Người chơi thấy trước
+        /// các đòn này trên thanh thời gian để xếp bài đỡ/né đúng Nhịp.
+        /// </summary>
         void RollIntents()
         {
             hits.Clear();
@@ -296,18 +322,19 @@ namespace HoaSon
             }
             hits.Sort((a,b)=>a.beat.CompareTo(b.beat));
         }
-        // D1 (03/11): no blow is hidden any more — the final boss shows every hit on the timeline from turn 1.
-        // Kept so the UI calls compile; always false.
-        public bool Hidden(int enemy){return false;}
+        // D1 (03/11): không còn đòn nào bị giấu — thủ lĩnh cuối cũng hiện đủ mọi đòn trên đường thời gian ngay từ lượt 1.
+        // (Hàm Hidden() luôn trả false và các nhánh "đòn ẩn" trong giao diện đã được gỡ ngày 23/11.)
 
         // --------------------------------------------------------------------------- planning
         public int Beats(Card c){return Stat(c).beats;}
+        /// <summary>Các Nhịp start … start+beats−1 có nằm trong khung và còn trống (chưa có lá nào chiếm) không?</summary>
         public bool Free(int start,int beats)
         {
             if(start<1||start+beats-1>Frame)return false;
             for(int b=start;b<start+beats;b++)if(plan.Any(p=>b>=p.start&&b<=p.End))return false;
             return true;
         }
+        /// <summary>Nhịp bắt đầu đầu tiên còn đủ <paramref name="beats"/> Nhịp trống liên tiếp; −1 nếu không còn chỗ.</summary>
         public int FirstFree(int beats)
         {
             for(int b=1;b<=Frame;b++)if(Free(b,beats))return b;
@@ -315,12 +342,17 @@ namespace HoaSon
         }
         public IEnumerable<string> KnownMoves(){foreach(var id in run.learned)yield return id;if(!string.IsNullOrEmpty(run.ultimate)&&!run.learned.Contains(run.ultimate))yield return run.ultimate;}
         public int UsedBeats{get{return plan.Sum(p=>p.beats);}}
-        public int PlannedCost{get{return plan.Where(p=>p.card!=null).Sum(p=>Stat(p.card).cost)+Moves().Sum(m=>m.cost);}}
-        public int PlannedQi{get{return maxQi+plan.Where(p=>p.card!=null).Sum(p=>Stat(p.card).qi);}}
+        public int PlannedCost{get{return CardSlots().Sum(p=>Stat(p.card).cost)+Moves().Sum(m=>m.cost);}}
+        public int PlannedQi{get{return maxQi+CardSlots().Sum(p=>Stat(p.card).qi);}}
         // fix: a kiếm pháp that costs Nội Lực (Triều Dương) could be completed with too little Nội Lực and only fizzle
         // during the frame, with no warning while planning — the timeline now shows this flag
         public bool QiShort{get{return PlannedCost>PlannedQi;}}
 
+        /// <summary>
+        /// Có đặt được lá thứ handIndex trên tay lên Nhịp at không (at = −1: tự tìm chỗ trống đầu tiên)?
+        /// Trả về chuỗi rỗng "" nếu được, ngược lại trả LÝ DO bằng tiếng Việt để giao diện hiện cho người chơi
+        /// ("Không còn đủ 2 Nhịp trống.", "Thiếu Nội Lực."...). Ba điều kiện: lá có thật · đủ Nhịp trống liên tiếp · đủ Nội Lực.
+        /// </summary>
         public string CanPlace(int handIndex,int at=-1)
         {
             if(handIndex<0||handIndex>=s.hand.Count)return "Không có lá này.";
@@ -331,6 +363,7 @@ namespace HoaSon
             if(st.cost>0&&PlannedCost+st.cost>PlannedQi+st.qi)return "Thiếu Nội Lực.";
             return "";
         }
+        /// <summary>Đặt lá thứ handIndex lên Nhịp at (−1 = chỗ trống đầu tiên): nhấc khỏi tay, thêm vào kế hoạch, sắp theo thứ tự Nhịp. Trả về false nếu <see cref="CanPlace"/> không cho.</summary>
         public bool Place(int handIndex,int at=-1)
         {
             if(CanPlace(handIndex,at)!="")return false;
@@ -442,7 +475,7 @@ namespace HoaSon
         public List<MoveNext> NextMoves()
         {
             var list=new List<MoveNext>();
-            var cards=plan.Where(p=>p.card!=null).ToList();
+            var cards=CardSlots().ToList();
             foreach(var id in KnownMoves())
             {
                 var m=data.moves.FirstOrDefault(x=>x.id==id);if(m==null||m.slots.Length>Frame)continue;
@@ -459,7 +492,7 @@ namespace HoaSon
         public List<string> NextSteps()
         {
             var list=new List<string>();
-            var cards=plan.Where(p=>p.card!=null).ToList();
+            var cards=CardSlots().ToList();
             foreach(var id in KnownMoves())
             {
                 var m=data.moves.FirstOrDefault(x=>x.id==id);if(m==null||m.slots.Length>Frame)continue;
@@ -476,18 +509,21 @@ namespace HoaSon
         // --------------------------------------------------------------------------- resolve
         public class Outcome{public int dealt,taken,kills,breaks,yiGain,yiSpent;public List<BeatEvent> events=new List<BeatEvent>();}
 
-        // Pure preview of the current plan (does not touch the real state).
+        /// <summary>
+        /// XEM TRƯỚC kết quả kế hoạch hiện tại mà KHÔNG đổi trận thật: sao chép toàn bộ trạng thái sang một bản nháp
+        /// rồi chạy <c>Run(false)</c> trên bản nháp. Giao diện dùng để hiện "gây X, nhận Y" ngay khi người chơi xếp bài.
+        /// </summary>
         public Outcome Preview()
         {
             var clone=new BeatEngine(data,run,s.Copy());
             clone.turn=turn;clone.maxQi=maxQi;clone.revealed=revealed;clone.eyeUsed=eyeUsed;clone.cancel=(int[])cancel.Clone();
             clone.Frame=Frame;clone.HiddenBeat=HiddenBeat;clone.act=act;clone.tome=tome;clone.unbeat=unbeat;clone.bloodMul=bloodMul;clone.revived=revived;
             foreach(var p in plan)clone.plan.Add(new BeatSlot{kind=p.kind,card=p.card,start=p.start,beats=p.beats});
-            // fix L4 (03/11): a hidden blow stays out of the preview entirely — otherwise "nhận", and also "gây"
-            // (Trống Trận ×2, counters ×2 on a trade), would show where it lands
-            foreach(var h in hits)if(!Hidden(h.enemy))clone.hits.Add(new BeatHit{enemy=h.enemy,beat=h.beat,damage=h.damage,amount=h.amount,kind=h.kind,name=h.name});
+            // sao chép các đòn địch đã định để bản chạy thử (Preview) tính đúng, không đụng vào danh sách thật
+            foreach(var h in hits)clone.hits.Add(new BeatHit{enemy=h.enemy,beat=h.beat,damage=h.damage,amount=h.amount,kind=h.kind,name=h.name});
             return clone.Run(false);
         }
+        /// <summary>XUẤT CHIÊU: chạy kế hoạch thật bằng <c>Run(true)</c> (đổi máu, bài, Nội Lực...), lưu các sự kiện để giao diện diễn hoạt, rồi sang lượt kế nếu trận chưa dứt.</summary>
         public Outcome Execute()
         {
             var o=Run(true);
@@ -503,8 +539,19 @@ namespace HoaSon
         public List<int> act=new List<int>();
         public int C(int n){return ItemsV3.Count(act,n);}
 
+        /// <summary>
+        /// TRÁI TIM CỦA TRẬN ĐẤU: diễn một lượt từ Nhịp 1 tới hết khung. <paramref name="real"/>=false là chạy thử cho
+        /// <see cref="Preview"/> (không ghi nhật ký, không đổi chỉ số lâu dài, không quay xúc xắc). Hàm dài vì ~66 món đồ
+        /// đều có thể chen vào; cấu trúc gồm 7 phần (có tiêu đề "PHẦN n" bên dưới):
+        ///   1. chuẩn bị số liệu của lượt · 2. cộng dồn hiệu ứng đồ · 3. các "dụng cụ" nhỏ (chọn mục tiêu, phá thế, gây sát thương)
+        ///   4. cách một lá / một kiếm pháp ra đòn · 5. VÒNG LẶP TỪNG NHỊP: lá ra đòn rồi địch đánh · 6. hiệu ứng sau vòng lặp ·
+        ///   7. chốt lượt (độc, ghi nhật ký, bỏ bài, mở lượt mới).
+        /// Mỗi Nhịp: nếu có lá kết thúc ở Nhịp đó thì lá ra đòn (<c>fireCard</c>), kiếm pháp hoàn tất thì thưởng thêm (<c>fireMove</c>);
+        /// sau đó mọi đòn của địch rơi vào Nhịp này được xử lý theo thứ tự: bị huỷ → né → đỡ → trúng.
+        /// </summary>
         Outcome Run(bool real)
         {
+            // ===== PHẦN 1. CHUẨN BỊ: kết quả trả về, danh sách đồ đang có hiệu lực, Hộ Thể hiện có, ghi sự kiện cho giao diện =====
             var o=new Outcome();
             act=ItemsV3.Active(data,run);
             int guard=s.block;
@@ -529,6 +576,7 @@ namespace HoaSon
             float nextBoost=1;bool halveNext=false;
             if(plan.Any(p=>p.card!=null&&p.card.id=="tamnhan"))revealed=true;
 
+            // ===== PHẦN 2. CỘNG DỒN HIỆU ỨNG ĐỒ: flatAll = cộng thẳng vào mọi đòn; addMul = cộng vào hệ số nhân; mulX = nhân thêm =====
             // ---- item numbers for this turn
             int empty=ItemsV3.EmptyCells(data,run);
             int atkInDeck=run.deck.Count(c=>Stat(c.id,false).kind=="atk");
@@ -554,6 +602,7 @@ namespace HoaSon
             var log=new List<KeyValuePair<int,float>>(); // for Vô Gian Luân Hồi Châu
             var rng=new System.Random(s.rng^turn*7919);
 
+            // ===== PHẦN 3. DỤNG CỤ: target = chọn địch ít máu nhất · brk = trừ Phá Thế, gục thì Thất Thế · hurt = trừ máu thô · deal = một đòn của người chơi (nhân mọi hiệu ứng đồ) =====
             Func<int> target=()=>{int best=-1;for(int j=0;j<n;j++)if(s.enemies[j].hp>0&&(best<0||s.enemies[j].hp<s.enemies[best].hp))best=j;return best;};
             Action<int,int> brk=null;
             brk=(j,bp)=>{
@@ -610,8 +659,9 @@ namespace HoaSon
                 return dealt;
             };
 
+            // ===== PHẦN 4. RA ĐÒN: fireCard = một lá bài tác dụng · fireMove = một kiếm pháp (chuỗi lá đúng công thức) tác dụng thêm =====
             bool firstCardDone=false,firstOneBeatDone=false,firstMoveDone=false;
-            var cardSlots=plan.Where(p=>p.card!=null).ToList();
+            var cardSlots=CardSlots().ToList();
             var lastSlot=cardSlots.Count>0?cardSlots[cardSlots.Count-1]:null;
             Action<BeatSlot,int,float> fireCard=null;
             fireCard=(slot,beat,scale)=>{
@@ -655,7 +705,7 @@ namespace HoaSon
                     float per=m.damage*MoveK/Math.Max(1,m.hits)*Mathf.Pow(1.8f,C(21))*(m.slots.Length>=3?Mathf.Pow(3,C(62)):1); // Bá Đao Phù
                     int tj=target();
                     if(m.effect=="bloom"&&tj>=0&&s.enemies[tj].hp<s.enemies[tj].maxHp*.5f)per*=1.5f;                      // truy sát
-                    if(m.effect=="diverse")per*=1+.15f*plan.Where(p=>p.card!=null).Select(p=>data.Card(p.card.id).group).Distinct().Count();
+                    if(m.effect=="diverse")per*=1+.15f*CardSlots().Select(p=>data.Card(p.card.id).group).Distinct().Count();
                     if(m.effect=="allflowers")per*=1+.25f*moves.Count;
                     if(s.yi>0){per*=1+YiStep*s.yi;o.yiSpent+=s.yi;Ev(new BeatEvent{beat=beat,kind="movefx",text="Kiếm Ý ×"+(1+YiStep*s.yi).ToString("0.##")});s.yi=0;} // D2: a damaging kiếm pháp spends all Kiếm Ý
                     int nh=Math.Max(1,m.hits);float pc=m.effect=="accurate"?1f:m.pierce;
@@ -680,6 +730,8 @@ namespace HoaSon
                 if(real&&C(41)>0&&m.slots.Length>=3)run.v3tower+=.05f*C(41);
             };
 
+            // ===== PHẦN 5. VÒNG LẶP TỪNG NHỊP (1 → Frame). Mỗi Nhịp: (a) lá bài kết thúc ở Nhịp này ra đòn, (b) kiếm pháp hoàn tất thì thưởng thêm,
+            // (c) các đòn của địch đã báo ở Nhịp này lần lượt rơi xuống. Dừng sớm khi hết địch hoặc người chơi gục. =====
             int endBeat=0; // last beat actually played (the frame stops once every enemy is down)
             for(int beat=1;beat<=Frame;beat++)
             {
@@ -773,6 +825,7 @@ namespace HoaSon
                 foreach(var ev in o.events)if(ev.beat==0)ev.beat=beat;
                 if(s.hp<=0)break;
             }
+            // ===== PHẦN 6. SAU VÒNG LẶP: hiệu ứng cuối lượt của đồ (Vô Gian Luân Hồi Châu), rồi độc / chảy máu gây sát thương =====
             // Vô Gian Luân Hồi Châu: from the 5th blow, the whole turn's blows play again
             bool won=s.enemies.All(e=>e.hp<=0);if(endBeat==0)endBeat=1;
             if(C(54)>0&&hitn>=5&&s.hp>0&&!won)
@@ -794,6 +847,7 @@ namespace HoaSon
                 if(s.hp<=0&&C(48)>0&&!revived){revived=true;s.hp=Mathf.RoundToInt(run.maxHp*.3f);}
             }
             foreach(var ev in o.events)if(ev.beat==0)ev.beat=endBeat;
+            // ===== PHẦN 7. CHỐT LƯỢT: giữ lại Hộ Thể còn dư; nếu là lượt thật thì ghi nhật ký, bỏ các lá đã dùng vào chồng bỏ, mở lượt mới =====
             s.block=Math.Max(0,guard);
             if(real)
             {

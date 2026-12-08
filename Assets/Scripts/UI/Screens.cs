@@ -100,17 +100,28 @@ namespace HoaSon.UI
 
         // ------------------------------------------------------------- REWARD (one group at a time: items, then cards)
         static readonly string[] PotionNames={"Kim Sang Dược","Hồi Khí Đan","Thanh Tâm Hoàn","Giải Độc Đan"};
+        /// <summary>
+        /// Vẽ một "thẻ thông tin món đồ" (dùng ở cửa hàng và màn phần thưởng): nền giấy, vạch màu độ hiếm, biểu tượng trên con dấu,
+        /// tên, dòng phân loại và mô tả (chữ tự co để vừa). <paramref name="bottom"/> là khoảng trống dưới đáy để chừa chỗ cho nút mua;
+        /// <paramref name="dim"/> làm mờ khi món đã bán.
+        /// </summary>
         void ItemTile(Transform parent,ItemDef it,float x,float y,float w,float h,float bottom,bool dim=false)
         {
             K.Panel(parent,"panel_paper",x,y,w,h,dim?new Color(1,1,1,.5f):Color.white);
-            K.Rect(parent,x+10,y+8,w-20,6,Art.RarityColor(it.rarity));
+            K.Rect(parent,x+10,y+8,w-20,6,Art.RarityColor(it.rarity));   // vạch màu trên cùng = độ hiếm
+
             float icon=Mathf.Min(150,Mathf.Min(w-120,h*.26f));
             K.Img(parent,Art.UI("seal_paper"),x+(w-icon-30)/2,y+22,icon+30,icon+30);
-            var ic=K.Img(parent,Art.ItemIcon(it),x+(w-icon)/2,y+37,icon,icon,Art.ItemTint(it));ic.preserveAspect=true;
-            if(dim)ic.color=new Color(ic.color.r,ic.color.g,ic.color.b,.4f);
-            K.Title(parent,it.name,x+12,y+icon+56,w-24,40,28,Art.Ink);
+            var iconImage=K.Img(parent,Art.ItemIcon(it),x+(w-icon)/2,y+37,icon,icon,Art.ItemTint(it));
+            iconImage.preserveAspect=true;
+            if(dim)iconImage.color=new Color(iconImage.color.r,iconImage.color.g,iconImage.color.b,.4f);
+
+            K.Title(parent,it.name,x+12,y+icon+56,w-24,40,28,Art.TextOnDark);
             K.Txt(parent,Art.ItemLine(it),x+12,y+icon+96,w-24,26,16,Art.Hex(0x6A5030),TextAnchor.MiddleCenter,Art.Heavy);
-            var desc=K.Txt(parent,it.description,x+20,y+icon+126,w-40,h-icon-126-bottom,17,Art.Ink,TextAnchor.UpperCenter,Art.Light);desc.resizeTextForBestFit=true;desc.resizeTextMaxSize=17;desc.resizeTextMinSize=12;
+            var description=K.Txt(parent,it.description,x+20,y+icon+126,w-40,h-icon-126-bottom,17,Art.TextOnDark,TextAnchor.UpperCenter,Art.Light);
+            description.resizeTextForBestFit=true;
+            description.resizeTextMaxSize=17;
+            description.resizeTextMinSize=12;
         }
         void BuildReward()
         {
@@ -147,75 +158,168 @@ namespace HoaSon.UI
         }
         static Run Clone(Run r){var c=JsonUtility.FromJson<Run>(JsonUtility.ToJson(r));return c;}
 
-        // ------------------------------------------------------------- SHOP
+        // ------------------------------------------------------------- SHOP (CỬA HÀNG)
+        // Bố cục (toạ độ trong khung 1920×1080, gốc ở góc trên-trái): kệ hàng ở giữa, bảng Dịch vụ bên phải.
+        const float ShelfX=510,ShelfY=262,ShelfWidth=880,ShelfHeight=778,ShelfGap=18;
+        const float ServicesX=1410,ServicesY=262,ServicesHeight=778;
+
+        /// <summary>
+        /// Dựng màn CỬA HÀNG. Ba vùng: thương nhân bên trái (trang trí), KỆ HÀNG ở giữa (<see cref="BuildShopShelf"/>: thẻ và đồ
+        /// chung một lưới) và bảng DỊCH VỤ bên phải (<see cref="BuildShopServices"/>: thuốc, đổi hàng, tẩy thẻ, kiếm pháp, đi tiếp).
+        /// Mọi thao tác mua đều đi qua <c>game.Buy</c> (logic ở Journey), giao diện chỉ hiển thị và gọi lại <c>Dirty()</c> để vẽ lại.
+        /// </summary>
         void BuildShop()
         {
             var r=game.run;
             Header("Thương nhân","Hàng đổi theo mỗi chuyến. Vật mua sẽ tự xếp vào Hành Trang nếu còn chỗ.");
             var merchant=Art.Get("Chars/npc_merchant");
             if(merchant!=null)K.Fit(screenLayer,merchant,40,300,420,700);
-            else{K.Img(screenLayer,Art.UI("seal_dark"),110,420,280,280);K.Img(screenLayer,Art.UI("map_shop"),150,460,200,200);}
+            else
+            {
+                K.Img(screenLayer,Art.UI("seal_dark"),110,420,280,280);
+                K.Img(screenLayer,Art.UI("map_shop"),150,460,200,200);
+            }
             K.Panel(screenLayer,"panel_wood",480,236,1400,830);
-            var cards=r.shopStock.Where(x=>x[0]=='c').ToList();
-            for(int i=0;i<cards.Count;i++)
+            BuildShopShelf(r);
+            BuildShopServices(r);
+            if(game.notice!="")K.Txt(screenLayer,game.notice,40,1010,440,40,18,Art.Bright,TextAnchor.MiddleCenter,Art.Light,1);
+        }
+        /// <summary>
+        /// KỆ HÀNG: xếp mọi món (thẻ "c…" và đồ "i…") vào một lưới. Tối đa 6 món thì 3 cột, nhiều hơn thì 4 cột;
+        /// chiều cao mỗi ô tự co theo số hàng để vừa khung kệ. Ô thẻ và ô đồ được dựng bằng hai hàm riêng.
+        /// </summary>
+        void BuildShopShelf(Run r)
+        {
+            var goods=r.shopStock.Where(x=>x[0]=='c'||x[0]=='i').ToList();
+            int cols=goods.Count<=6?3:4;
+            int rows=Mathf.Max(1,(goods.Count+cols-1)/cols);
+            float slotWidth=ShelfWidth/cols;
+            float tileWidth=slotWidth-12;
+            float tileHeight=Mathf.Min(410f,(ShelfHeight-(rows-1)*ShelfGap)/rows);
+            for(int i=0;i<goods.Count;i++)
             {
-                string key=cards[i],id=key.Substring(1);bool sold=r.shopSold.Contains(key);int price=game.CardPrice(id);
-                float x=520+i*270,y=262;
-                var scv=CardView(screenLayer,new Card(id),x,y,230,322,false,sold);
-                var sc=new Card(id);
-                if(sold){var shit=K.Hit(scv,0,0,230,322);AttachPeek(shit.gameObject,scv,sc);}
-                if(!sold)
-                {
-                    var hit=K.Hit(screenLayer,x,y,230,322);
-                    AttachPeek(hit.gameObject,scv,sc);
-                    hit.gameObject.AddComponent<HoverScale>().amount=1.05f;
-                    K.Click(hit.gameObject,()=>{if(game.Buy(key,price,()=>r.deck.Add(new Card(id)))){Sfx.Play("coin");}Dirty();});
-                }
-                PriceTag(x+65,y+330,price,sold);
+                string key=goods[i];
+                bool sold=r.shopSold.Contains(key);
+                float x=ShelfX+(i%cols)*slotWidth;
+                float y=ShelfY+(i/cols)*(tileHeight+ShelfGap);
+                if(key[0]=='c')BuildShopCard(r,key,x,y,tileWidth,sold);
+                else BuildShopItem(r,key,x,y,tileWidth,tileHeight,sold);
             }
-            var items=r.shopStock.Where(x=>x[0]=='i').ToList();
-            for(int i=0;i<items.Count;i++)
+        }
+        /// <summary>Một ô THẺ trên kệ: hình lá bài (giữ tỉ lệ 230×322), bấm vào để mua, rê chuột xem chi tiết, giá nằm bên dưới.</summary>
+        void BuildShopCard(Run r,string key,float x,float y,float tileWidth,bool sold)
+        {
+            string id=key.Substring(1);   // bỏ tiền tố "c"
+            int price=game.CardPrice(id);
+            float cardW=Mathf.Min(230f,tileWidth-16);
+            float cardH=cardW*322f/230f;
+            float cardX=x+(tileWidth-cardW)/2;
+            var card=new Card(id);
+            var view=CardView(screenLayer,card,cardX,y,cardW,cardH,false,sold);
+            if(sold)
             {
-                string key=items[i],id=key.Substring(1);var it=data.Item(id);bool sold=r.shopSold.Contains(key);int price=game.ItemPrice(id);
-                float slotW=items.Count<=3?296:880f/items.Count,tw=slotW-12;
-                float x=510+i*slotW,y=640;
-                ItemTile(screenLayer,it,x,y,tw,410,70,sold);
-                K.Button(screenLayer,sold?"Đã bán":"Mua · "+price,x+(tw-Mathf.Min(200,tw-20))/2,y+346,Mathf.Min(200,tw-20),52,Btn.Red,()=>{
-                    if(game.Buy(key,price,()=>{var g=new Gear(id);r.gear.Add(g);game.OnGain(g);game.notice=it.name+(Inventory.AutoPlace(data,r,g)?" đã vào Hành Trang.":" nằm trong kho chờ xếp.");}))Sfx.Play("coin");Dirty();
-                },!sold&&r.silver>=price,20);
-            }
-            float sx=1410,sy=640;
-            K.Panel(screenLayer,"panel_paper",sx,sy,450,410);
-            K.Title(screenLayer,"Dịch vụ",sx,sy+12,450,40,30,Art.Ink);
-            bool med=r.shopSold.Contains("med");int mp=game.PotionPackPrice;
-            bool room=Inventory.PotionCount(r)<Inventory.PotionCap(data,r);
-            var b1=K.Button(screenLayer,"Gói thuốc · "+mp,sx+25,sy+60,400,58,Btn.Jade,()=>{if(game.Buy("med",mp,()=>{Inventory.AddPotion(data,r,0);Inventory.AddPotion(data,r,3);}))Sfx.Play("coin");Dirty();},!med&&room&&r.silver>=mp,21,Art.UI("potion_0"));
-            Tip.Attach(b1.gameObject,"Gói thuốc|+1 Kim Sang Dược, +1 Giải Độc Đan (trong giới hạn túi "+Inventory.PotionCount(r)+"/"+Inventory.PotionCap(data,r)+").");
-            if(Journey.BeatMode)
-            {
-                int rr=ItemsV3.RerollPrice(data,r);
-                var b2=K.Button(screenLayer,"Đổi hàng · "+(rr==0?"miễn phí":rr.ToString()),sx+25,sy+126,400,58,Btn.Jade,()=>{if(game.Reroll())Sfx.Play("draw");Dirty();},r.silver>=rr,21);
-                Tip.Attach(b2.gameObject,"Đổi hàng|Thay toàn bộ vật phẩm đang bày. Giá tăng 5 Bạc mỗi lần trong lượt ghé này (Túi Gấm: lần đầu miễn phí · Thương Hội Lệnh: −50%).");
+                var peekArea=K.Hit(view,0,0,cardW,cardH);
+                AttachPeek(peekArea.gameObject,view,card);
             }
             else
             {
-            int cost=game.ExpandPrice;
-            var b2=K.Button(screenLayer,"Mở rộng lưới · "+cost,sx+25,sy+126,400,58,Btn.Jade,()=>{if(game.Pay(cost)){r.expansion++;Sfx.Play("coin");}Dirty();},r.expansion<3&&r.silver>=cost,21,Art.UI("ic_bag"));
-            Tip.Attach(b2.gameObject,"Mở rộng Hành Trang|Lần 1 mở 4 góc khóa, lần 2 thêm hàng, lần 3 thêm cột. Thủ lĩnh cũng tặng một lần mở rộng.");
+                var hit=K.Hit(screenLayer,cardX,y,cardW,cardH);   // vùng bấm vô hình phủ lên lá bài
+                AttachPeek(hit.gameObject,view,card);
+                hit.gameObject.AddComponent<HoverScale>().amount=1.05f;
+                K.Click(hit.gameObject,()=>
+                {
+                    bool bought=game.Buy(key,price,()=>r.deck.Add(new Card(id)));
+                    if(bought)Sfx.Play("coin");
+                    Dirty();
+                });
             }
-            int rp=game.RemovePrice;
-            var b3=K.Button(screenLayer,"Tẩy một thẻ · "+rp,sx+25,sy+192,400,58,Btn.Dark,()=>{returnScreen="shop";OpenOverlay("remove");},r.deck.Count>12&&r.silver>=rp,21);
-            Tip.Attach(b3.gameObject,"Tẩy thẻ|Bỏ 1 thẻ khỏi bộ bài (tối thiểu 12 thẻ).");
-            int mleft=game.ShopMoves().Count(m=>!game.KnowsMove(m)&&!r.shopSold.Contains("m"+m.id));
-            var bm=K.Button(screenLayer,"Kiếm pháp · "+mleft+" chiêu",sx+25,sy+258,400,58,Btn.Gold,()=>{moveMentor=false;OpenOverlay("moves");},mleft>0,21,Art.UI("ic_book"));
-            Tip.Attach(bm.gameObject,"Kiếm pháp|Mua chiêu bằng Bạc. Thiếu Bạc thì đặt cược vòng quay: tỉ lệ thắng theo số Bạc đặt so với giá chiêu.");
-            K.Button(screenLayer,"Tiếp tục tuyến đường",sx+25,sy+334,400,62,Btn.Red,()=>{game.Complete();Dirty();},true,22);
-            if(game.notice!="")K.Txt(screenLayer,game.notice,40,1010,440,40,18,Art.Bright,TextAnchor.MiddleCenter,Art.Light,1);
+            PriceTag(x+(tileWidth-120)/2,y+cardH+8,price,sold);
         }
+        /// <summary>Một ô ĐỒ trên kệ: thẻ thông tin món (<see cref="ItemTile"/>) và nút "Mua · giá" (xám nếu không đủ Bạc hoặc đã bán).</summary>
+        void BuildShopItem(Run r,string key,float x,float y,float tileWidth,float tileHeight,bool sold)
+        {
+            string id=key.Substring(1);   // bỏ tiền tố "i"
+            var item=data.Item(id);
+            int price=game.ItemPrice(id);
+            ItemTile(screenLayer,item,x,y,tileWidth,tileHeight,70,sold);
+            float buttonW=Mathf.Min(200,tileWidth-20);
+            bool canBuy=!sold&&r.silver>=price;
+            K.Button(screenLayer,sold?"Đã bán":"Mua · "+price,x+(tileWidth-buttonW)/2,y+tileHeight-64,buttonW,52,Btn.Red,()=>
+            {
+                bool bought=game.Buy(key,price,()=>
+                {
+                    var gear=new Gear(id);
+                    r.gear.Add(gear);
+                    game.OnGain(gear);
+                    game.notice=item.name+(Inventory.AutoPlace(data,r,gear)?" đã vào Hành Trang.":" nằm trong kho chờ xếp.");
+                });
+                if(bought)Sfx.Play("coin");
+                Dirty();
+            },canBuy,20);
+        }
+        /// <summary>
+        /// Bảng DỊCH VỤ bên phải: gói thuốc · đổi hàng (5 Nhịp) hoặc mở rộng lưới (chế độ cũ) · tẩy một thẻ · kiếm pháp · tiếp tục.
+        /// Mỗi nút bị khoá khi không đủ điều kiện (thiếu Bạc, túi thuốc đầy, bộ bài chỉ còn 12 lá...) và có chú giải khi rê chuột (<c>Tip</c>).
+        /// </summary>
+        void BuildShopServices(Run r)
+        {
+            float x=ServicesX+25,y=ServicesY;
+            K.Panel(screenLayer,"panel_paper",ServicesX,ServicesY,450,ServicesHeight);
+            K.Title(screenLayer,"Dịch vụ",ServicesX,y+12,450,40,30,Art.TextOnDark);
+
+            // 1. Gói thuốc: mua một lần mỗi lần ghé, cần còn chỗ trong túi thuốc.
+            bool potionSold=r.shopSold.Contains("med");
+            int potionPrice=game.PotionPackPrice;
+            bool potionRoom=Inventory.PotionCount(r)<Inventory.PotionCap(data,r);
+            var potionButton=K.Button(screenLayer,"Gói thuốc · "+potionPrice,x,y+90,400,66,Btn.Jade,()=>
+            {
+                bool bought=game.Buy("med",potionPrice,()=>{Inventory.AddPotion(data,r,0);Inventory.AddPotion(data,r,3);});
+                if(bought)Sfx.Play("coin");
+                Dirty();
+            },!potionSold&&potionRoom&&r.silver>=potionPrice,21,Art.UI("potion_0"));
+            Tip.Attach(potionButton.gameObject,"Gói thuốc|+1 Kim Sang Dược, +1 Giải Độc Đan (trong giới hạn túi "+Inventory.PotionCount(r)+"/"+Inventory.PotionCap(data,r)+").");
+
+            // 2. Khung 5 Nhịp: Đổi hàng. Chế độ cũ: Mở rộng lưới Hành Trang.
+            if(Journey.BeatMode)
+            {
+                int rerollPrice=ItemsV3.RerollPrice(data,r);
+                var rerollButton=K.Button(screenLayer,"Đổi hàng · "+(rerollPrice==0?"miễn phí":rerollPrice.ToString()),x,y+225,400,66,Btn.Jade,()=>
+                {
+                    if(game.Reroll())Sfx.Play("draw");
+                    Dirty();
+                },r.silver>=rerollPrice,21);
+                Tip.Attach(rerollButton.gameObject,"Đổi hàng|Thay toàn bộ hàng đang bày (đồ và thẻ). Giá tăng 5 Bạc mỗi lần trong lượt ghé này (Túi Gấm: lần đầu miễn phí · Thương Hội Lệnh: −50%).");
+            }
+            else
+            {
+                int expandPrice=game.ExpandPrice;
+                var expandButton=K.Button(screenLayer,"Mở rộng lưới · "+expandPrice,x,y+225,400,66,Btn.Jade,()=>
+                {
+                    if(game.Pay(expandPrice)){r.expansion++;Sfx.Play("coin");}
+                    Dirty();
+                },r.expansion<3&&r.silver>=expandPrice,21,Art.UI("ic_bag"));
+                Tip.Attach(expandButton.gameObject,"Mở rộng Hành Trang|Lần 1 mở 4 góc khóa, lần 2 thêm hàng, lần 3 thêm cột. Thủ lĩnh cũng tặng một lần mở rộng.");
+            }
+
+            // 3. Tẩy một thẻ: mở bảng chọn thẻ để bỏ, bộ bài giữ tối thiểu 12 lá.
+            int removePrice=game.RemovePrice;
+            var removeButton=K.Button(screenLayer,"Tẩy một thẻ · "+removePrice,x,y+360,400,66,Btn.Dark,()=>{returnScreen="shop";OpenOverlay("remove");},r.deck.Count>12&&r.silver>=removePrice,21);
+            Tip.Attach(removeButton.gameObject,"Tẩy thẻ|Bỏ 1 thẻ khỏi bộ bài (tối thiểu 12 thẻ).");
+
+            // 4. Kiếm pháp: mở bảng bán chiêu (mua bằng Bạc hoặc đặt cược vòng quay); đếm số chiêu còn chưa học/chưa mua.
+            int movesLeft=game.ShopMoves().Count(m=>!game.KnowsMove(m)&&!r.shopSold.Contains("m"+m.id));
+            var movesButton=K.Button(screenLayer,"Kiếm pháp · "+movesLeft+" chiêu",x,y+495,400,66,Btn.Gold,()=>{moveMentor=false;OpenOverlay("moves");},movesLeft>0,21,Art.UI("ic_book"));
+            Tip.Attach(movesButton.gameObject,"Kiếm pháp|Mua chiêu bằng Bạc. Thiếu Bạc thì đặt cược vòng quay: tỉ lệ thắng theo số Bạc đặt so với giá chiêu.");
+
+            // 5. Rời cửa hàng: hoàn thành nút này, về bản đồ.
+            K.Button(screenLayer,"Tiếp tục tuyến đường",x,y+672,400,76,Btn.Red,()=>{game.Complete();Dirty();},true,24);
+        }
+        /// <summary>Nhãn giá: đồng xu và số Bạc. Xám khi đã bán, xanh sáng khi đủ tiền, đỏ nhạt khi thiếu tiền (phản hồi UX: nhìn màu biết mua được không).</summary>
         void PriceTag(float x,float y,int price,bool sold)
         {
             K.Img(screenLayer,Art.UI("ic_coin"),x,y,36,36);
-            K.Txt(screenLayer,sold?"Đã bán":price.ToString(),x+40,y,80,36,24,sold?Art.Muted:(game.run.silver>=price?Art.Bright:Art.Hex(0xFF7060)),TextAnchor.MiddleLeft,Art.Heavy,1.4f);
+            Color color=sold?Art.Muted:(game.run.silver>=price?Art.Bright:Art.Hex(0xFF7060));
+            K.Txt(screenLayer,sold?"Đã bán":price.ToString(),x+40,y,80,36,24,color,TextAnchor.MiddleLeft,Art.Heavy,1.4f);
         }
 
         // ------------------------------------------------------------- REST
@@ -304,7 +408,7 @@ namespace HoaSon.UI
                 var it=data.Item(Journey.BeatMode?ItemsV3.Id(i==6?35:51):i==6?"bloodpill":"eye");
                 var ic=K.Img(ill,Art.ItemIcon(it),380,40,160,160,Art.ItemTint(it));ic.preserveAspect=true;
             }
-            K.Title(screenLayer,EvNames[i],900,220,780,80,54,Art.Ink,TextAnchor.MiddleLeft);
+            K.Title(screenLayer,EvNames[i],900,220,780,80,54,Art.TextOnDark,TextAnchor.MiddleLeft);
             var stTxt=EvStories[i];if(Journey.BeatMode){if(i==1)stTxt=stTxt.Replace("một chiếc đai Hồi Phong","một đôi Hộ Uyển Da");if(i==6)stTxt=stTxt.Replace("một viên kiếm hoàn đỏ thẫm, khắc lời thề máu. Kẻ cầm nó ra đòn nặng hơn","một lá chiến kỳ đỏ thẫm, thêu lời thề máu. Kẻ mang nó càng cận kề cái chết càng ra đòn nặng");}
             var story=K.Txt(screenLayer,stTxt,900,320,770,300,27,Art.Hex(0x3A2E20),TextAnchor.UpperLeft,Art.Light);
             story.resizeTextForBestFit=true;
@@ -360,14 +464,14 @@ namespace HoaSon.UI
                 bool known=game.KnowsMove(m),sold=!mentor&&r.shopSold.Contains("m"+m.id);
                 int price=game.MovePrice(m,mentor);
                 K.Panel(content,m.ultimate?"panel_dark":"panel_paper",x,y,cw,ch,known||sold?new Color(.7f,.68f,.62f):Color.white);
-                Color ink=m.ultimate?Art.Paper:Art.Ink;
+                Color ink=m.ultimate?Art.Cream:Art.TextOnDark;
                 K.Title(content,m.name,x+18,y+12,cw-36,38,28,m.ultimate?Art.Bright:Art.Red,TextAnchor.MiddleLeft);
                 var info=K.Txt(content,(m.ultimate?"TUYỆT HỌC · ":m.group+" · ")+m.slots.Length+" lá · "+MoveText(m),x+18,y+52,cw-36,46,15,m.ultimate?Art.Gold:Art.Hex(0x6A5030),TextAnchor.UpperLeft,Art.Heavy);info.resizeTextForBestFit=true;info.resizeTextMaxSize=15;info.resizeTextMinSize=10;
                 var st=K.Txt(content,SlotNames(m),x+18,y+100,cw-36,26,15,ink,TextAnchor.MiddleLeft,Art.Body);st.resizeTextForBestFit=true;st.resizeTextMaxSize=15;st.resizeTextMinSize=10;
                 int have=m.slots.Count(sl=>sl.Split('|').Any(c=>r.deck.Any(d=>d.id==c)));
                 K.Txt(content,"<color=#"+(have==m.slots.Length?"3E7A5E":"A8322A")+">Bộ bài có "+have+"/"+m.slots.Length+" lá cần</color>",x+18,y+128,cw-36,22,13,ink,TextAnchor.MiddleLeft,Art.Heavy);
                 var tag=K.Img(content,Art.UI("ic_coin"),x+18,y+160,30,30);
-                K.Txt(content,price.ToString(),x+52,y+156,90,38,26,r.silver>=price?(m.ultimate?Art.Bright:Art.Ink):Art.Hex(0xC0392B),TextAnchor.MiddleLeft,Art.Title,m.ultimate?1.6f:0f);
+                K.Txt(content,price.ToString(),x+52,y+156,90,38,26,r.silver>=price?ink:Art.ThemeSonBright,TextAnchor.MiddleLeft,Art.Title,m.ultimate?1.6f:0f);
                 var mm=m;
                 if(known||sold){K.Txt(content,known?"ĐÃ HỌC":"ĐÃ BÁN",x+cw-210,y+168,190,44,22,Art.Jade,TextAnchor.MiddleCenter,Art.Title);continue;}
                 var buy=K.Button(content,"Mua",x+cw-226,y+176,100,48,Btn.Red,()=>{if(game.BuyMove(mm.id,mentor)){Sfx.Play("coin");Banner("Lĩnh hội: "+mm.name,Art.Bright,.7f);}Dirty();},r.silver>=price,20);
@@ -449,7 +553,7 @@ namespace HoaSon.UI
         }
         void OverlayWheel()
         {
-            var r=game.run;MoveDef m=null;try{m=data.Move(wheelMove);}catch{}
+            var r=game.run;MoveDef m=data.moves.FirstOrDefault(x=>x.id==wheelMove);   // không có thì null → đóng hộp thoại (trước: dùng try/catch để thay cho kiểm tra null)
             if(m==null){CloseOverlay();return;}
             int price=game.MovePrice(m,wheelMentor);
             int maxStake=Math.Max(1,Math.Min(r.silver,Mathf.CeilToInt(price*Journey.WheelMax/Journey.WheelEdge)));
@@ -464,12 +568,12 @@ namespace HoaSon.UI
             var pct=K.Txt(overlayLayer,Mathf.RoundToInt(chance*1000)/10f+"%",wx+ws/2-130,wy+ws/2-36,260,72,46,chance>=.5f?Art.Hex(0x7FE08A):Art.Bright,TextAnchor.MiddleCenter,Art.Title,2.4f);
             // info + stake
             float ix=X+620,iw=W-660;
-            K.Title(overlayLayer,m.name,ix,Y+110,iw,46,36,m.ultimate?Art.Hex(0xB07A10):Art.Ink,TextAnchor.MiddleLeft);
+            K.Title(overlayLayer,m.name,ix,Y+110,iw,46,36,Art.TextOnDark,TextAnchor.MiddleLeft);
             K.Txt(overlayLayer,MoveText(m),ix,Y+156,iw,50,16,Art.Hex(0x6A5030),TextAnchor.UpperLeft,Art.Heavy);
-            K.Txt(overlayLayer,"Giá chiêu: <b>"+price+"</b> Bạc   ·   Bạn có: <b>"+r.silver+"</b> Bạc",ix,Y+214,iw,34,21,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+            K.Txt(overlayLayer,"Giá chiêu: <b>"+price+"</b> Bạc   ·   Bạn có: <b>"+r.silver+"</b> Bạc",ix,Y+214,iw,34,21,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);
             K.Txt(overlayLayer,"SỐ BẠC ĐẶT CƯỢC",ix,Y+262,iw,30,18,Art.Red,TextAnchor.MiddleLeft,Art.Heavy,1.2f);
             K.Img(overlayLayer,Art.UI("ic_coin"),ix,Y+300,52,52);
-            K.Txt(overlayLayer,wheelStake.ToString(),ix+60,Y+292,200,68,52,Art.Ink,TextAnchor.MiddleLeft,Art.Title);
+            K.Txt(overlayLayer,wheelStake.ToString(),ix+60,Y+292,200,68,52,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Title);
             string[] lb={"−10","−1","+1","+10"};int[] dv={-10,-1,1,10};
             for(int i=0;i<4;i++){int d=dv[i];K.Button(overlayLayer,lb[i],ix+i*122,Y+372,112,52,Btn.Paper,()=>{if(wheelSpinning)return;wheelStake=Mathf.Clamp(wheelStake+d,1,maxStake);Sfx.Play("card",.5f);BuildOverlay();},!wheelSpinning,22);}
             string[] pl={"25%","50%","75%","Tối đa"};float[] pf={.25f,.5f,.75f,1f};
@@ -512,10 +616,10 @@ namespace HoaSon.UI
             {
                 float yy=Y+150+k*74;
                 K.Rect(overlayLayer,ix,yy+8,40,40,cols[k]);
-                K.Txt(overlayLayer,segs[k].label,ix+56,yy,iw-160,56,24,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
-                K.Txt(overlayLayer,Mathf.RoundToInt(segs[k].p*100)+"%",ix+iw-100,yy,100,56,28,Art.Ink,TextAnchor.MiddleRight,Art.Title);
+                K.Txt(overlayLayer,segs[k].label,ix+56,yy,iw-160,56,24,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);
+                K.Txt(overlayLayer,Mathf.RoundToInt(segs[k].p*100)+"%",ix+iw-100,yy,100,56,28,Art.TextOnDark,TextAnchor.MiddleRight,Art.Title);
             }
-            var res=K.Txt(overlayLayer,evResult,ix,Y+400,iw,120,22,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+            var res=K.Txt(overlayLayer,evResult,ix,Y+400,iw,120,22,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);
             if(evResult=="")
             {
                 K.Button(overlayLayer,"QUAY",ix,Y+560,iw,80,Btn.Red,()=>{

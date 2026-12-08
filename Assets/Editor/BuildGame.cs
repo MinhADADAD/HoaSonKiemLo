@@ -246,6 +246,18 @@ public static class BuildGame
         journey.meta.runs=99;
         journey.New(56182);
         Assert(journey.run.hp==resetHp&&journey.run.expansion==0,"meta grants no permanent health or grid");
+        // Luật bản đồ: hai nút đặc biệt (sự kiện, thầy kiếm, cửa hàng, nghỉ, tinh anh) giống nhau KHÔNG được nối liền nhau trên đường đi.
+        var mapCheck=new Journey(d,Path.GetFullPath("../QA/test-profile-map"));
+        int mapRepeats=0;
+        for(int mapSeed=1;mapSeed<=150;mapSeed++)
+        {
+            mapCheck.New(mapSeed*7919);
+            for(int row=0;row+1<mapCheck.Rows;row++)
+                for(int la=0;la<Journey.Lanes;la++)
+                    for(int lb=0;lb<Journey.Lanes;lb++)
+                        if(mapCheck.Edge(row,la,lb)&&mapCheck.Node(row+1,lb)!="combat"&&mapCheck.Node(row+1,lb)!="boss"&&mapCheck.Node(row,la)==mapCheck.Node(row+1,lb))mapRepeats++;
+        }
+        Assert(mapRepeats==0,"150 maps: no two identical special nodes linked in a row");
         // Transition fixture injects outcomes; separate tactical smoke runs below resolve actual combat.
         for(int chapter=0;chapter<5;chapter++)
         {

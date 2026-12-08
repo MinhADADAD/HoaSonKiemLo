@@ -1,0 +1,1 @@
+aura_enemy_boss5	98	74	16	4	12	1	0	0

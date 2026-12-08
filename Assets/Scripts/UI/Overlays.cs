@@ -89,7 +89,7 @@ namespace HoaSon.UI
                 var m=moves[i];bool known=Known(m);
                 float y=10+i*150;
                 var p=K.Panel(content,m.ultimate?"panel_dark":"panel_paper",0,y,1620,138,known?Color.white:new Color(.8f,.78f,.72f));
-                Color ink=m.ultimate?Art.Paper:Art.Ink;
+                Color ink=m.ultimate?Art.Cream:Art.TextOnDark;
                 K.Title(content,(known?"◆ ":"")+m.name,24,y+14,520,42,32,m.ultimate?Art.Bright:Art.Red,TextAnchor.MiddleLeft);
                 K.Txt(content,Journey.BeatMode?(m.ultimate?"Tuyệt Học · ":m.group+" · ")+m.slots.Length+" lá\n"+MoveText(m):(m.ultimate?"Tuyệt Học · ":m.group+" · ")+m.beats+" Nhịp · "+m.cost+" Nội Lực · "+m.stance+" Thế\n"+MoveText(m),24,y+58,520,64,17,m.ultimate?Art.Gold:Art.Hex(0x6A5030),TextAnchor.UpperLeft,Art.Heavy);
                 // slot chips
@@ -99,7 +99,7 @@ namespace HoaSon.UI
                     string label=string.Join(" / ",ids.Select(id=>data.Card(id).name));
                     float cx=560+k*170;
                     var chip=K.Img(content,Art.UI(d.group=="Bộ"?"btn_jade":d.group=="Thủ"?"btn_dark":d.group=="Khí"?"btn_gold":"btn_red",30),cx,y+16,160,50,d.group=="Thủ"?Art.Indigo*1.6f:Color.white,true,3f);
-                    K.Txt(chip.transform,label,6,2,148,46,16,d.group=="Khí"?Art.Ink:Color.white,TextAnchor.MiddleCenter,Art.Heavy,d.group=="Khí"?0:1.2f);
+                    K.Txt(chip.transform,label,6,2,148,46,16,d.group=="Khí"?Art.TextOnLight:Color.white,TextAnchor.MiddleCenter,Art.Heavy,d.group=="Khí"?0:1.2f);
                     if(k<m.slots.Length-1)K.Txt(content,"›",cx+156,y+16,18,50,28,ink,TextAnchor.MiddleCenter,Art.Title);
                 }
                 if(!Journey.BeatMode)K.Txt(content,m.description,560,y+74,1040,56,17,ink,TextAnchor.UpperLeft,Art.Light);
@@ -129,32 +129,35 @@ namespace HoaSon.UI
             helpPage=Mathf.Clamp(helpPage,0,4);
             var heads=Journey.BeatMode?BeatHeads:HelpHeads;var bodies=Journey.BeatMode?BeatBody:HelpBody;
             K.Title(overlayLayer,(helpPage+1)+" / "+heads[helpPage],300,150,1320,80,52,Art.Red);
-            var body=K.Txt(overlayLayer,bodies[helpPage],320,250,1280,550,Journey.BeatMode?22:25,Art.Ink,TextAnchor.UpperLeft,Art.Light);
+            var body=K.Txt(overlayLayer,bodies[helpPage],320,250,1280,550,Journey.BeatMode?22:25,Art.TextOnDark,TextAnchor.UpperLeft,Art.Light);
             for(int i=0;i<5;i++){int k=i;K.Button(overlayLayer,"Trang "+(i+1),320+i*205,820,190,62,i==helpPage?Btn.Red:Btn.Dark,()=>{helpPage=k;BuildOverlay();},true,22);}
             K.Button(overlayLayer,"Đã hiểu",1380,820,240,62,Btn.Jade,CloseOverlay,true,24);
         }
         // ------------------------------------------------------------- settings (Esc / gear icon / menu)
         void OverlaySettings()
         {
-            float w=920,h=940,x=(1920-w)/2,y=(1080-h)/2;
+            float w=920,h=1044,x=(1920-w)/2,y=(1080-h)/2;   // cao 1044 (trước 992): thêm một hàng thanh trượt "Nhạc nền"
             K.Panel(overlayLayer,"panel_paper",x,y,w,h);
             K.Title(overlayLayer,"Cài đặt",x,y+18,w,64,48,Art.Red);
             float lx=x+70,cx=x+470,cw=380,ry=y+100;
             Action<string> head=t=>{K.Txt(overlayLayer,t,lx,ry,600,30,20,Art.Gold,TextAnchor.MiddleLeft,Art.Heavy,1.2f);K.Rect(overlayLayer,lx,ry+32,w-140,2,new Color(.55f,.42f,.25f,.5f));ry+=42;};
-            Action<string,string> label=(t,tip)=>{var l=K.Txt(overlayLayer,t,lx+10,ry,380,46,22,Art.Ink,TextAnchor.MiddleLeft,Art.Body);if(tip!=null)Tip.Attach(l.gameObject,t+"|"+tip);};
+                Action<string,string> label=(t,tip)=>{var l=K.Txt(overlayLayer,t,lx+10,ry,380,46,22,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);if(tip!=null)Tip.Attach(l.gameObject,t+"|"+tip);};
             Action<string,bool,Action<bool>,string> toggle=(t,on,set,tip)=>{
                 label(t,tip);
                 K.Button(overlayLayer,"Bật",cx,ry+2,cw/2-6,42,on?Btn.Jade:Btn.Paper,()=>{set(true);Sfx.Play("card");BuildOverlay();},true,19);
                 K.Button(overlayLayer,"Tắt",cx+cw/2+6,ry+2,cw/2-6,42,!on?Btn.Dark:Btn.Paper,()=>{set(false);Sfx.Play("card");BuildOverlay();},true,19);
                 ry+=52;};
+            // thanh trượt 10 nấc (−  ▮▮▮▯▯▯▯▯▯▯  +): dùng chung cho "Âm lượng" (tiếng hiệu ứng) và "Nhạc nền"
+            Action<string,int,Action<int>> slider=(t,level,set)=>{
+                label(t,null);
+                K.Button(overlayLayer,"−",cx,ry+2,46,42,Btn.Paper,()=>{set(Mathf.Max(0,level-1));Sfx.Play("card");BuildOverlay();},level>0,24);
+                for(int n=0;n<10;n++)K.Rect(overlayLayer,cx+56+n*25,ry+10,21,26,n<level?Art.Hex(0xA8322A):new Color(.3f,.25f,.2f,.25f));
+                K.Button(overlayLayer,"+",cx+310,ry+2,46,42,Btn.Paper,()=>{set(Mathf.Min(10,level+1));Sfx.Play("card");BuildOverlay();},level<10,24);
+                K.Txt(overlayLayer,level*10+"%",cx+cw-14,ry,60,46,18,Art.TextOnDark,TextAnchor.MiddleRight,Art.Heavy);
+                ry+=52;};
             head("ÂM THANH");
-            label("Âm lượng",null);
-            int vol=Mathf.RoundToInt(Settings.Volume*10);
-            K.Button(overlayLayer,"−",cx,ry+2,46,42,Btn.Paper,()=>{Settings.Volume=Mathf.Max(0,vol-1)/10f;Sfx.Play("card");BuildOverlay();},vol>0,24);
-            for(int i=0;i<10;i++)K.Rect(overlayLayer,cx+56+i*25,ry+10,21,26,i<vol?Art.Hex(0xA8322A):new Color(.3f,.25f,.2f,.25f));
-            K.Button(overlayLayer,"+",cx+310,ry+2,46,42,Btn.Paper,()=>{Settings.Volume=Mathf.Min(10,vol+1)/10f;Sfx.Play("card");BuildOverlay();},vol<10,24);
-            K.Txt(overlayLayer,vol*10+"%",cx+cw-14,ry,60,46,18,Art.Ink,TextAnchor.MiddleRight,Art.Heavy);
-            ry+=52;
+            slider("Âm lượng",Mathf.RoundToInt(Settings.Volume*10),n=>Settings.Volume=n/10f);
+            slider("Nhạc nền",Mathf.RoundToInt(Settings.MusicVolume*10),n=>Settings.MusicVolume=n/10f);
             toggle("Âm thanh",!Settings.Mute,v=>Settings.Mute=!v,null);
             head("HIỂN THỊ");
             toggle("Toàn màn hình",Settings.Fullscreen,v=>Settings.Fullscreen=v,"Chơi toàn màn hình hoặc trong cửa sổ.");
@@ -193,7 +196,7 @@ namespace HoaSon.UI
                 :game.screen=="combat"?"Trận đang đánh sẽ không được lưu. Lần sau bấm \"Tiếp tục\" sẽ quay về ngay trước trận này."
                 :game.screen=="menu"?"Hẹn gặp lại."
                 :"Tiến trình quay về lần lưu gần nhất trên bản đồ.";
-            K.Txt(overlayLayer,msg,x+60,y+120,w-120,110,24,Art.Ink,TextAnchor.MiddleCenter,Art.Body);
+            K.Txt(overlayLayer,msg,x+60,y+120,w-120,110,24,Art.TextOnDark,TextAnchor.MiddleCenter,Art.Body);
             K.Button(overlayLayer,quit?"Thoát":"Về màn hình chính",x+60,y+h-100,(w-140)/2,64,Btn.Red,()=>{if(quit)QuitGame();else GoMainMenu();},true,22);
             K.Button(overlayLayer,"Ở lại",x+80+(w-140)/2,y+h-100,(w-140)/2,64,Btn.Paper,()=>OpenOverlay("settings"),true,22);
         }
@@ -331,6 +334,11 @@ namespace HoaSon.UI
             game.screen="reward";Dirty();yield return null;yield return null;yield return shot("10-reward");
             game.rewardGroups.RemoveAt(0);game.rewards=game.rewardGroups[0];Dirty();yield return null;yield return null;yield return shot("10b-reward-cards");
             game.run.silver=160;game.notice="";game.Stock();game.screen="shop";Dirty();yield return null;yield return null;yield return shot("11-shop");
+            {   // kệ 7 ô (Rương Mở Rộng +1 ô hàng): lưới chuyển sang 4 cột, kiểm tra không tràn chữ
+                var wide=new Gear(ItemsV3.Id(31));game.run.gear.Add(wide);Inventory.AutoPlace(data,game.run,wide);
+                game.Stock();Dirty();yield return null;yield return null;yield return shot("11c-shop-7");
+                game.run.gear.Remove(wide);game.Stock();Dirty();yield return null;yield return null;
+            }
             game.screen="rest";Dirty();yield return null;yield return null;yield return shot("12-rest");
             game.screen="mentor";game.run.silver=120;Dirty();yield return null;yield return null;yield return shot("13-mentor");
             game.screen="event";game.eventIndex=6;Dirty();yield return null;yield return null;yield return shot("14-event");
@@ -377,7 +385,8 @@ namespace HoaSon.UI
                     var gb=game.beat;var fh=gb.hits.FirstOrDefault(h=>h.Harms);
                     for(int k=0;k<gb.s.hand.Count;k++){if(gb.CanPlace(k)=="")gb.Place(k);if(gb.plan.Count>=3)break;}
                     RefreshCombat();yield return null;yield return null;yield return shot("en-22-fight-"+grp[0]);
-                    Execute5();yield return new WaitForSeconds(.4f);while(animating||screenLocked)yield return null;yield return null;
+                    Execute5();yield return new WaitForSeconds(.42f);yield return shot("px-fx-"+grp[0]+"-a");yield return new WaitForSeconds(.25f);yield return shot("px-fx-"+grp[0]+"-b"); // bản pixel: chụp giữa lúc ra đòn để xem hiệu ứng
+                    while(animating||screenLocked)yield return null;yield return null;
                 }
                 game.run.chapter=0;
             }

@@ -24,9 +24,20 @@ namespace HoaSon.UI
             float y=RowY(row);
             return new Vector2(x,y);
         }
+        /// <summary>Tên ảnh biểu tượng của từng loại nút trên bản đồ; loại lạ mặc định là biểu tượng giao chiến.</summary>
         static string NodeIcon(string kind)
         {
-            switch(kind){case "elite":return "map_elite";case "boss":return "map_boss";case "shop":return "map_shop";case "rest":return "map_rest";case "mentor":return "map_mentor";case "event":return "map_event";case "treasure":return "map_treasure";default:return "map_combat";}
+            switch(kind)
+            {
+                case "elite":    return "map_elite";
+                case "boss":     return "map_boss";
+                case "shop":     return "map_shop";
+                case "rest":     return "map_rest";
+                case "mentor":   return "map_mentor";
+                case "event":    return "map_event";
+                case "treasure": return "map_treasure";
+                default:         return "map_combat";
+            }
         }
         Image NodeImage(Transform parent,string kind,float x,float y,float s)
         {
@@ -64,7 +75,7 @@ namespace HoaSon.UI
                 case "combat":return "Giao chiến|"+(game.run.combats<3?"Nhóm địch dễ (trận "+(game.run.combats+1)+"/3 đầu chương).":"Nhóm địch khó, thường đi đôi.")+" Thắng: Bạc và chọn 1 trong 3 thẻ.";
                 case "elite":return "Tinh anh · "+EliteName()+"|Địch mạnh, đọc nhóm chiêu bạn lặp lại. Thắng: 15 Bạc, chọn 1 trong 3 vật (ít nhất 1 Hiếm) và 1 thẻ.";
                 case "boss":return "Thủ lĩnh chương|"+NodeName("boss")+". Thắng: 1 vật Truyền thuyết, +5 Sinh lực tối đa, mở rộng Hành Trang, 30 Bạc.";
-                case "shop":return "Thương nhân|Hàng đổi theo từng chuyến: thẻ, 3 vật phẩm, thuốc, mở rộng lưới, tẩy thẻ.";
+                case "shop":return "Thương nhân|Hàng đổi theo từng chuyến: vật phẩm (thỉnh thoảng có thẻ), thuốc, mở rộng lưới, tẩy thẻ.";
                 case "rest":return "Trạm nghỉ|Hồi "+game.RestHeal+" Sinh lực, luyện một thẻ, hoặc trừ bỏ vật nguyền rủa.";
                 case "mentor":return "Người hướng dẫn|Bán mọi kiếm pháp và Tuyệt Học (rẻ hơn 15%). Thiếu Bạc thì đặt cược vòng quay.";
                 case "treasure":return "Bảo rương|Chọn 1 trong 3 vật phẩm, ít nhất 1 Hiếm. Không phải giao chiến.";
@@ -76,32 +87,43 @@ namespace HoaSon.UI
         const float MapVX=470,MapVY=150,MapVW=980,MapVH=905,MapStep=150,MapPadTop=150,MapPadBot=120,MapBossExtra=70;
         float mapScrollY=-1;int mapScrollChapter=-1;
         float MapContentH{get{return MapPadTop+MapBossExtra+(game.Rows-1)*MapStep+MapPadBot;}}
-        // content-local position of a node (y grows downward; floor 1 at the bottom, boss at the top)
+        /// <summary>
+        /// Vị trí (trong cuộn giấy, trục y hướng xuống) của nút ở tầng row, làn lane. Tầng 1 nằm dưới cùng, thủ lĩnh trên cùng và cách xa hơn một chút.
+        /// Mỗi làn cách nhau 200 điểm quanh giữa cuộn, cộng một độ lệch nhỏ theo hàm sin để bản đồ trông tự nhiên thay vì thẳng hàng;
+        /// tầng "gộp" (cả 4 ô cùng loại) chỉ có một nút ở chính giữa.
+        /// </summary>
         Vector2 MapPos(int row,int lane)
         {
-            float H=MapContentH;int last=game.Rows-1;
-            float y=H-MapPadBot-row*MapStep-(row==last?MapBossExtra:0);
+            float contentHeight=MapContentH;
+            int last=game.Rows-1;
+            float y=contentHeight-MapPadBot-row*MapStep-(row==last?MapBossExtra:0);
             float x=MapVW/2+(lane-1.5f)*200+Mathf.Sin(row*1.37f+lane*2.1f)*16;
             if(game.MergedRow(row))x=MapVW/2;
             return new Vector2(x,y);
         }
-        // nodes still reachable from where the hero stands
+        /// <summary>
+        /// Tập các ô còn ĐI TỚI ĐƯỢC từ chỗ người chơi đang đứng (mỗi ô mã hoá thành số tầng×4+làn). Thuật toán lan dần theo tầng:
+        /// bắt đầu từ các ô có thể bước vào ngay, rồi ở mỗi tầng kế giữ lại những ô có đường nối từ ít nhất một ô của "mặt trận" hiện tại.
+        /// Giao diện dùng tập này để làm sáng đường còn đi được và làm mờ đường đã mất.
+        /// </summary>
         HashSet<int> Reachable()
         {
-            var r=game.run;var set=new HashSet<int>();int L=Journey.Lanes;
-            var front=new List<int>();
-            for(int l=0;l<L;l++)if(game.CanEnter(r.row,l))front.Add(l);
+            var r=game.run;
+            var set=new HashSet<int>();
+            int lanes=Journey.Lanes;
+            var front=new List<int>();   // các làn đang đi tới được ở tầng đang xét
+            for(int l=0;l<lanes;l++)if(game.CanEnter(r.row,l))front.Add(l);
             for(int row=r.row;row<game.Rows;row++)
             {
-                foreach(var l in front)set.Add(row*L+l);
+                foreach(var l in front)set.Add(row*lanes+l);
                 if(row+1>=game.Rows)break;
-                var nx=new List<int>();
-                for(int b=0;b<L;b++)
+                var next=new List<int>();
+                for(int b=0;b<lanes;b++)
                 {
-                    if(game.MergedRow(row+1)&&b!=1)continue;
-                    if(front.Any(a=>game.MergedRow(row)||game.MergedRow(row+1)||game.Edge(row,a,b)))nx.Add(b);
+                    if(game.MergedRow(row+1)&&b!=1)continue;   // tầng gộp chỉ có nút ở làn giữa
+                    if(front.Any(a=>game.MergedRow(row)||game.MergedRow(row+1)||game.Edge(row,a,b)))next.Add(b);
                 }
-                front=nx;
+                front=next;
             }
             return set;
         }
@@ -109,15 +131,35 @@ namespace HoaSon.UI
             {"combat",new Color(.62f,.24f,.2f)},{"elite",new Color(.75f,.15f,.12f)},{"boss",new Color(.55f,.05f,.08f)},{"event",new Color(.25f,.42f,.6f)},
             {"treasure",new Color(.78f,.58f,.18f)},{"shop",new Color(.6f,.45f,.25f)},{"rest",new Color(.85f,.45f,.15f)},{"mentor",new Color(.2f,.45f,.62f)}};
 
+        /// <summary>
+        /// Dựng màn BẢN ĐỒ HÀNH TRÌNH. Gồm 4 vùng: dải tiêu đề chương (<see cref="BuildMapHeader"/>), cuộn giấy dọc ở giữa chứa các nút
+        /// và đường nối (<see cref="BuildMapScroll"/>), bảng nhân vật + lựa chọn chặng kế bên phải (<see cref="BuildMapHeroPanel"/>),
+        /// bảng chú giải bên trái (<see cref="BuildMapLegend"/>). <c>reach</c> là tập các ô còn đi tới được từ chỗ người chơi đang đứng.
+        /// </summary>
         void BuildMap()
         {
             var r=game.run;int rows=game.Rows,lanes=Journey.Lanes;
             var reach=Reachable();
+            BuildMapHeader(r,rows);
+            BuildMapScroll(r,rows,lanes,reach);
+            BuildMapHeroPanel(r,lanes);
+            BuildMapLegend(rows,lanes,reach);
+        }
+        /// <summary>Dải tiêu đề cố định phía trên: tên chương, lời dẫn truyện và tầng hiện tại.</summary>
+        void BuildMapHeader(Run r,int rows)
+        {
             // ---- header ribbon (fixed)
             K.Panel(screenLayer,"panel_dark",MapVX-10,92,MapVW+20,62,new Color(1,1,1,.92f));
             K.Title(screenLayer,data.chapters[r.chapter].name,MapVX+20,92,420,62,34,Art.Gold,TextAnchor.MiddleLeft);
             K.Txt(screenLayer,data.chapters[r.chapter].story,MapVX+330,92,MapVW-460,62,16,Art.Paper,TextAnchor.MiddleLeft,Art.Light);
             K.Txt(screenLayer,"Tầng "+Mathf.Min(rows,r.row+1)+"/"+rows+"\n<size=13>cuộn chuột ▲▼</size>",MapVX+MapVW-130,94,130,58,18,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy);
+        }
+        /// <summary>
+        /// Cuộn giấy dọc chứa bản đồ (tầng 1 ở dưới cùng, thủ lĩnh ở trên cùng). Vẽ lần lượt: nền + dải tầng, đường nối, các nút,
+        /// dấu chân nhân vật; cuối cùng cuộn mượt tới tầng hiện tại và nhớ vị trí người chơi đã cuộn.
+        /// </summary>
+        void BuildMapScroll(Run r,int rows,int lanes,HashSet<int> reach)
+        {
             // ---- scrolling body
             float H=MapContentH;
             var content=Scroll(screenLayer,MapVX,MapVY,MapVW,MapVH,H);
@@ -133,6 +175,28 @@ namespace HoaSon.UI
             }
             var paths=K.Node(content,"paths",0,0,MapVW,H);
             var nodes=K.Node(content,"nodes",0,0,MapVW,H);
+            DrawMapPaths(paths,r,rows,lanes,reach);
+            Vector2 heroAt=DrawMapNodes(nodes,r,rows,lanes,reach,H);
+            // the hero's marker: where you stand now (below floor 1 at the start)
+            var mk=K.Node(nodes,"hero",heroAt.x+34,heroAt.y-96,64,80);
+            K.Img(mk,Dot(),2,48,60,30,new Color(0,0,0,.35f));
+            K.Fit(mk,Art.Get("Chars/char_hero"),0,0,64,80);
+            mk.gameObject.AddComponent<Bob>().amp=3;
+            // scroll so the current floor sits in the lower-middle of the view; glide there from the last position
+            float want=Mathf.Clamp(MapPos(Mathf.Min(r.row,rows-1),1).y-MapVH*.62f,0,Mathf.Max(0,H-MapVH));
+            float from=mapScrollChapter==r.chapter&&mapScrollY>=0?mapScrollY:Mathf.Max(0,H-MapVH);
+            content.anchoredPosition=new Vector2(0,from);
+            Tw.Run(.6f,k=>{if(content)content.anchoredPosition=new Vector2(0,Mathf.Lerp(from,want,Tw.InOut(k)));},null,.15f);
+            mapScrollY=want;mapScrollChapter=r.chapter;
+            Tw.After(.8f,()=>{if(content)content.gameObject.AddComponent<ScrollMem>().on=y=>mapScrollY=y;}); // remember where the player scrolled
+
+        }
+        /// <summary>
+        /// Vẽ các đường nối chấm chấm giữa hai tầng liên tiếp. Màu và độ đậm cho biết trạng thái: đỏ = đã đi qua, cam = từ chỗ đang đứng,
+        /// nâu đậm = còn đi tới được, nhạt = không còn đường tới.
+        /// </summary>
+        void DrawMapPaths(Transform paths,Run r,int rows,int lanes,HashSet<int> reach)
+        {
             for(int row=0;row<rows-1;row++)
                 for(int a=0;a<lanes;a++)for(int b=0;b<lanes;b++)
                 {
@@ -146,7 +210,13 @@ namespace HoaSon.UI
                     Color c=walked?Art.Red:fromHere?Art.Hex(0xC07A2A):ahead?Art.Hex(0x7A6440):new Color(.45f,.38f,.28f,.25f);
                     DotLine(paths,MapPos(row,a),MapPos(row+1,b),c,walked?5:fromHere?5:ahead?3.5f:2.5f,walked?13:15);
                 }
-            // nodes
+        }
+        /// <summary>
+        /// Vẽ các nút (huy hiệu tròn) của mọi tầng. Nút có thể bấm (<c>active</c>) có vòng sáng, nhún nhẹ, phóng to khi rê chuột và
+        /// phát tiếng lật trang khi bấm; nút đã đi có dấu ✓, nút ngoài đường đi thì mờ. Trả về vị trí cuối cùng đã đi (để đặt dấu chân nhân vật).
+        /// </summary>
+        Vector2 DrawMapNodes(Transform nodes,Run r,int rows,int lanes,HashSet<int> reach,float H)
+        {
             Vector2 heroAt=new Vector2(MapVW/2,H-MapPadBot+70);
             for(int row=0;row<rows;row++)
                 for(int lane=0;lane<lanes;lane++)
@@ -189,19 +259,11 @@ namespace HoaSon.UI
                     }
                     Tip.Attach(node.gameObject,NodeTip(kind)+"\nTầng "+(row+1)+"/"+rows+(active?"\n<color=#3E7A5E>Bấm để đi.</color>":visited?"\nĐã đi qua.":ahead?"\nNằm trên đường đi được.":"\n<color=#A8322A>Không còn đường tới.</color>"));
                 }
-            // the hero's marker: where you stand now (below floor 1 at the start)
-            var mk=K.Node(nodes,"hero",heroAt.x+34,heroAt.y-96,64,80);
-            K.Img(mk,Dot(),2,48,60,30,new Color(0,0,0,.35f));
-            K.Fit(mk,Art.Get("Chars/char_hero"),0,0,64,80);
-            mk.gameObject.AddComponent<Bob>().amp=3;
-            // scroll so the current floor sits in the lower-middle of the view; glide there from the last position
-            float want=Mathf.Clamp(MapPos(Mathf.Min(r.row,rows-1),1).y-MapVH*.62f,0,Mathf.Max(0,H-MapVH));
-            float from=mapScrollChapter==r.chapter&&mapScrollY>=0?mapScrollY:Mathf.Max(0,H-MapVH);
-            content.anchoredPosition=new Vector2(0,from);
-            Tw.Run(.6f,k=>{if(content)content.anchoredPosition=new Vector2(0,Mathf.Lerp(from,want,Tw.InOut(k)));},null,.15f);
-            mapScrollY=want;mapScrollChapter=r.chapter;
-            Tw.After(.8f,()=>{if(content)content.gameObject.AddComponent<ScrollMem>().on=y=>mapScrollY=y;}); // remember where the player scrolled
-
+            return heroAt;
+        }
+        /// <summary>Bảng bên phải: chân dung và Sinh lực nhân vật, rồi danh sách các chặng có thể chọn ở tầng kế (mỗi chặng là một nút bấm).</summary>
+        void BuildMapHeroPanel(Run r,int lanes)
+        {
             // ---- right panel: hero + the choices in front of you
             float px=1470,py=150;
             K.Panel(screenLayer,"panel_dark",px,py,410,260);
@@ -221,17 +283,21 @@ namespace HoaSon.UI
                 NodeImage(bt.transform,kind,8,6,48);
                 Tip.Attach(bt.gameObject,NodeTip(kind));
             }
+        }
+        /// <summary>Bảng chú giải bên trái: biểu tượng từng loại nút kèm số nút loại đó còn trên đường đi được, và ô thông báo.</summary>
+        void BuildMapLegend(int rows,int lanes,HashSet<int> reach)
+        {
             // ---- left: compact legend + notice
             float lx=50,ly=150;
             K.Panel(screenLayer,"panel_paper",lx,ly,390,500);
-            K.Title(screenLayer,"Chú giải",lx,ly+12,390,40,28,Art.Ink);
+            K.Title(screenLayer,"Chú giải",lx,ly+12,390,40,28,Art.TextOnDark);
             string[] kinds={"combat","elite","event","treasure","shop","rest","mentor","boss"};
             for(int i=0;i<kinds.Length;i++)
             {
                 int left=Enumerable.Range(0,rows*lanes).Count(ix=>reach.Contains(ix)&&game.Node(ix/lanes,ix%lanes)==kinds[i]&&!(game.MergedRow(ix/lanes)&&ix%lanes!=1));
                 var ic=NodeImage(screenLayer,kinds[i],lx+24,ly+56+i*50,44);
                 Tip.Attach(ic.gameObject,NodeTip(kinds[i]));
-                K.Txt(screenLayer,kinds[i]=="boss"?"Thủ lĩnh":NodeName(kinds[i]),lx+82,ly+56+i*50,220,44,19,Art.Ink,TextAnchor.MiddleLeft,Art.Body);
+                K.Txt(screenLayer,kinds[i]=="boss"?"Thủ lĩnh":NodeName(kinds[i]),lx+82,ly+56+i*50,220,44,19,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Body);
                 K.Txt(screenLayer,left>0?"×"+left:"—",lx+300,ly+56+i*50,70,44,18,left>0?Art.Red:Art.Hex(0x9A8A6A),TextAnchor.MiddleRight,Art.Heavy);
             }
             K.Txt(screenLayer,"×N = còn trên đường đi được",lx+24,ly+492-30,350,24,13,Art.Hex(0x7A6A4A),TextAnchor.MiddleLeft,Art.Light);

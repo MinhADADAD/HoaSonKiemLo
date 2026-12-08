@@ -7,7 +7,14 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 namespace HoaSon.UI
 {
-    // Root of the hand-painted uGUI front end. Game rules stay in Journey / CombatEngine.
+    /// <summary>
+    /// GỐC CỦA TOÀN BỘ GIAO DIỆN (uGUI vẽ bằng code, không có prefab). Luật chơi nằm ở <c>Journey</c>/<c>BeatEngine</c>; lớp này chỉ
+    /// HIỂN THỊ trạng thái <c>game.screen</c> và chuyển thao tác chuột/phím thành lời gọi vào luật chơi.
+    /// Cách hoạt động: mỗi khi trạng thái đổi, đánh dấu "bẩn" bằng <see cref="Dirty"/>; vòng <see cref="Update"/> thấy cờ bẩn thì
+    /// XOÁ màn cũ và DỰNG LẠI màn hiện tại từ đầu (<see cref="Rebuild"/>) — đơn giản, ít lỗi hơn việc sửa từng phần tử.
+    /// Lớp được chia thành nhiều file (partial): GameUI (khung), Screens (menu/cửa hàng/nghỉ...), MapScreen, BeatScreen, CombatScreen,
+    /// InventoryScreen, Overlays (bảng phủ).
+    /// </summary>
     public partial class GameUI:MonoBehaviour
     {
         public Journey game;
@@ -24,50 +31,81 @@ namespace HoaSon.UI
         {
             if(FindObjectOfType<GameUI>()==null)new GameObject("Hoa Sơn Kiếm Lộ").AddComponent<GameUI>();
         }
+        /// <summary>Khởi động game: nạp dữ liệu, tạo camera nếu thiếu, tạo bộ nhớ lượt chơi (Journey), bật âm thanh và dựng khung giao diện. Chế độ QA (-qaCapture) tự chụp ảnh các màn rồi thoát.</summary>
         void Awake()
         {
             Application.targetFrameRate=60;
             if(Camera.main==null)
             {
                 var cam=new GameObject("Main Camera").AddComponent<Camera>();
-                cam.tag="MainCamera";cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Art.Ink;
+                cam.tag="MainCamera";
+                cam.clearFlags=CameraClearFlags.SolidColor;
+                cam.backgroundColor=Art.Ink;
                 cam.gameObject.AddComponent<AudioListener>();
             }
             data=GameData.Load();
             qa=Environment.GetCommandLineArgs().Contains("-qaCapture");
             game=new Journey(data,qa?System.IO.Path.Combine(Application.temporaryCachePath,"StsQA"):null);
             Sfx.Init(gameObject);
+            if(!qa)Music.Init(gameObject);   // chế độ QA tự chụp ảnh thì để im lặng
             BuildCanvas();
             if(qa)StartCoroutine(Capture());
         }
 
+        /// <summary>
+        /// Dựng khung Canvas một lần: bộ nhận sự kiện chuột, Canvas tự co giãn theo cỡ cửa sổ (chuẩn 1920×1080), nền toàn màn hình
+        /// và 6 LỚP xếp chồng từ dưới lên: nền · màn chính · thanh trên · bảng phủ · hiệu ứng · chú giải. Màn nào cũng chỉ vẽ vào lớp của mình.
+        /// </summary>
         void BuildCanvas()
         {
             if(FindObjectOfType<EventSystem>()==null)
             {
-                var es=new GameObject("EventSystem");es.AddComponent<EventSystem>();es.AddComponent<StandaloneInputModule>();
+                var es=new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<StandaloneInputModule>();
             }
-            var cgo=new GameObject("Canvas",typeof(RectTransform));
-            var canvas=cgo.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=10;
-            var scaler=cgo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);
+            var canvasObject=new GameObject("Canvas",typeof(RectTransform));
+            var canvas=canvasObject.AddComponent<Canvas>();
+            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder=10;
+            var scaler=canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1920,1080);
             scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Shrink;
-            cgo.AddComponent<GraphicRaycaster>();
-            var croot=(RectTransform)cgo.transform;
-            // Full-bleed background fills any aspect ratio; the stage stays 1920x1080.
-            var bgFull=K.Fill(K.Node(croot,"bg-full"));
-            bgImage=bgFull.gameObject.AddComponent<Image>();bgFull.gameObject.AddComponent<BgDrift>();bgImage.preserveAspect=false;bgImage.raycastTarget=false;bgImage.color=Art.Ink;
-            stage=K.Node(croot,"stage");
-            stage.anchorMin=stage.anchorMax=new Vector2(.5f,.5f);stage.pivot=new Vector2(.5f,.5f);stage.sizeDelta=new Vector2(1920,1080);stage.anchoredPosition=Vector2.zero;
+            canvasObject.AddComponent<GraphicRaycaster>();
+            var canvasRoot=(RectTransform)canvasObject.transform;
+
+            // Nền phủ kín mọi tỉ lệ màn hình; "sân khấu" (stage) luôn 1920×1080 và nằm giữa.
+            var backgroundFill=K.Fill(K.Node(canvasRoot,"bg-full"));
+            bgImage=backgroundFill.gameObject.AddComponent<Image>();
+            backgroundFill.gameObject.AddComponent<BgDrift>();
+            bgImage.preserveAspect=false;
+            bgImage.raycastTarget=false;
+            bgImage.color=Art.Ink;
+            stage=K.Node(canvasRoot,"stage");
+            stage.anchorMin=stage.anchorMax=new Vector2(.5f,.5f);
+            stage.pivot=new Vector2(.5f,.5f);
+            stage.sizeDelta=new Vector2(1920,1080);
+            stage.anchoredPosition=Vector2.zero;
+
             bgLayer=Layer("bg");
             bgShade=K.Rect(bgLayer,0,0,1920,1080,new Color(0,0,0,0));
-            screenLayer=Layer("screen");topLayer=Layer("top");overlayLayer=Layer("overlay");fxLayer=Layer("fx");tipLayer=Layer("tip");
+            screenLayer=Layer("screen");
+            topLayer=Layer("top");
+            overlayLayer=Layer("overlay");
+            fxLayer=Layer("fx");
+            tipLayer=Layer("tip");
             Tip.Init(tipLayer);
         }
         RectTransform Layer(string name){var rt=K.Node(stage,name,0,0,1920,1080);return rt;}
 
+        /// <summary>Báo "màn hình đã cũ, cần dựng lại". Gọi sau mọi thao tác làm đổi trạng thái (mua đồ, chọn thưởng...). Dựng lại diễn ra ở khung hình kế tiếp.</summary>
         public void Dirty(){dirty=true;}
 
+        /// <summary>
+        /// Chạy mỗi khung hình (60 lần/giây): (1) màn trong trạng thái game đổi thì tự đánh dấu bẩn, (2) bẩn thì dựng lại màn,
+        /// (3) chỉnh tốc độ hoạt ảnh (chỉ trong trận mới theo Cài đặt), (4) đọc phím tắt, (5) cập nhật hoạt ảnh trận đấu đang chạy.
+        /// </summary>
         void Update()
         {
             if(game.screen!=shown&&!screenLocked)dirty=true;
@@ -77,41 +115,50 @@ namespace HoaSon.UI
             if(game.screen=="combat"&&shown=="combat")CombatTick();
         }
 
+        /// <summary>
+        /// DỰNG LẠI MÀN HIỆN TẠI: ẩn chú giải, xoá sạch lớp màn và lớp thanh trên, đặt nền theo chương, rồi gọi hàm Build… ứng với
+        /// <c>game.screen</c> ("map" → BuildMap, "shop" → BuildShop...). Hầu hết màn có thêm thanh trên (<see cref="BuildTop"/>).
+        /// Nếu đang mở bảng phủ (bộ bài, cài đặt...) thì vẽ chồng lên cuối cùng.
+        /// </summary>
         void Rebuild()
         {
             HidePeek();
             Tip.Hide();
-            K.Clear(screenLayer);K.Clear(topLayer);
+            K.Clear(screenLayer);
+            K.Clear(topLayer);
             shown=game.screen;
             combatBuilt=false;
+            Music.Play(Music.TrackFor(game.screen));   // trận đánh: nhạc chiến; còn lại: nhạc nền chung (cùng bài thì không làm gì)
             SetBackground();
             switch(game.screen)
             {
-                case "menu":BuildMenu();break;
-                case "map":BuildTop();BuildMap();break;
-                case "combat":BuildTop();BuildCombat();break;
-                case "reward":BuildTop();BuildReward();break;
-                case "inventory":BuildTop();BuildInventory();break;
-                case "deck":BuildTop();BuildDeck();break;
-                case "shop":BuildTop();BuildShop();break;
-                case "rest":BuildTop();BuildRest();break;
-                case "mentor":BuildTop();BuildMentor();break;
-                case "event":BuildTop();BuildEvent();break;
-                case "end":BuildEnd();break;
-                case "tutorial_end":BuildTutorialEnd();break;
-                default:BuildTop();BuildMap();break;
+                case "menu":         BuildMenu();break;
+                case "map":          BuildTop();BuildMap();break;
+                case "combat":       BuildTop();BuildCombat();break;
+                case "reward":       BuildTop();BuildReward();break;
+                case "inventory":    BuildTop();BuildInventory();break;
+                case "deck":         BuildTop();BuildDeck();break;
+                case "shop":         BuildTop();BuildShop();break;
+                case "rest":         BuildTop();BuildRest();break;
+                case "mentor":       BuildTop();BuildMentor();break;
+                case "event":        BuildTop();BuildEvent();break;
+                case "end":          BuildEnd();break;
+                case "tutorial_end": BuildTutorialEnd();break;
+                default:             BuildTop();BuildMap();break;
             }
             if(overlay!="")BuildOverlay();
         }
 
+        /// <summary>Chọn ảnh nền theo màn và chương (menu có nền riêng; mỗi chương một nền; trạm nghỉ có cảnh riêng) và độ tối của lớp phủ (trận đấu sáng hơn để nhìn rõ).</summary>
         void SetBackground()
         {
             string bg=game.screen=="menu"||game.run==null?"bg_menu":"bg_ch"+(game.run.chapter+1);
             if(game.screen=="rest")bg=Art.Has("Bg/scene_rest")?"scene_rest":bg;
-            var s=Art.Get("Bg/"+bg);
-            if(s==null)s=Art.Get("Bg/bg_ch"+((game.run!=null?game.run.chapter:0)%2+1));
-            if(s==null)s=Art.Get("Bg/bg_ch1");
-            bgImage.sprite=s;bgImage.color=s!=null?Color.white:Art.Ink;
+            var sprite=Art.Get("Bg/"+bg);
+            if(sprite==null)sprite=Art.Get("Bg/bg_ch"+((game.run!=null?game.run.chapter:0)%2+1));
+            if(sprite==null)sprite=Art.Get("Bg/bg_ch1");
+            bgImage.sprite=sprite;
+            bgImage.color=sprite!=null?Color.white:Art.Ink;
             float shade=game.screen=="combat"?.2f:game.screen=="menu"?.15f:.5f;
             bgShade.color=new Color(.05f,.04f,.03f,shade);
         }
@@ -352,7 +399,7 @@ namespace HoaSon.UI
                 lines.Add("<color=#3E7A5E><b>Nối được kiếm pháp nếu đặt tiếp theo.</b></color>");
             else if(game.screen=="combat"&&game.beat==null&&game.battle!=null&&game.battle.s.hand.Contains(card)&&game.battle.CanContinue(card))
                 lines.Add(game.battle.s.chain.Count==0?"<color=#3E7A5E><b>Mở đầu được một kiếm pháp đã học.</b></color>":"<color=#3E7A5E><b>Nối được chuỗi đang ghép.</b></color>");
-            var body=K.Txt(peekRoot,string.Join("\n\n",lines),dx+20,dy+94,pw-40,ch-110,19,Art.Ink,TextAnchor.UpperLeft,Art.Light);
+            var body=K.Txt(peekRoot,string.Join("\n\n",lines),dx+20,dy+94,pw-40,ch-110,19,Art.TextOnDark,TextAnchor.UpperLeft,Art.Light);
             body.resizeTextForBestFit=true;body.resizeTextMaxSize=19;body.resizeTextMinSize=12;
         }
 

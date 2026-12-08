@@ -40,7 +40,8 @@ namespace HoaSon.UI
                 var it=data.Item(g.id);
                 var rc=Art.RarityColor(it.rarity);
                 K.Rect(IL,px+1,py+1,z.x*Cell-6,z.y*Cell-6,new Color(rc.r,rc.g,rc.b,.9f));
-                var box=K.Panel(IL,"panel_paper",px+4,py+4,z.x*Cell-12,z.y*Cell-12,i==invSelected?Art.Bright:new Color(.92f,.86f,.72f));
+                var box=K.Panel(IL,"panel_paper",px+4,py+4,z.x*Cell-12,z.y*Cell-12);
+                box.color=i==invSelected?new Color(Art.ThemeSon.r,Art.ThemeSon.g,Art.ThemeSon.b,.28f):Art.ThemePanel;
                 box.raycastTarget=true;
                 var icon=K.Img(box.transform,Art.ItemIcon(it),8,8,z.x*Cell-28,z.y*Cell-28,Art.ItemTint(it));
                 icon.preserveAspect=true; // new hand-drawn icons are square-ish: never stretch them
@@ -91,13 +92,14 @@ namespace HoaSon.UI
             for(int i=0;i<r.gear.Count;i++)
             {
                 var g=r.gear[i];var it=data.Item(g.id);int k=i;
-                var row=K.Panel(content,"panel_paper",0,i*96,800,88,i==invSelected?Art.Bright:g.x>=0?new Color(.85f,.95f,.85f):Color.white);
+                var row=K.Panel(content,"panel_paper",0,i*96,800,88);
+                row.color=i==invSelected?new Color(Art.ThemeSon.r,Art.ThemeSon.g,Art.ThemeSon.b,.28f):g.x>=0?new Color(Art.Jade.r,Art.Jade.g,Art.Jade.b,.18f):Art.ThemePanel;
                 row.raycastTarget=true;
                 K.Rect(row.transform,0,0,8,88,Art.RarityColor(it.rarity));
                 var ri=K.Img(row.transform,Art.ItemIcon(it),16,8,72,72,Art.ItemTint(it));ri.preserveAspect=true;
-                K.Txt(row.transform,(g.x>=0?"◆ ":"")+it.name,96,6,300,38,22,Art.Ink,TextAnchor.MiddleLeft,Art.Title);
+                K.Txt(row.transform,(g.x>=0?"◆ ":"")+it.name,96,6,300,38,22,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Title);
                 K.Txt(row.transform,Art.ItemLine(it)+(g.x>=0?" · đang đặt":" · trong kho"),96,44,300,30,14,Art.Hex(0x6A5030),TextAnchor.MiddleLeft,Art.Heavy);
-                K.Txt(row.transform,it.description,400,6,390,76,15,Art.Ink,TextAnchor.MiddleLeft,Art.Light);
+                K.Txt(row.transform,it.description,400,6,390,76,15,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Light);
                 if(!invView)SetupDrag(row.gameObject,i);
             }
             if(invView){K.Button(IL,"Đóng · Esc",1660,900,200,60,Btn.Red,CloseOverlay,true,22);return;}

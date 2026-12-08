@@ -1,4 +1,4 @@
-# Hoa Son Kiem Lo - English UI text. Format: Vietnamese<TAB>English. Generated 2026-11-09.
+# Hoa Son Kiem Lo - English UI text. Format: Vietnamese<TAB>English. Generated 2026-11-10.
 Hoành Trảm	Sweeping Slash
 Chém ngang: gây <color=#A8322A>2</color> sát thương lên MỌI địch	Horizontal slash: deal <color=#A8322A>2</color> DMG to ALL enemies
 Chém ngang: gây <color=#A8322A>4</color> sát thương lên MỌI địch	Horizontal slash: deal <color=#A8322A>4</color> DMG to ALL enemies
@@ -1020,7 +1020,7 @@ Thắng: Bạc và chọn 1 trong 3 thẻ	Win: Silver and pick 1 of 3 cards
 Địch mạnh, đọc nhóm chiêu bạn lặp lại. Thắng: 15 Bạc, chọn 1 trong 3 vật (ít nhất 1 Hiếm) và 1 thẻ	Tough enemy that reads your repeated combos. Win: 15 Silver, pick 1 of 3 items (at least 1 Rare) and 1 card
 Thủ lĩnh chương	Chapter Boss
 Thắng: 1 vật Truyền thuyết, +5 Sinh lực tối đa, mở rộng Hành Trang, 30 Bạc	Win: 1 Legendary item, +Max HP, bigger backpack, 30 Silver
-Hàng đổi theo từng chuyến: thẻ, 3 vật phẩm, thuốc, mở rộng lưới, tẩy thẻ	Stock changes every visit: cards, 3 items, potions, grid expansion, card removal
+Hàng đổi theo từng chuyến: vật phẩm (thỉnh thoảng có thẻ), thuốc, mở rộng lưới, tẩy thẻ	Stock changes every visit: items (sometimes cards), potions, grid expansion, card removal
 Sinh lực, luyện một thẻ, hoặc trừ bỏ vật nguyền rủa	HP, upgrade a card, or remove a cursed item
 Bán mọi kiếm pháp và Tuyệt Học (rẻ hơn 15%). Thiếu Bạc thì đặt cược vòng quay	Sells every technique and Ultimate (15% cheaper). Short on Silver? Bet on the wheel
 Chọn 1 trong 3 vật phẩm, ít nhất 1 Hiếm. Không phải giao chiến	Pick 1 of 3 items, at least 1 Rare. No fight needed
@@ -1124,7 +1124,7 @@ Hàng đổi theo mỗi chuyến. Vật mua sẽ tự xếp vào Hành Trang n�
 Dịch vụ	Services
 Gói thuốc	Potion Pack
 1 Kim Sang Dược, +1 Giải Độc Đan (trong giới hạn túi	1 Wound Salve, +1 Antidote Pill (up to bag capacity
-Thay toàn bộ vật phẩm đang bày. Giá tăng 5 Bạc mỗi lần trong lượt ghé này (Túi Gấm: lần đầu miễn phí · Thương Hội Lệnh: −50	Replaces all items on display. Price +5 Silver per reroll this visit (Brocade Purse: first one free · Trade Guild Token: −50
+Thay toàn bộ hàng đang bày (đồ và thẻ). Giá tăng 5 Bạc mỗi lần trong lượt ghé này (Túi Gấm: lần đầu miễn phí · Thương Hội Lệnh: −50	Replaces everything on display (items and cards). Price +5 Silver per reroll this visit (Brocade Purse: first one free · Trade Guild Token: −50
 Mở rộng lưới	Expand Grid
 Mở rộng Hành Trang	Expand Backpack
 Lần 1 mở 4 góc khóa, lần 2 thêm hàng, lần 3 thêm cột. Thủ lĩnh cũng tặng một lần mở rộng	1st: unlocks the 4 locked corners, 2nd: adds a row, 3rd: adds a column. Bosses also grant one expansion
@@ -1337,6 +1337,7 @@ Bật	On
 Tắt	Off
 ÂM THANH	AUDIO
 Âm lượng	Volume
+Nhạc nền	Music
 Âm thanh	Sound
 HIỂN THỊ	DISPLAY
 Toàn màn hình	Fullscreen
@@ -1406,3 +1407,6 @@ Nội Lực đầy lại mỗi lượt; mỗi lá vàng tốn 1, Điều Tức c
 Vòng vàng là <b>Nội Lực</b>, đầy lại mỗi lượt. <b>Lá vàng</b> (khung vàng) không ghi số ở góc: luôn chiếm <b>1 Nhịp</b> và tốn <b>1 Nội Lực</b>. <b>Kiếm Khí</b> đánh 9 và xuyên giáp. <b>Điều Tức</b> tốn 1 nhưng cộng 2 (lời 1)	The gold orb is your <b>Qi</b>, refilled every turn. <b>Gold cards</b> (gold frame) show no corner numbers: they always take <b>1 Beat</b> and cost <b>1 Qi</b>. <b>Sword Qi</b> deals 9 and pierces Block. <b>Steady Breath</b> costs 1 but gives +2 (net +1)
 Mỗi lượt cả bộ bài được xáo lại và rút 7 lá. Số ở góc trái lá là số Nhịp lá chiếm. LÁ VÀNG (khung vàng: Điều Tức, Tụ Khí, Tĩnh Tâm, Tâm Nhãn, Kiếm Khí) không ghi số: luôn chiếm 1 Nhịp và tốn 1 Nội Lực	Every turn the whole deck is reshuffled and you draw 7 cards. The number in a card's top-left corner is how many Beats it takes. GOLD CARDS (gold frame: Steady Breath, Gather Qi, Calm Mind, Mind's Eye, Sword Qi) show no number: they always take 1 Beat and cost 1 Qi
 Mỗi lá vàng tốn 1 Nội Lực; vài lá và kiếm pháp nặng cũng tốn (ghi trong mô tả lá). Điều Tức, Tụ Khí cộng 2	Every gold card costs 1 Qi; some heavy cards and techniques cost Qi too (see the card text). Steady Breath and Gather Qi give +2
+Đồ họa	Graphics
+Tranh vẽ	Painted
+Pixel: toàn bộ hình và hiệu ứng dạng điểm ảnh. Tranh vẽ: hình gốc như trước	Pixel: all art and effects in pixel style. Painted: the original artwork

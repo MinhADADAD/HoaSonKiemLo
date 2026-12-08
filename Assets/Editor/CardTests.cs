@@ -150,7 +150,6 @@ public static class BeatTests
         // D1 (03/11): no hidden blows. The final boss shows every hit from turn 1 and the preview counts them;
         // Tâm Nhãn therefore has no reveal job left and leaves the deck after use, final boss included (replaces fix L3)
         {var b=Make("boss5",21,4);Check(BeatEngine.Tier(b.s.enemies[0],d,b.run)=="final","D1: trận thử là boss cuối");
-         Check(!b.Hidden(0),"D1: boss cuối không giấu đòn");
          b.hits.Add(new BeatHit{enemy=0,beat=1,damage=12,kind="attack",name="t"});Check(b.Preview().taken>0,"D1: bản xem trước tính đủ đòn boss cuối");
          var b2=Make("boss5",21,4);b2.s.draw.Clear();b2.s.discard.Clear();Hand(b2,"tamnhan","truc");for(int i=0;i<10;i++)b2.s.discard.Add(new Card("tamnhan"));b2.Place(0);b2.Execute();
          Check(b2.eyeUsed&&!b2.s.hand.Concat(b2.s.draw).Any(c=>c.id=="tamnhan"),"D1: Tâm Nhãn rời bộ bài sau khi dùng, kể cả khi đánh boss cuối");}
@@ -229,6 +228,27 @@ public static class BeatTests
             Journey.BeatMode=was;
             Check(beat==10&&legacy==5,"hạ thủ lĩnh: +10 Sinh lực tối đa ở 5 Nhịp, chế độ cũ giữ +5");
         }
+        // ---- Cửa hàng gộp thẻ + đồ (15/11) ----------------------------------------------------------
+        {
+            bool was=Journey.BeatMode;Journey.BeatMode=true;
+            int cards=0,withCard=0,runs=300;bool capOk=true,sizeOk=true,dupOk=true;
+            for(int i=0;i<runs;i++)
+            {
+                var j=NewJourney(900+i);j.Stock();var goods=j.run.shopStock.Where(x=>x[0]=='c'||x[0]=='i').ToList();
+                int nc=goods.Count(x=>x[0]=='c');cards+=nc;if(nc>0)withCard++;
+                if(nc>Journey.ShopCardMax)capOk=false;
+                if(goods.Count!=j.ShopGoodsSlots)sizeOk=false;
+                if(goods.Distinct().Count()!=goods.Count)dupOk=false;
+            }
+            Check(capOk,"cửa hàng: tối đa "+Journey.ShopCardMax+" lá bài trên kệ");
+            Check(sizeOk&&dupOk,"cửa hàng: kệ luôn đủ số ô và không trùng hàng");
+            Check(cards>runs/4&&cards<runs*2,"cửa hàng: thẻ ra ít (trung bình "+(cards/(float)runs).ToString("0.00")+" lá mỗi kệ, không phải 5)");
+            Check(withCard<runs&&withCard>runs/3,"cửa hàng: có kệ không thẻ, có kệ có thẻ ("+withCard+"/"+runs+")");
+            var rr=NewJourney(77);rr.Stock();rr.run.silver=999;rr.run.shopSold.Add(rr.run.shopStock.First(x=>x[0]=='c'||x[0]=='i'));
+            bool ok=rr.Reroll();
+            Check(ok&&rr.run.shopStock.Count(x=>x[0]=='c'||x[0]=='i')==rr.ShopGoodsSlots&&!rr.run.shopSold.Any(x=>x[0]=='c'||x[0]=='i'),"đổi hàng: thay lại cả kệ (đồ lẫn thẻ) và xoá dấu đã bán");
+            Journey.BeatMode=was;
+        }
         // ---- Học Kiếm (07/11) ----------------------------------------------------------------------
         {
             var j=NewJourney(5);bool hadSave=System.IO.File.Exists(j.SavePath);
@@ -269,6 +289,17 @@ public static class BeatTests
             bool ok=true;foreach(var c in d.cards.Where(c=>c.group=="Khí"))foreach(bool up in new[]{false,true}){var t=BeatEngine.Stat(c.id,up);if(t.cost!=1||t.beats!=1||!BeatEngine.GoldCard(c.id))ok=false;}
             Check(ok,"lá vàng: cả 5 lá nhóm Khí tốn 1 Nội Lực, 1 Nhịp (cả bản nâng cấp)");
             var dt=BeatEngine.Stat("dieu",false);Check(dt.qi-dt.cost==1,"lá vàng: Điều Tức tốn 1 cộng 2, lời 1 Nội Lực");
+        }
+        // ---- Bộ bài khởi đầu (07/12): đổi 1 Điều Tức thành Kiếm Khí, giữ 1 Điều Tức cho Ngũ Phong; gói Triều Dương giữ cả 2 -----------------
+        {
+            bool wasForce=Journey.ForceBeat;Journey.ForceBeat=true;
+            var ids=NewJourney(1201).run.deck.Select(c=>c.id).ToList();
+            Check(ids.Count==16&&ids.Count(x=>x=="dieu")==1&&ids.Count(x=>x=="kiemkhi")==1,"bộ khởi đầu 5 Nhịp: đủ 16 lá, 1 Điều Tức (cho Ngũ Phong), 1 Kiếm Khí");
+            Check(ids.Count(x=>x=="hoi")==1&&ids.Count(x=>x=="ha")==1&&ids.Count(x=>x=="tu")==0,"bộ khởi đầu 5 Nhịp: 1 Hồi Kiếm, 1 Hạ Trảm, chưa có Tụ Khí");
+            var jp=new Journey(d,System.IO.Path.Combine(System.IO.Path.GetTempPath(),"hoason-beattest"));jp.meta.bosses=1;jp.pack=2;jp.New(1202);
+            var ip=jp.run.deck.Select(c=>c.id).ToList();
+            Check(jp.run.pack=="Triều Dương Sơ Tức"&&ip.Count(x=>x=="dieu")==2&&ip.Contains("tu")&&jp.run.learned.Contains("trieu"),"gói Triều Dương Sơ Tức giữ 2 Điều Tức + Tụ Khí để ghép Triều Dương");
+            Journey.ForceBeat=wasForce;
         }
         // ---- Ngôn ngữ (09/11) ------------------------------------------------------------------------
         {

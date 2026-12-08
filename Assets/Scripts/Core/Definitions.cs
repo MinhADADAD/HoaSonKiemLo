@@ -168,8 +168,17 @@ namespace HoaSon
             return cards.Select(x=>new Card(x.id){upgraded=x.upgraded,sealed1=x.sealed1}).ToList();
         }
     }
+    /// <summary>
+    /// BỘ NGẪU NHIÊN CỦA GAME (thuật toán xorshift32). Không dùng Random của hệ thống: mỗi lượt chơi giữ MỘT số "hạt giống" (run.rng),
+    /// mỗi lần cần số ngẫu nhiên thì biến đổi hạt giống rồi lấy ra một số. Cùng hạt giống ban đầu → cùng chuỗi kết quả, nên
+    /// bản đồ, bài rơi, đồ rơi đều tái hiện được (dùng để kiểm thử và để lưu/đọc game không bị "đổi vận").
+    /// </summary>
     public static class Dice
     {
+        /// <summary>
+        /// Số nguyên ngẫu nhiên trong [0, max). <paramref name="seed"/> được truyền theo tham chiếu (ref) nên bị cập nhật ngay trong hàm:
+        /// ba phép dịch bit + XOR (13, 17, 5) xáo trộn 32 bit của hạt giống; kết quả = hạt giống mới chia lấy dư cho max.
+        /// </summary>
         public static int Next(ref int seed,int max)
         {
             uint n=(uint)seed;
@@ -204,25 +213,28 @@ namespace HoaSon
             var i=d.Item(g.id);
             return new Vector2Int(g.rotated?i.height:i.width,g.rotated?i.width:i.height);
         }
+        /// <summary>
+        /// Món đồ g có đặt VỪA vào balo với góc trên-trái ở ô (x, y), theo hướng xoay cho trước không? Ba điều kiện:
+        /// (1) nằm trọn trong lưới, (2) không đè ô bị khoá, (3) không chồng lên món khác. Bỏ qua chính g (đang được kéo)
+        /// và các món chưa đặt (x &lt; 0, đang nằm trong kho chờ xếp).
+        /// </summary>
         public static bool Fits(GameData d,Run r,Gear g,int x,int y,bool rotated)
         {
-            var tmp=new Gear(g.id)
-            {
-                rotated=rotated
-            }
-            ;
-            var s=Size(d,tmp);
-            if(x<0||y<0||x+s.x>W(r)||y+s.y>H(r))return false;
-            for(int a=x;a<x+s.x;a++)for(int b=y;b<y+s.y;b++)
-            {
-                if(Locked(r,a,b))return false;
-                foreach(var o in r.gear)
+            var probe=new Gear(g.id){rotated=rotated};   // bản thử: chỉ để lấy kích thước theo hướng xoay
+            var size=Size(d,probe);
+            if(x<0||y<0||x+size.x>W(r)||y+size.y>H(r))return false;
+            for(int a=x;a<x+size.x;a++)
+                for(int b=y;b<y+size.y;b++)
                 {
-                    if(o==g||o.x<0)continue;
-                    var z=Size(d,o);
-                    if(a>=o.x&&a<o.x+z.x&&b>=o.y&&b<o.y+z.y)return false;
+                    if(Locked(r,a,b))return false;
+                    foreach(var other in r.gear)
+                    {
+                        if(other==g||other.x<0)continue;
+                        var otherSize=Size(d,other);
+                        bool overlaps=a>=other.x&&a<other.x+otherSize.x&&b>=other.y&&b<other.y+otherSize.y;
+                        if(overlaps)return false;
+                    }
                 }
-            }
             return true;
         }
         public static bool Equipped(Run r,string id)
@@ -294,25 +306,46 @@ namespace HoaSon
             return true;
         }
         public static int Swords(GameData d,Run r){return r.gear.Count(g=>d.Item(g.id).tag=="sword");}
-        // Finds a legal spot; tassels prefer the hilt connector and jade prefers the cell left of an item.
+        /// <summary>
+        /// TỰ XẾP một món đồ vào balo: thử mọi ô và cả hai hướng xoay, chấm điểm từng chỗ hợp lệ (<see cref="PlacementScore"/>) rồi chọn
+        /// chỗ điểm cao nhất. Trả về false (món ở lại kho chờ) nếu hết chỗ, hoặc nếu đã mang một kiếm rồi (chỉ được mang một kiếm).
+        /// </summary>
         public static bool AutoPlace(GameData d,Run r,Gear g)
         {
-            var it=d.Item(g.id);
-            if(it.tag=="sword"&&r.gear.Any(o=>o!=g&&o.x>=0&&d.Item(o.id).tag=="sword"))return false;
-            int bx=-1,by=-1,bestScore=int.MinValue;bool brot=false;
-            for(int rot=0;rot<2;rot++)for(int y=0;y<H(r);y++)for(int x=0;x<W(r);x++)
-            {
-                if(!Fits(d,r,g,x,y,rot==1))continue;
-                int score=-(y*W(r)+x)-rot;
-                if(it.tag=="tassel")
-                    foreach(var s in r.gear.Where(o=>o.x>=0&&d.Item(o.id).tag=="sword"))
-                        if(x==s.x+(s.rotated?-1:0)&&y==s.y+(s.rotated?0:-1))score+=1000;
-                if(it.tag=="jade"){var right=At(d,r,x+1,y);if(right!=null&&d.Item(right.id).tag!="jade")score+=500;}
-                if(score>bestScore){bestScore=score;bx=x;by=y;brot=rot==1;}
-            }
-            if(bx<0)return false;
-            g.x=bx;g.y=by;g.rotated=brot;
+            var item=d.Item(g.id);
+            if(item.tag=="sword"&&r.gear.Any(o=>o!=g&&o.x>=0&&d.Item(o.id).tag=="sword"))return false;
+            int bestX=-1,bestY=-1,bestScore=int.MinValue;
+            bool bestRotated=false;
+            for(int rot=0;rot<2;rot++)
+                for(int y=0;y<H(r);y++)
+                    for(int x=0;x<W(r);x++)
+                    {
+                        if(!Fits(d,r,g,x,y,rot==1))continue;
+                        int score=PlacementScore(d,r,item,x,y,rot);
+                        if(score>bestScore){bestScore=score;bestX=x;bestY=y;bestRotated=rot==1;}
+                    }
+            if(bestX<0)return false;
+            g.x=bestX;g.y=bestY;g.rotated=bestRotated;
             return true;
+        }
+        /// <summary>
+        /// Điểm của một chỗ đặt. Mặc định ưu tiên ô gần góc trên-trái và không xoay. Thưởng thêm để các cặp đồ "ăn ý" nằm đúng chỗ:
+        /// tua kiếm (tassel) +1000 nếu nằm ngay trước chuôi kiếm, ngọc (jade) +500 nếu ô bên phải có một món khác để cộng sức mạnh.
+        /// </summary>
+        static int PlacementScore(GameData d,Run r,ItemDef item,int x,int y,int rot)
+        {
+            int score=-(y*W(r)+x)-rot;
+            if(item.tag=="tassel")
+            {
+                foreach(var sword in r.gear.Where(o=>o.x>=0&&d.Item(o.id).tag=="sword"))
+                    if(x==sword.x+(sword.rotated?-1:0)&&y==sword.y+(sword.rotated?0:-1))score+=1000;
+            }
+            if(item.tag=="jade")
+            {
+                var right=At(d,r,x+1,y);
+                if(right!=null&&d.Item(right.id).tag!="jade")score+=500;
+            }
+            return score;
         }
     }
 

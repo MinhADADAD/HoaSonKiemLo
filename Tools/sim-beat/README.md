@@ -3,7 +3,7 @@
 ## Trong Unity (Windows)
 Mỗi lần chạy `Build-StS.cmd` hoặc `Build-va-QA.cmd`, Unity tự chạy:
 - 76 test hệ chiến đấu cũ;
-- **34 phép kiểm hệ 5 Nhịp** (class `BeatTests`, nằm cuối `Assets/Editor/CardTests.cs`).
+- **95 phép kiểm hệ 5 Nhịp** (class `BeatTests`, nằm cuối `Assets/Editor/CardTests.cs`).
 
 Test nào hỏng thì build dừng lại, không ra file .exe. Chạy tay: menu **Hoa Son → Run regression tests**.
 

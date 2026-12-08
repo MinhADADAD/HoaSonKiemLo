@@ -28,6 +28,8 @@ namespace HoaSon.UI
             if(spr==null){var empty=K.Node(parent,"fig",x,y,w,h);return empty;}
             float aspect=spr.rect.width/spr.rect.height;
             float fw=Mathf.Min(w,h*aspect),fh=fw/aspect,fx=x+(w-fw)/2,fy=y+h-fh;
+            bool px=Art.Unit(spr)>1; // nhân vật pixel: luôn vẽ đúng 6 px màn hình mỗi ô và nằm trên lưới, để điểm ảnh đều nhau
+            if(px){fw=spr.rect.width*Pix.Cell;fh=spr.rect.height*Pix.Cell;fx=Pix.Snap(x+(w-fw)/2);fy=Pix.Snap(y+h-fh);}
             // pose set present (Chars/<name>_base + _ready/_thrust/…): all poses share one padded canvas,
             // drawn at the same scale as the plain sprite with the feet on the same spot
             string nm=rimPath.Substring(rimPath.LastIndexOf('/')+1);float padShift=0;
@@ -35,8 +37,10 @@ namespace HoaSon.UI
             if(padded!=null)
             {
                 float k=fh/spr.rect.height;float pw=padded.rect.width*k,ph=padded.rect.height*k;
-                float cx=fx+fw/2,bottom=fy+fh+PosePadBottom*k;
-                spr=padded;fw=pw;fh=ph;fx=cx-pw/2;fy=bottom-ph;rimPath="Rim/"+nm+"_base";padShift=(PosePadTop-PosePadBottom)/2*k;
+                float ks=k/Art.Unit(spr); // px màn hình cho mỗi px của hình gốc (hình pixel lưu ở cỡ ô)
+                float cx=fx+fw/2,bottom=fy+fh+PosePadBottom*ks;
+                spr=padded;fw=pw;fh=ph;fx=cx-pw/2;fy=bottom-ph;rimPath="Rim/"+nm+"_base";padShift=(PosePadTop-PosePadBottom)/2*ks;
+                if(px){fx=Pix.Snap(fx);fy=Pix.Snap(fy);}
             }
             var wrap=K.Node(parent,"fig",fx,fy,fw,fh);
             // inner "pose" node pivots at the feet, so the puppet can lean / squash / hop without moving the anchor
@@ -46,6 +50,12 @@ namespace HoaSon.UI
             {
                 float rw=fw*r.rect.width/spr.rect.width,rh=fh*r.rect.height/spr.rect.height;
                 K.Img(pose,r,(fw-rw)/2,(fh-rh)/2,rw,rh,rim);
+            }
+            // hào quang động (chế độ Pixel): sprite sheet lặp, vẽ sau lưng nhân vật, cùng khung với tư thế _base
+            if(padded!=null&&Pix.On&&Pix.Has("aura_"+nm))
+            {
+                var ash=Pix.Get("aura_"+nm);
+                if(ash!=null){var au=K.Img(pose,ash.frames[0],0,0,fw,fh);au.name="aura";var pa=au.gameObject.AddComponent<PixAnim>();pa.sheet=ash;pa.img=au;}
             }
             var body=K.Img(pose,spr,0,0,fw,fh,tint);
             var pup=wrap.gameObject.AddComponent<Puppet>();pup.pose=pose;pup.body=body;pup.baseSprite=spr;pup.artPath=rimPath.Substring(4).EndsWith("_base")?rimPath.Substring(4,rimPath.Length-9):rimPath.Substring(4);pup.home=wrap.anchoredPosition;pup.centerShift=padShift;pup.topPad=padShift>0?padShift*2*PosePadTop/(PosePadTop-PosePadBottom):0;
@@ -167,21 +177,16 @@ namespace HoaSon.UI
                 {
                     // 5-beat frame: a small row of this enemy's hits this turn (full detail on the timeline)
                     var mine=animating?new List<BeatHit>():game.beat.hits.Where(h=>h.enemy==i).ToList(); // hide next turn's intents while the frame plays
-                    bool hid=game.beat.Hidden(i);
-                    if(hid&&!animating)K.Txt(d,mine.Count+" đòn ẩn",feet.x-160,iy-6,320,30,20,Art.Hex(0xFF9080),TextAnchor.MiddleCenter,Art.Heavy,1.6f);
-                    else
+                    // review: "N2·6" was cryptic → one seal per hit (icon + damage) with "Nhịp 2" written under it
+                    float gap=76,x0=feet.x-(mine.Count-1)*gap/2f;
+                    for(int k=0;k<mine.Count;k++)
                     {
-                        // review: "N2·6" was cryptic → one seal per hit (icon + damage) with "Nhịp 2" written under it
-                        float gap=76,x0=feet.x-(mine.Count-1)*gap/2f;
-                        for(int k=0;k<mine.Count;k++)
-                        {
-                            var h=mine[k];float cx=x0+k*gap;
-                            // 04/11 UX: ấn Ý Đồ to 60 px, số sát thương 26 px, chữ Nhịp rõ hơn (trước: ấn 32 px chồng trong ấn đỏ, số 19 px)
-                            var sl=K.Img(d,Art.UI(Art.IntentIcon(new Enemy{kind=h.kind,hp=1})),cx-30,iy-22,60,60);
-                            if(h.Harms)K.Txt(sl.transform,h.damage.ToString(),30,32,38,30,26,Color.white,TextAnchor.MiddleCenter,Art.Title,2.8f);
-                            K.Txt(d,"Nhịp "+h.beat,cx-36,iy+40,72,22,16,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.6f);
-                            Tip.Attach(sl.gameObject,"Nhịp "+h.beat+" · "+h.name+"|"+(h.Harms?h.damage+" sát thương nếu Nhịp "+h.beat+" không có lá Thủ/Bộ.":h.kind=="guard"?"+"+h.amount+" Đỡ cho địch.":"Né đòn kế của bạn."));
-                        }
+                        var h=mine[k];float cx=x0+k*gap;
+                        // 04/11 UX: ấn Ý Đồ to 60 px, số sát thương 26 px, chữ Nhịp rõ hơn (trước: ấn 32 px chồng trong ấn đỏ, số 19 px)
+                        var sl=K.Img(d,Art.UI(Art.IntentIcon(new Enemy{kind=h.kind,hp=1})),cx-30,iy-22,60,60);
+                        if(h.Harms)K.Txt(sl.transform,h.damage.ToString(),30,32,38,30,26,Color.white,TextAnchor.MiddleCenter,Art.Title,2.8f);
+                        K.Txt(d,"Nhịp "+h.beat,cx-36,iy+40,72,22,16,Art.Bright,TextAnchor.MiddleCenter,Art.Heavy,1.6f);
+                        Tip.Attach(sl.gameObject,"Nhịp "+h.beat+" · "+h.name+"|"+(h.Harms?h.damage+" sát thương nếu Nhịp "+h.beat+" không có lá Thủ/Bộ.":h.kind=="guard"?"+"+h.amount+" Đỡ cho địch.":"Né đòn kế của bạn."));
                     }
                 }
                 // target marker
@@ -299,8 +304,8 @@ namespace HoaSon.UI
             K.Clear(hudRoot);
             var e=game.battle;var s=e.s;
             var orb=K.Img(hudRoot,Art.UI("orb_qi"),OrbCX-OrbR,OrbCY-OrbR,OrbR*2,OrbR*2);
-            K.Txt(orb.transform,s.qi+"/"+s.maxQi,0,26,OrbR*2,70,48,Art.Ink,TextAnchor.MiddleCenter,Art.Title);
-            K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.Ink,TextAnchor.MiddleCenter,Art.Heavy);
+            K.Txt(orb.transform,s.qi+"/"+s.maxQi,0,26,OrbR*2,70,48,Art.TextOnLight,TextAnchor.MiddleCenter,Art.Title);
+            K.Txt(orb.transform,"NỘI LỰC",0,90,OrbR*2,26,15,Art.TextOnLight,TextAnchor.MiddleCenter,Art.Heavy);
             Tip.Attach(orb.gameObject,"Nội Lực|Một số chiêu tốn Nội Lực. Điều Tức, Tụ Khí hồi Nội Lực.");
             // Kiếm Ý: six pips on an arc over the orb
             for(int i=0;i<6;i++)
@@ -315,7 +320,7 @@ namespace HoaSon.UI
             // Kiếm Tâm seal, labelled so it is not a mystery orb
             float hx=OrbCX+OrbR+10,hy=OrbCY+6;
             var heart=K.Img(hudRoot,Art.UI(s.heart>0?"orb_heart":"seal_dark"),hx,hy,58,58,s.heart>0?Color.white:new Color(1,1,1,.7f));
-            K.Txt(heart.transform,s.heart>0?s.heart.ToString():"",0,0,58,58,24,Art.Ink,TextAnchor.MiddleCenter,Art.Title,1.5f);
+            K.Txt(heart.transform,s.heart>0?s.heart.ToString():"",0,0,58,58,24,Art.TextOnLight,TextAnchor.MiddleCenter,Art.Title,1.5f);
             K.Txt(hudRoot,"Kiếm Tâm",hx-16,hy+58,90,20,13,s.heart>0?Art.Bright:Art.Muted,TextAnchor.MiddleCenter,Art.Heavy,1.2f);
             Tip.Attach(heart.gameObject,"Kiếm Tâm ("+s.heart+")|Nhận khi Kiếm Ý đủ 6. Dùng để chọn một Kiếm Ngộ cho chiêu thường kế tiếp, hoặc thi triển Tuyệt Học.");
             if(s.heart>0&&s.buff=="")
@@ -417,12 +422,12 @@ namespace HoaSon.UI
             {
                 bool showHint=false;try{showHint=PlayerPrefs.GetInt("trayHint",0)<=3;}catch{}
                 string hint=readout.Summary!=""?readout.Summary:showHint?"Chọn thẻ theo thứ tự để ghép kiếm chiêu · Tab: Kiếm Phổ":"";
-                if(hint!="")K.Txt(trayRoot,hint,tx,y+8,tw,h-16,16,Art.Ink,TextAnchor.MiddleLeft,Art.Light);
+                if(hint!="")K.Txt(trayRoot,hint,tx,y+8,tw,h-16,16,Art.TextOnDark,TextAnchor.MiddleLeft,Art.Light);
                 return;
             }
             var m=e.Matched();
             string error=e.Error(target);
-            string title,sub;Color tc=Art.Ink;
+            string title,sub;Color tc=Art.TextOnDark;
             if(m!=null)
             {
                 int cost=e.Cost(m);
@@ -441,7 +446,7 @@ namespace HoaSon.UI
             string line=error!=""&&s.chain.Count>1&&m==null&&follow.Count==0?error:sub;
             if(m==null&&follow.Count>0)line="Nối tiếp → "+string.Join("  ·  ",follow);
             if(error!=""&&m!=null)line="<color=#A8322A>"+error+"</color>";
-            var lt=K.Txt(trayRoot,line,tx,y+36,tw,h-40,15,Art.Ink,TextAnchor.UpperLeft,Art.Light);lt.resizeTextForBestFit=true;lt.resizeTextMaxSize=15;lt.resizeTextMinSize=10;
+            var lt=K.Txt(trayRoot,line,tx,y+36,tw,h-40,15,Art.TextOnDark,TextAnchor.UpperLeft,Art.Light);lt.resizeTextForBestFit=true;lt.resizeTextMaxSize=15;lt.resizeTextMinSize=10;
             // aura legend + forecast sit on one slim row just above the strip
             float ly=y-28;
             float lx=x+4;
@@ -687,16 +692,23 @@ namespace HoaSon.UI
     public partial class GameUI
     {
         // ---------------------------------------------------------------- procedural sprites
-        static Sprite dotSpr,ringSpr;
-        public static Sprite Dot(){if(dotSpr==null)dotSpr=MakeRadial(64,r=>{float a=Mathf.Clamp01(1-r);return a*a;});return dotSpr;}
-        public static Sprite Ring(){if(ringSpr==null)ringSpr=MakeRadial(128,r=>Mathf.Exp(-Mathf.Pow((r-.82f)/.07f,2)));return ringSpr;}
-        static Sprite MakeRadial(int n,Func<float,float> alpha)
+        static Sprite dotSpr,ringSpr;static int fxVer=-1;
+        // chế độ Pixel: các hình sinh bằng code được làm thô theo ô; đổi chế độ thì vẽ lại
+        static void FxSync(){if(fxVer==Pix.Version)return;fxVer=Pix.Version;dotSpr=ringSpr=null;petalSpr=blossomSpr=streakSpr=null;}
+        static Sprite PixSprite(Texture2D tex,int cw,int ch,int levels=3)
+        {
+            if(Pix.On)tex=Pix.Crunch(tex,cw,ch,levels);
+            return Sprite.Create(tex,new Rect(0,0,tex.width,tex.height),new Vector2(.5f,.5f),100);
+        }
+        public static Sprite Dot(){FxSync();if(dotSpr==null)dotSpr=MakeRadial(64,r=>{float a=Mathf.Clamp01(1-r);return a*a;},10);return dotSpr;}
+        public static Sprite Ring(){FxSync();if(ringSpr==null)ringSpr=MakeRadial(128,r=>Mathf.Exp(-Mathf.Pow((r-.82f)/.07f,2)),44);return ringSpr;}
+        static Sprite MakeRadial(int n,Func<float,float> alpha,int cells=16)
         {
             var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);tex.wrapMode=TextureWrapMode.Clamp;
             var px=new Color32[n*n];float c=(n-1)/2f;
             for(int y=0;y<n;y++)for(int x=0;x<n;x++){float r=Mathf.Sqrt((x-c)*(x-c)+(y-c)*(y-c))/c;px[y*n+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(255*Mathf.Clamp01(r>1?0:alpha(r))));}
             tex.SetPixels32(px);tex.Apply();
-            return Sprite.Create(tex,new Rect(0,0,n,n),new Vector2(.5f,.5f),100);
+            return PixSprite(tex,cells,cells);
         }
 
         // ---------------------------------------------------------------- ambient
@@ -770,6 +782,7 @@ namespace HoaSon.UI
             var cg=spr.GetComponent<CanvasGroup>()??spr.gameObject.AddComponent<CanvasGroup>();
             var c=SpriteCenter(spr);
             Burst(c,new Color(.12f,.08f,.08f,.9f),22,220,22,.8f,120);
+            PixAt("poof",new Vector2(c.x,FeetY),false,.1f);
             Burst(c,Art.Hex(0xFF6A4A,.9f),10,180,10,.6f,200);
             HitTint(spr,new Color(1f,.35f,.3f),.5f);
             Sfx.Play("heavy",.6f,.6f);
@@ -930,7 +943,7 @@ namespace HoaSon.UI
         static Sprite petalSpr,blossomSpr,streakSpr;
         static Sprite Petal()
         {
-            if(petalSpr!=null)return petalSpr;
+            FxSync();if(petalSpr!=null)return petalSpr;
             int W=48,H=64;var tex=new Texture2D(W,H,TextureFormat.RGBA32,false);tex.wrapMode=TextureWrapMode.Clamp;var px=new Color32[W*H];
             for(int y=0;y<H;y++)for(int x=0;x<W;x++)
             {
@@ -944,11 +957,11 @@ namespace HoaSon.UI
                 px[y*W+x]=new Color(c.r,c.g,c.b,a);
             }
             tex.SetPixels32(px);tex.Apply();
-            return petalSpr=Sprite.Create(tex,new Rect(0,0,W,H),new Vector2(.5f,.5f),100);
+            return petalSpr=PixSprite(tex,5,7,1);
         }
         static Sprite Blossom()
         {
-            if(blossomSpr!=null)return blossomSpr;
+            FxSync();if(blossomSpr!=null)return blossomSpr;
             int N=128;var tex=new Texture2D(N,N,TextureFormat.RGBA32,false);tex.wrapMode=TextureWrapMode.Clamp;var px=new Color32[N*N];float c0=(N-1)/2f;
             for(int y=0;y<N;y++)for(int x=0;x<N;x++)
             {
@@ -962,11 +975,11 @@ namespace HoaSon.UI
                 px[y*N+x]=new Color(col.r,col.g,col.b,a);
             }
             tex.SetPixels32(px);tex.Apply();
-            return blossomSpr=Sprite.Create(tex,new Rect(0,0,N,N),new Vector2(.5f,.5f),100);
+            return blossomSpr=PixSprite(tex,17,17,1);
         }
         static Sprite Streak()
         {
-            if(streakSpr!=null)return streakSpr;
+            FxSync();if(streakSpr!=null)return streakSpr;
             int W=256,H=32;var tex=new Texture2D(W,H,TextureFormat.RGBA32,false);tex.wrapMode=TextureWrapMode.Clamp;var px=new Color32[W*H];
             for(int y=0;y<H;y++)for(int x=0;x<W;x++)
             {
@@ -976,7 +989,7 @@ namespace HoaSon.UI
                 px[y*W+x]=new Color(1,1-.25f*(1-core),1-.15f*(1-core),Mathf.Clamp01(a));
             }
             tex.SetPixels32(px);tex.Apply();
-            return streakSpr=Sprite.Create(tex,new Rect(0,0,W,H),new Vector2(.5f,.5f),100);
+            return streakSpr=PixSprite(tex,40,5,3);
         }
         Image Spawn(Sprite spr,Vector2 at,float w,float h,Color c,Transform layer=null)
         {
@@ -1190,6 +1203,7 @@ namespace HoaSon.UI
         {
             var tg=Targets(ev.enemy);
             var tip=HeroTip();var hero=SpriteCenter(heroSprite);
+            if(Pix.On&&PixCardFx(ev,tg,tip,hero)){if(tg.Count>0)RimGlow(heroSprite,Pink,.5f);return;}
             switch(ev.id)
             {
                 // ===== Kiếm =====
@@ -1271,12 +1285,60 @@ namespace HoaSon.UI
             if(tg.Count>0)RimGlow(heroSprite,Pink,.5f);
         }
 
+        // ---- Chế độ Pixel: mỗi lá một hiệu ứng sprite sheet, phát đúng lúc đòn chạm (CardFx được gọi ở khoảnh khắc đó).
+        // Đòn cận chiến đặt gốc ở bàn chân người đánh: lúc này nhân vật đã lao tới sát mục tiêu, cách tâm địch ~300 px.
+        PixAnim PixAt(string name,Vector2 at,bool flip=false,float delay=0,float life=0){return Pix.Play(fxLayer,name,at,flip,delay,life);}
+        Vector2 StrikeFeet(int j){return new Vector2(FoeCenter(j).x-300,FeetY);}
+        Vector2 FoeFloor(int j,float dx=0){return new Vector2(FoeCenter(j).x+dx,FeetY);}
+        bool PixCardFx(BeatEvent ev,List<int> tg,Vector2 tip,Vector2 hero)
+        {
+            var feet=new Vector2(hero.x,FeetY);
+            switch(ev.id)
+            {
+                // ===== Kiếm =====
+                case "truc":foreach(var j in tg){PixAt("thrust_gold",StrikeFeet(j));}return true;
+                case "diem":foreach(var j in tg){PixAt("thrust_plum",StrikeFeet(j));Bloom(FoeCenter(j)+new Vector2(0,-30),70,.12f,3);}return true;
+                case "kiemkhi":foreach(var j in tg){PixAt("crit_gold",FoeFloor(j,-20));RingFx(FoeCenter(j),PinkGlow,320,.4f);}return true;
+                case "maidiem":foreach(var j in tg){PixAt("flurry_plum",StrikeFeet(j));var c=FoeCenter(j);for(int k=0;k<3;k++)Bloom(c+new Vector2(UnityEngine.Random.Range(-70,70),UnityEngine.Random.Range(-110,70)),UnityEngine.Random.Range(60f,90f),.1f+k*.12f,4);}return true;
+                case "hoanh":foreach(var j in tg)PixAt("slash_red",StrikeFeet(j));return true;
+                case "lientram":foreach(var j in tg)PixAt("double_red",StrikeFeet(j));return true;
+                case "hoangtao3":
+                    foreach(var j in tg){PixAt("spin_red",new Vector2(FoeCenter(j).x-220,FeetY));PixAt("sweep_red",StrikeFeet(j),false,.1f);FoeAct(j,"launch");}
+                    return true;
+                case "thuong":foreach(var j in tg){PixAt("uppercut_red",StrikeFeet(j));FoeAct(j,"launch");}return true;
+                case "hoi":foreach(var j in tg){Boomerang(tip,FoeCenter(j),.5f);PixAt("slash_red",StrikeFeet(j),false,.1f);}return true;
+                case "ha":foreach(var j in tg){PixAt("cleave_red",new Vector2(FoeCenter(j).x-330,FeetY));}return true;
+                case "phavan3":
+                    foreach(var j in tg){PixAt("cleave_red",new Vector2(FoeCenter(j).x-330,FeetY));PixAt("slam",FoeFloor(j),false,.3f);}
+                    PinkFlash(.3f);Tw.Shake(screenLayer,20,.45f);return true;
+                case "kiemtam4":
+                    PixAt("impact",new Vector2(960,540));
+                    foreach(var j in tg){int jj=j;PixAt("slash_gold",StrikeFeet(j),false,.3f);PixAt("crit_gold",FoeFloor(j,-20),false,.36f);Tw.After(.36f,()=>{RingFx(FoeCenter(jj),PinkGlow,640,.6f);PinkFlash(.35f,.6f);Tw.Shake(screenLayer,22,.5f);});}
+                    return true;
+                // ===== Bộ =====
+                case "tru":PixAt("landing",feet);return true;
+                // ===== Thủ =====
+                case "gat":PixAt("parry",new Vector2(tip.x+40,FeetY));return true;
+                case "ta":PixAt("block_jade",feet);return true;
+                case "tulang":PixAt("shield_jade",feet,false,0,1.2f);return true;
+                case "pha":foreach(var j in tg.Count>0?tg:Targets(target)){ShatterFx(j);PixAt("crit_gold",FoeFloor(j,-20));}return true;
+                // ===== Khí =====
+                case "dieu":case "tu":PixAt("charge_gold",new Vector2(feet.x+12,FeetY),false,0,.8f);PixAt("burst_gold",new Vector2(feet.x,FeetY-60),false,.75f);return true;
+                case "tinh":PixAt("bless_gold",feet,false,0,1.5f);return true;
+            }
+            // các lá còn lại (bước chân, Tâm Nhãn…): dùng hiệu ứng vẽ bằng code, đã được làm thô theo ô
+            var d=data.cards.FirstOrDefault(c=>c.id==ev.id);
+            if(d!=null&&d.group=="Kiếm"){foreach(var j in tg)PixAt("slash_red",StrikeFeet(j));return true;}
+            return false;
+        }
+
         // ---- per-kiếm pháp animation: every one is its own scene, every one ends in falling plum blossoms
         void MoveFx(BeatEvent ev)
         {
             var hero=SpriteCenter(heroSprite);var tg=Targets(ev.enemy);if(tg.Count==0)tg=Targets(target);
             RimGlow(heroSprite,PinkDeep,1.1f);
             Vector2 c0=tg.Count>0?FoeCenter(tg[0]):new Vector2(1500,380);
+            foreach(var pj in tg)PixAt("crit_gold",FoeFloor(pj,-20),false,.05f); // chế độ Pixel: kiếm pháp nổ = tia chí mạng vàng trên từng mục tiêu
             switch(ev.id)
             {
                 case "thanh":   // Thanh Phong Nhập Cốc — "gió trong vào cốc": a gust carries petals across the field
@@ -1382,8 +1444,18 @@ namespace HoaSon.UI
     public partial class GameUI
     {
         static Puppet Pup(RectTransform spr){return spr!=null?spr.GetComponent<Puppet>():null;}
-        void HeroAct(string a){var p=Pup(heroSprite);if(p!=null)p.Act(a);}
-        void FoeAct(int j,string a){if(j>=0&&j<enemySprites.Count){var p=Pup(enemySprites[j]);if(p!=null)p.Act(a);}}
+        void HeroAct(string a)
+        {
+            var p=Pup(heroSprite);if(p!=null){p.Act(a);if(a=="hurt")p.Impact(18,.12f);else if(a=="block")p.Impact(8,.08f);}
+            // Short pixel afterimages make fast techniques read as movement, not a sprite swap.
+            if(heroSprite!=null&&(a=="thrust"||a=="slash"||a=="heavy"||a=="dodge"))Afterimage(heroSprite,new Vector2(-28,0),a=="dodge"?new Color(.5f,1f,.85f,.55f):new Color(1f,.72f,.82f,.38f));
+        }
+        void FoeAct(int j,string a)
+        {
+            if(j<0||j>=enemySprites.Count)return;
+            var p=Pup(enemySprites[j]);if(p!=null){p.Act(a);if(a=="hurt"||a=="launch")p.Impact(a=="launch"?14:12,.1f);}
+            if(enemySprites[j]!=null&&(a=="attack"||a=="dodge"||a=="launch"))Afterimage(enemySprites[j],new Vector2(24,0),a=="dodge"?new Color(.5f,1f,.85f,.45f):new Color(1f,.45f,.35f,.3f));
+        }
         static string CardAction(string id,string group)
         {
             switch(id)
@@ -1405,23 +1477,26 @@ namespace HoaSon.UI
         public int dir=1;public float phase;public Vector2 home;public int dashId;public float centerShift,topPad;
         string act="";float t0,dur=1,el;string shown="";bool running;
         float shakeEnd,shakeAmp,shakeDur=1;
+        float impactStart,impactEnd,impactAmp,impactDur;
         public void Shake(float amp,float d){shakeAmp=amp;shakeDur=d;shakeEnd=Time.unscaledTime+d;}
+        // Deterministic, very short contact recoil. Unlike Shake(), this is stable on the pixel grid.
+        public void Impact(float amp=14,float d=.1f){impactStart=Time.unscaledTime;impactDur=d;impactEnd=impactStart+d;impactAmp=amp;}
         // action → frames (start time 0..1, pose); plus translation keys (time, forward, up)
         static readonly Dictionary<string,object[]> Frames=new Dictionary<string,object[]>{
-            {"thrust",new object[]{0f,"ready",.28f,"thrust",.85f,""}},
-            {"slash",new object[]{0f,"ready",.28f,"slash",.85f,""}},
-            {"rise",new object[]{0f,"ready",.25f,"rise",.85f,""}},
-            {"heavy",new object[]{0f,"ready",.18f,"jump",.48f,"slam",.9f,""}},
-            {"step",new object[]{0f,"run",.75f,""}},
-            {"block",new object[]{0f,"guard",.9f,""}},
-            {"cast",new object[]{0f,"cast",.9f,""}},
-            {"hurt",new object[]{0f,"hurt",.85f,""}},
-            {"dodge",new object[]{0f,"dodge",.85f,""}},
-            {"attack",new object[]{0f,"ready",.3f,"attack",.85f,""}},
-            {"throw",new object[]{0f,"ready",.3f,"throw",.85f,""}},
-            {"stagger",new object[]{0f,"hurt",.9f,""}},
-            {"launch",new object[]{0f,"hurt",.9f,""}},
-            {"spin",new object[]{0f,"slash",.25f,"thrust",.5f,"rise",.75f,"cast",.95f,""}},
+            {"thrust",new object[]{0f,"ready",.22f,"thrust",.72f,""}},
+            {"slash",new object[]{0f,"ready",.18f,"slash",.7f,""}},
+            {"rise",new object[]{0f,"ready",.2f,"rise",.72f,""}},
+            {"heavy",new object[]{0f,"ready",.12f,"jump",.36f,"slam",.78f,""}},
+            {"step",new object[]{0f,"run",.68f,""}},
+            {"block",new object[]{0f,"ready",.16f,"guard",.82f,""}},
+            {"cast",new object[]{0f,"ready",.2f,"cast",.84f,""}},
+            {"hurt",new object[]{0f,"hurt",.72f,""}},
+            {"dodge",new object[]{0f,"ready",.16f,"dodge",.72f,""}},
+            {"attack",new object[]{0f,"ready",.22f,"attack",.72f,""}},
+            {"throw",new object[]{0f,"ready",.22f,"throw",.72f,""}},
+            {"stagger",new object[]{0f,"hurt",.78f,""}},
+            {"launch",new object[]{0f,"hurt",.78f,""}},
+            {"spin",new object[]{0f,"ready",.15f,"slash",.35f,"thrust",.58f,"rise",.78f,"cast",.92f,""}},
             {"victory",new object[]{0f,"win",1f,""}},
         };
         static readonly Dictionary<string,float[][]> Move=new Dictionary<string,float[][]>{
@@ -1475,7 +1550,7 @@ namespace HoaSon.UI
             var brt=body.rectTransform;brt.sizeDelta=new Vector2(w,h);brt.anchoredPosition=new Vector2(pose.sizeDelta.x/2,-h/2);
             // rim light: use the pose's own rim if it exists, otherwise hide it while a pose is shown
             var imgs=pose.GetComponentsInChildren<Image>(true);
-            if(imgs.Length>1&&imgs[0]!=body)
+            if(imgs.Length>1&&imgs[0]!=body&&imgs[0].GetComponent<PixAnim>()==null)
             {
                 var rim=imgs[0];string rimName=spr!=null&&spr.name.StartsWith("Chars/")?"Rim/"+spr.name.Substring(6):"Rim/"+artPath+"_"+p; // the pose actually shown (after fallback)
                 Sprite rs=spr!=null?(Art.Has(rimName)?Art.Get(rimName):null)
@@ -1488,7 +1563,7 @@ namespace HoaSon.UI
         {
             if(pose==null)return;
             float t=Time.unscaledTime;
-            float ox=0,oy=1.5f*Mathf.Sin(t*1.8f+phase); // idle: a breath-sized bob, no rotation, no squash
+            float ox=0,oy=Pix.On?0:1.5f*Mathf.Sin(t*1.8f+phase); // idle: a breath-sized bob, no rotation, no squash (pixel: đứng yên, không trượt lệch ô)
             string want=running?"run":"";
             if(act!="")
             {
@@ -1499,7 +1574,15 @@ namespace HoaSon.UI
             }
             Show(want);
             if(t<shakeEnd){float amp=shakeAmp*(shakeEnd-t)/shakeDur;ox+=UnityEngine.Random.Range(-amp,amp);oy+=UnityEngine.Random.Range(-amp*.3f,amp*.3f);}
+            if(t<impactEnd)
+            {
+                float k=Mathf.Clamp01((t-impactStart)/Mathf.Max(.001f,impactDur));
+                float envelope=1-Mathf.SmoothStep(0,1,k);
+                ox+=Mathf.Sin((t-impactStart)*86f)*impactAmp*envelope;
+                oy+=Mathf.Abs(Mathf.Cos((t-impactStart)*43f))*impactAmp*.22f*envelope;
+            }
             pose.localRotation=Quaternion.identity;pose.localScale=Vector3.one;
+            if(Pix.On){ox=Pix.Snap(ox);oy=Pix.Snap(oy);} // nhân vật pixel chỉ dịch theo từng ô
             pose.anchoredPosition=new Vector2(pose.sizeDelta.x/2+ox*dir,-pose.sizeDelta.y+oy);
         }
         static bool Sample(float[][] keys,float k,out float[] r)
@@ -1668,7 +1751,7 @@ namespace HoaSon.UI
             {
                 // melee: Choreograph() already moves the enemy (runs over, or strikes in place if already adjacent / chaining)
                 Tw.After(t0+.22f,()=>{FoeAct(j,"attack");Sfx.Play("hover",.6f,.7f);});
-                Tw.After(t0+.37f,()=>{heroC=SpriteCenter(heroSprite);Sfx.Play("slash",.8f,.8f);var fx=Spawn(Art.UI("fx_slash"),heroC,360,180,new Color(1f,.75f,.7f,.9f));var rt=fx.rectTransform;rt.localRotation=Quaternion.Euler(0,0,180+UnityEngine.Random.Range(-20,20));var g=fx.gameObject.AddComponent<CanvasGroup>();Tw.Scale(rt,.6f,1.1f,.2f);Tw.Fade(g,1,0,.3f,.05f,()=>{if(fx)Destroy(fx.gameObject);});});
+                Tw.After(t0+.37f,()=>{heroC=SpriteCenter(heroSprite);Sfx.Play("slash",.8f,.8f);if(Pix.On&&PixAt(j%2==0?"slash_dark":"claw_dark",new Vector2(heroC.x+300,FeetY),true)!=null)return;var fx=Spawn(Art.UI("fx_slash"),heroC,360,180,new Color(1f,.75f,.7f,.9f));var rt=fx.rectTransform;rt.localRotation=Quaternion.Euler(0,0,180+UnityEngine.Random.Range(-20,20));var g=fx.gameObject.AddComponent<CanvasGroup>();Tw.Scale(rt,.6f,1.1f,.2f);Tw.Fade(g,1,0,.3f,.05f,()=>{if(fx)Destroy(fx.gameObject);});});
                 return;
             }
             Tw.After(t0,()=>RangedAttack(j,style)); // positions are read when the beat starts (the hero may be standing elsewhere)

@@ -53,8 +53,10 @@ namespace HoaSon
                 string p=Path.Combine(profile,"kiem-cac.json");
                 if(File.Exists(p))meta=JsonUtility.FromJson<Meta>(File.ReadAllText(p));
             }
-            catch
+            catch(Exception e)
             {
+                // file hỏng/không đọc được: vẫn vào game với tiến trình mặc định, nhưng GHI LOG để biết vì sao mất tiến trình
+                Debug.LogException(e);
             }
         }
         public void SaveMeta()
@@ -97,6 +99,11 @@ namespace HoaSon
                 return false;
             }
         }
+        /// <summary>
+        /// Bắt đầu một chuyến đi mới ("Hạ sơn"): tạo dữ liệu lượt chơi (Run), bộ bài khởi đầu, hành trang và bản đồ chương 1.
+        /// </summary>
+        /// <param name="seed">Hạt giống ngẫu nhiên. 0 = lấy theo đồng hồ. Cùng seed cho cùng bản đồ và cùng thứ tự rơi bài/đồ,
+        /// nên các bài test dùng seed cố định để kết quả lặp lại được.</param>
         public void New(int seed=0)
         {
             QuitTutorial();
@@ -104,17 +111,25 @@ namespace HoaSon
             if(seed==0)seed=12345;
             run=new Run
             {
-                seed=seed,rng=seed,balance=data.balance.profiles.First(p=>p.id==difficulty).Copy(),layout=2,
+                seed=seed,rng=seed,
+                balance=data.balance.profiles.First(p=>p.id==difficulty).Copy(),
+                layout=2,
                 ascension=Math.Max(0,Math.Min(ascension,meta.ascension))
-            }
-            ;
-            string[] ids=
+            };
+
+            // 1. Bộ bài khởi đầu 16 lá. Ở khung 5 Nhịp: đổi một lá Tấn Bộ thành Hạ Trảm (thêm một đòn đánh) và
+            // đổi MỘT trong hai lá Điều Tức thành Kiếm Khí (07/12): Điều Tức gần như không có việc ở khung 5 Nhịp (Nội Lực luôn dư,
+            // bộ khởi đầu không có lá nào cần tiêu Nội Lực), giả lập cho thấy thay một lá thì trận nhẹ hơn. Kiếm Khí cho Nội Lực một chỗ tiêu.
+            // Vẫn giữ MỘT Điều Tức vì tuyệt kỹ khởi đầu Ngũ Phong Quy Nhất cần đúng lá này (test L5).
+            // Xem GHI-CHU-BO-BAI-KHOI-DAU-2026-12-07.md.
+            run.deck=StarterDeck.Select(x=>new Card(x)).ToList();
+            if(BeatMode)
             {
-                "hoanh","hoanh","truc","truc","thuong","diem","tan","tan","thoai","thoai","bo","gat","gat","hoi","dieu","dieu"
+                run.deck[6].id="ha";
+                run.deck[15].id="kiemkhi";
             }
-            ;
-            run.deck=ids.Select(x=>new Card(x)).ToList();
-            if(BeatMode)run.deck[6].id="ha"; // 5-beat starter: one more strike · fix L5 (03/11): Hoành Bộ stays — the starting ultimate Ngũ Phong (and Liên Hoa, Phá Vân) need it
+
+            // 2. Gói khởi đầu mở khoá sau khi chơi nhiều: thay vài lá và cho học sẵn một kiếm pháp.
             if(pack==1&&meta.runs>0)
             {
                 run.deck[0].id="hoi";
@@ -125,11 +140,15 @@ namespace HoaSon
             {
                 run.deck[0].id="tu";
                 run.deck[4].id="ha";
+                // Gói này giữ nguyên hai Điều Tức của bộ cũ (Triều Dương Quán Kiếm và Triều Dương Phá Vân đều cần Điều Tức trong chuỗi).
+                if(BeatMode)run.deck[15].id="dieu";
                 run.learned.Add("trieu");
                 run.pack="Triều Dương Sơ Tức";
             }
-            if(run.ascension>=5)run.potions[1]=0;
-            if(BeatMode)run.gear.Add(new Gear(ItemsV3.Id(1),0,0)); // Kiếm Gỗ Luyện Tập: the 5-beat backpack starts almost empty
+            if(run.ascension>=5)run.potions[1]=0;   // độ khó từ cấp 5: bỏ sẵn một chai thuốc
+
+            // 3. Hành trang: khung 5 Nhịp bắt đầu gần như trống (chỉ Kiếm Gỗ Luyện Tập); chế độ cũ có 4 món.
+            if(BeatMode)run.gear.Add(new Gear(ItemsV3.Id(1),0,0));
             else
             {
                 run.gear.Add(new Gear("sword",1,1));
@@ -137,35 +156,76 @@ namespace HoaSon
                 run.gear.Add(new Gear("jade",2,0));
                 run.gear.Add(new Gear("mirror",2,1));
             }
+
+            // 4. Sinh bản đồ chương 1, sang màn bản đồ và lưu ngay.
             Map();
             screen="map";
             notice="Hạ sơn. Chuẩn bị hành trang trước khi chọn đường.";
             Save();
         }
+        /// <summary>Mã 16 lá bài khởi đầu (hai lá giống nhau là hai bản sao).</summary>
+        static readonly string[] StarterDeck=
+        {
+            "hoanh","hoanh","truc","truc","thuong","diem","tan","tan","thoai","thoai","bo","gat","gat","hoi","dieu","dieu"
+        };
         int Roll(int n){return Dice.Next(ref run.rng,Math.Max(1,n));}
         T Pick<T>(IList<T> list){return list[Roll(list.Count)];}
-        // Fixed floors pace each chapter; free floors are weighted and constrained.
+        /// <summary>
+        /// Khung cố định của một chương: những tầng KHÔNG ngẫu nhiên, để nhịp độ chương luôn ổn định.
+        /// Tầng 0 luôn là trận thường, tầng cuối là thủ lĩnh, ngay trước đó là nghỉ ngơi. Kho báu (và tinh anh ở chương ngắn)
+        /// nằm ở tầng giữa. Trả về mảng loại nút theo tầng (null = tầng "tự do", sẽ bốc ngẫu nhiên) và tầng của cửa hàng.
+        /// </summary>
+        /// <param name="rows">Số tầng của chương (chương ngắn ≤ 6 tầng, vừa 7–8, dài hơn thì kho báu ở giữa).</param>
+        /// <param name="shopRow">Trả ra: tầng đặt cửa hàng.</param>
         public string[] Template(int rows,out int shopRow)
         {
-            var f=new string[rows];
-            f[0]="combat";f[rows-1]="boss";f[rows-2]="rest";
-            if(rows<=6){f[2]="elite";f[3]="treasure";shopRow=1;}
-            else if(rows<=8){f[4]="treasure";shopRow=5;}
-            else{f[rows/2]="treasure";shopRow=rows/2-1;}
-            return f;
+            var fixedKinds=new string[rows];
+            fixedKinds[0]="combat";
+            fixedKinds[rows-1]="boss";
+            fixedKinds[rows-2]="rest";
+            if(rows<=6){fixedKinds[2]="elite";fixedKinds[3]="treasure";shopRow=1;}
+            else if(rows<=8){fixedKinds[4]="treasure";shopRow=5;}
+            else{fixedKinds[rows/2]="treasure";shopRow=rows/2-1;}
+            return fixedKinds;
         }
-        string FreeNode(int row,int rows,bool eliteTaken)
+        /// <summary>
+        /// Bốc ngẫu nhiên loại nút cho một ô ở tầng tự do, theo TRỌNG SỐ: trận thường 45, sự kiện 22, cửa hàng 6,
+        /// nghỉ ngơi 10 (chỉ từ tầng 3 và chưa sát cuối), thầy kiếm 14 (từ tầng 2; chế độ cũ chỉ 5), tinh anh (từ tầng 3,
+        /// trọng số theo độ khó, mỗi tầng tối đa một tinh anh). Trọng số lớn = dễ gặp hơn.
+        /// Hai tham số thêm để KHÔNG lặp nút: <paramref name="avoid"/> = các loại nút đặc biệt (mọi loại trừ trận thường) đang nằm ngay phía trên,
+        /// bị loại khỏi lần bốc; <paramref name="noShop"/> = tầng ngay trước cửa hàng cố định thì không bốc thêm cửa hàng.
+        /// </summary>
+        string FreeNode(int row,int rows,bool eliteTaken,HashSet<string> avoid,bool noShop)
         {
-            var kinds=new List<string>();var weights=new List<int>();
-            Action<string,int> Add=(k,w)=>{kinds.Add(k);weights.Add(w);};
-            Add("combat",45);Add("event",22);Add("shop",6);
-            if(row>=3&&!eliteTaken)Add("elite",Ascension.EliteWeight(run));
-            if(row>=3&&row<rows-3)Add("rest",10);
-            if(row>=2)Add("mentor",BeatMode?14:5); // mentor = the big kiếm pháp shop
+            var kinds=new List<string>();
+            var weights=new List<int>();
+            Action<string,int> add=(kind,weight)=>{if(avoid.Contains(kind)||(noShop&&kind=="shop"))return;kinds.Add(kind);weights.Add(weight);};
+            add("combat",45);
+            add("event",22);
+            add("shop",6);
+            if(row>=3&&!eliteTaken)add("elite",Ascension.EliteWeight(run));
+            if(row>=3&&row<rows-3)add("rest",10);
+            if(row>=2)add("mentor",BeatMode?14:5);   // thầy kiếm = cửa hàng kiếm pháp lớn
+
+            // Quay số trong tổng trọng số rồi trừ dần: rơi vào khoảng của nút nào thì chọn nút đó.
             int roll=Roll(weights.Sum());
-            for(int i=0;i<kinds.Count;i++){if(roll<weights[i])return kinds[i];roll-=weights[i];}
+            for(int i=0;i<kinds.Count;i++)
+            {
+                if(roll<weights[i])return kinds[i];
+                roll-=weights[i];
+            }
             return "combat";
         }
+        /// <summary>
+        /// SINH BẢN ĐỒ của chương hiện tại (phần "thiết kế màn chơi"). Bản đồ là lưới <see cref="Rows"/> tầng × 4 làn;
+        /// mỗi ô là một loại nút: "combat", "event", "shop", "elite", "rest", "mentor", "treasure" hoặc "boss". Các bước:
+        ///   1. <see cref="Template"/> cho các tầng cố định (đầu, kho báu, nghỉ, thủ lĩnh).
+        ///   2. Tầng tự do: mỗi ô bốc theo trọng số (<see cref="FreeNode"/>); tầng cửa hàng có shop ở hai làn giữa.
+        ///   3. Tránh tầng "cả 4 ô giống hệt" (đỡ nhàm: đổi ô đầu tiên sang loại khác). Đồng thời không để hai nút đặc biệt giống nhau
+        ///      (sự kiện, thầy kiếm, cửa hàng, nghỉ, tinh anh) nối liền nhau: xem <see cref="SpecialAbove"/>.
+        ///   4. Bảo đảm tối thiểu 2 tinh anh (<see cref="EnsureMinimumElites"/>), rồi nối đường đi (<see cref="GenEdges"/>).
+        /// Lưu kết quả vào run.route (mảng phẳng: ô của tầng row, làn lane nằm ở chỉ số row×4+lane).
+        /// </summary>
         public void Map()
         {
             run.route.Clear();
@@ -177,78 +237,149 @@ namespace HoaSon
             var fixedRows=Template(rows,out shopRow);
             for(int row=0;row<rows;row++)
             {
-                bool elite=false;
+                bool eliteInRow=false;
                 var line=new string[Lanes];
                 for(int lane=0;lane<Lanes;lane++)
                 {
                     string kind=fixedRows[row];
                     if(kind==null)
                     {
-                        kind=row==shopRow&&(lane==1||lane==2)?"shop":FreeNode(row,rows,elite);
-                        if(kind=="elite")elite=true;
+                        bool isShopSlot=row==shopRow&&(lane==1||lane==2);
+                        kind=isShopSlot?"shop":FreeNode(row,rows,eliteInRow,SpecialAbove(row,lane),row+1==shopRow);
+                        if(kind=="elite")eliteInRow=true;
                     }
                     line[lane]=kind;
                 }
-                if(fixedRows[row]==null&&line.All(k=>k==line[0]))line[0]=line[0]=="event"?"combat":"event";
+                bool allSame=line.All(k=>k==line[0]);
+                if(fixedRows[row]==null&&allSame)
+                {
+                    // Phá tầng "cả 4 ô giống hệt" bằng cách đổi ô đầu, nhưng vẫn không để trùng loại với nút ngay phía trên.
+                    var above=SpecialAbove(row,0);
+                    string swap=line[0]=="event"?"combat":"event";
+                    if(above.Contains(swap))swap=row>=2&&line[0]!="mentor"&&!above.Contains("mentor")?"mentor":null;
+                    if(swap!=null)line[0]=swap;
+                }
                 run.route.AddRange(line);
             }
-            // At least two elites per chapter (outside the short finale), one per row so every elite stays avoidable.
+            EnsureMinimumElites(rows,fixedRows,shopRow);
+            GenEdges();
+        }
+        /// <summary>
+        /// Các loại nút ĐẶC BIỆT (mọi loại trừ trận thường) ở tầng liền trên, cùng làn hoặc làn kề. Đường nối chỉ đi thẳng hoặc chéo sang
+        /// làn kề, nên đây chính là mọi nút có thể dẫn thẳng tới ô (row, lane). Dùng để không đặt hai nút đặc biệt giống nhau liền nhau.
+        /// </summary>
+        HashSet<string> SpecialAbove(int row,int lane)
+        {
+            var kinds=new HashSet<string>();
+            if(row<=0)return kinds;
+            for(int l=Math.Max(0,lane-1);l<=Math.Min(Lanes-1,lane+1);l++)
+            {
+                string k=run.route[(row-1)*Lanes+l];
+                if(k!="combat")kinds.Add(k);
+            }
+            return kinds;
+        }
+        /// <summary>Có tinh anh ở tầng liền trên hoặc liền dưới, cùng làn hoặc làn kề không? (để không đặt hai tinh anh nối liền nhau)</summary>
+        bool EliteNear(int row,int lane)
+        {
+            int total=run.route.Count/Lanes;
+            for(int r=row-1;r<=row+1;r+=2)
+            {
+                if(r<0||r>=total)continue;
+                for(int l=Math.Max(0,lane-1);l<=Math.Min(Lanes-1,lane+1);l++)
+                    if(run.route[r*Lanes+l]=="elite")return true;
+            }
+            return false;
+        }
+        /// <summary>
+        /// Chương dài (&gt; 6 tầng) phải có ít nhất 2 tinh anh. Nếu bốc ngẫu nhiên chưa đủ thì đặt thêm vào tầng tự do
+        /// (thử tối đa 120 lần, không đặt sát một tinh anh khác), mỗi tầng chỉ một tinh anh để người chơi luôn có đường tránh.
+        /// </summary>
+        void EnsureMinimumElites(int rows,string[] fixedRows,int shopRow)
+        {
             int need=rows>6?2:0;
-            for(int tries=0;tries<40&&run.route.Count(k=>k=="elite")<need;tries++)
+            for(int tries=0;tries<120&&run.route.Count(k=>k=="elite")<need;tries++)
             {
                 int row=3+Roll(rows-6),lane=Roll(Lanes);
                 if(fixedRows[row]!=null||row==shopRow)continue;
                 if(Enumerable.Range(0,Lanes).Any(l=>run.route[row*Lanes+l]=="elite"))continue;
+                if(EliteNear(row,lane))continue;
                 run.route[row*Lanes+lane]="elite";
             }
-            GenEdges();
         }
+        /// <summary>Loại nút của ô (tầng row, làn lane) trên bản đồ hiện tại.</summary>
         public string Node(int row,int lane){return run.route[row*Lanes+lane];}
-        // Non-crossing links: every node keeps its straight link; each neighbour pair gets at most one diagonal.
+        /// <summary>
+        /// Nối đường giữa các tầng. Mỗi nút luôn có đường đi thẳng xuống nút cùng làn ở tầng sau; ngoài ra mỗi cặp làn kề nhau
+        /// có tối đa MỘT đường chéo (trái→phải hoặc phải→trái, không bao giờ cắt nhau). Kết quả lưu ở run.diag:
+        /// với mỗi tầng có 3 số (cho 3 cặp làn kề): 0 = không có đường chéo, 1 = chéo "làn a → a+1", 2 = chéo "làn a+1 → a".
+        /// </summary>
         public void GenEdges()
         {
             int rows=Rows,shopRow;
             Template(rows,out shopRow);
             run.diag.Clear();
-            for(int r=0;r<rows;r++)
+            for(int row=0;row<rows;row++)
             {
-                var d=new int[Lanes-1];
-                if(r<rows-1)
-                {
-                    for(int p=0;p<Lanes-1;p++){int roll=Roll(10);d[p]=roll<3?0:roll<6?1:2;}
-                    // the next floor's shop must be reachable from every lane
-                    if(r+1==shopRow&&!MergedRow(r+1)){d[0]=1;d[Lanes-2]=2;}
-                    // a node facing an elite straight ahead gets a side exit, so elites stay optional
-                    for(int a=0;a<Lanes&&!MergedRow(r+1);a++)
-                    {
-                        if(Node(r+1,a)!="elite")continue;
-                        bool left=a>0&&d[a-1]==2,right=a<Lanes-1&&d[a]==1;
-                        if(left||right)continue;
-                        if(a<Lanes-1)d[a]=1;else d[a-1]=2;
-                    }
-                }
-                run.diag.AddRange(d);
+                var diagonals=new int[Lanes-1];
+                if(row<rows-1)RollDiagonals(row,shopRow,diagonals);   // tầng cuối không đi tiếp đâu nữa
+                run.diag.AddRange(diagonals);
             }
         }
+        /// <summary>Quay đường chéo cho một tầng (30% không chéo, 30% chéo phải, 40% chéo trái) rồi sửa lại cho đúng luật.</summary>
+        void RollDiagonals(int row,int shopRow,int[] diagonals)
+        {
+            for(int pair=0;pair<Lanes-1;pair++)
+            {
+                int roll=Roll(10);
+                diagonals[pair]=roll<3?0:roll<6?1:2;
+            }
+            if(MergedRow(row+1))return;   // tầng sau toàn một loại nút: đi lối nào cũng như nhau, khỏi sửa
+
+            // Luật 1: cửa hàng ở tầng sau phải tới được từ MỌI làn (ép hai đường chéo ngoài cùng hướng vào giữa).
+            if(row+1==shopRow){diagonals[0]=1;diagonals[Lanes-2]=2;}
+
+            // Luật 2: tinh anh phải có thể né. Nếu một nút đối diện thẳng với tinh anh mà chưa có lối chéo ra bên cạnh, thêm một lối.
+            for(int lane=0;lane<Lanes;lane++)
+            {
+                if(Node(row+1,lane)!="elite")continue;
+                bool reachFromLeft=lane>0&&diagonals[lane-1]==2;
+                bool reachFromRight=lane<Lanes-1&&diagonals[lane]==1;
+                if(reachFromLeft||reachFromRight)continue;
+                if(lane<Lanes-1)diagonals[lane]=1;else diagonals[lane-1]=2;
+            }
+        }
+        /// <summary>Từ làn a ở tầng row có đi được sang làn b ở tầng row+1 không? (đi thẳng luôn được; chéo thì tra run.diag)</summary>
         public bool Edge(int row,int a,int b)
         {
             if(a==b)return true;
-            if(run.diag.Count<(row+1)*(Lanes-1))return Math.Abs(a-b)<=1;
+            if(run.diag.Count<(row+1)*(Lanes-1))return Math.Abs(a-b)<=1;   // bản lưu cũ chưa có đường chéo: cho đi kề
             if(b==a+1)return run.diag[row*(Lanes-1)+a]==1;
             if(b==a-1)return run.diag[row*(Lanes-1)+b]==2;
             return false;
         }
+        /// <summary>Tầng này có cả 4 ô cùng một loại nút không? (khi đó bản đồ coi như một nút duy nhất, đi lối nào cũng được)</summary>
         public bool MergedRow(int row)
         {
             if(run==null||row<0||(row+1)*Lanes>run.route.Count)return false;
-            for(int l=1;l<Lanes;l++)if(run.route[row*Lanes+l]!=run.route[row*Lanes])return false;
+            for(int lane=1;lane<Lanes;lane++)
+                if(run.route[row*Lanes+lane]!=run.route[row*Lanes])return false;
             return true;
         }
+        /// <summary>
+        /// Người chơi có được bước vào ô (row, lane) không? Phải đúng tầng đang đứng; ở tầng 0 hoặc khi tầng gộp thì đi tự do,
+        /// còn lại phải có đường nối từ làn hiện tại (<see cref="Edge"/>).
+        /// </summary>
         public bool CanEnter(int row,int lane)
         {
-            return run!=null&&row>=0&&row<Rows&&lane>=0&&lane<Lanes&&row==run.row
-                &&(row==0||MergedRow(row)||MergedRow(row-1)||Edge(row-1,run.lane,lane));
+            bool inRange=run!=null&&row>=0&&row<Rows&&lane>=0&&lane<Lanes;
+            if(!inRange||row!=run.row)return false;
+            return row==0||MergedRow(row)||MergedRow(row-1)||Edge(row-1,run.lane,lane);
         }
+        /// <summary>
+        /// Bước vào một ô trên bản đồ và chuyển sang màn tương ứng: trận đấu (thường/tinh anh/thủ lĩnh), cửa hàng,
+        /// kho báu (chọn một món đồ), hoặc màn nghỉ ngơi / thầy kiếm / sự kiện. Không làm gì nếu <see cref="CanEnter"/> không cho phép.
+        /// </summary>
         public void Enter(int row,int lane)
         {
             if(!CanEnter(row,lane))return;
@@ -260,23 +391,7 @@ namespace HoaSon
             bonusSilver=0;
             if(node=="combat"||node=="elite"||node=="boss")
             {
-                var ch=Chapter;
-                bossFight=node=="boss";
-                var ids=new List<string>();
-                if(bossFight)ids.Add(ch.boss);
-                else if(node=="elite")ids.Add(Pick(ch.elite.Split('|')));
-                else
-                {
-                    var pool=run.combats<3?ch.easy:ch.hard;
-                    ids.AddRange(Pick(pool).Split('+'));
-                    run.combats++;
-                    if(run.escort)
-                    {
-                        ids.Add(Pick(ch.easy).Split('+')[0]);
-                        run.escort=false;
-                    }
-                }
-                Fight(ids);
+                Fight(ChooseEnemies());
             }
             else if(node=="shop")
             {
@@ -291,9 +406,39 @@ namespace HoaSon
             }
             else
             {
-                screen=node;
+                screen=node;   // "rest", "mentor", "event": màn trùng tên với loại nút
                 if(node=="event")eventIndex=NextEvent();
             }
+        }
+        /// <summary>
+        /// Chọn danh sách kẻ địch cho trận sắp đánh: thủ lĩnh của chương, một tinh anh ngẫu nhiên, hoặc một nhóm thường.
+        /// 3 trận thường đầu mỗi chương lấy từ nhóm "dễ", sau đó từ nhóm "khó"; có sự kiện hộ tống thì thêm một địch dễ.
+        /// </summary>
+        List<string> ChooseEnemies()
+        {
+            var chapter=Chapter;
+            bossFight=node=="boss";
+            var ids=new List<string>();
+            if(bossFight)
+            {
+                ids.Add(chapter.boss);
+            }
+            else if(node=="elite")
+            {
+                ids.Add(Pick(chapter.elite.Split('|')));
+            }
+            else
+            {
+                var pool=run.combats<3?chapter.easy:chapter.hard;
+                ids.AddRange(Pick(pool).Split('+'));   // một nhóm có thể ghi "a+b" = nhiều địch cùng lúc
+                run.combats++;
+                if(run.escort)
+                {
+                    ids.Add(Pick(chapter.easy).Split('+')[0]);
+                    run.escort=false;
+                }
+            }
+            return ids;
         }
         void Fight(IEnumerable<string> ids)
         {
@@ -312,46 +457,76 @@ namespace HoaSon
         // ------------------------------------------------------------------ rewards
         public bool Owns(string id){return run.gear.Any(g=>g.id==id);}
         public const int SkipCardSilver=12;
+        /// <summary>
+        /// Rút n lá bài khác nhau làm phần thưởng/hàng bán (trả về dạng "card:mã"). Lá trong "túi" xuất hiện nhiều lần
+        /// thì dễ trúng hơn (xem <see cref="CardPool"/>). Ở khung 5 Nhịp luôn có ít nhất một lá Kiếm (đòn đánh) để người chơi
+        /// không bị chọn toàn bài phòng thủ: nếu chưa có, lá cuối bị đổi thành một lá Kiếm ngẫu nhiên.
+        /// </summary>
         public string[] Cards(int n)
         {
-            // Common and starter cards are twice as likely as rare ones.
-            var pool=data.cards.Where(c=>BeatMode||!BeatEngine.BeatOnly(c.id)).SelectMany(c=>c.rarity=="rare"?new[]{c.id}:new[]{c.id,c.id}).ToList();
-            if(BeatMode)
-            {
-                // playtest: too many Bộ/Thủ offers — sword and qi cards are weighted up, heavy multi-beat cards appear more
-                pool=new List<string>();
-                foreach(var c in data.cards)
-                {
-                    int w=c.group=="Kiếm"?4:c.group=="Khí"?2:1;
-                    if(BeatEngine.BeatOnly(c.id))w=3;
-                    for(int k=0;k<w;k++)pool.Add(c.id);
-                }
-            }
+            var pool=CardPool();
             var list=new List<string>();
-            while(list.Count<n&&pool.Count>0){var c=Pick(pool);pool.RemoveAll(x=>x==c);list.Add("card:"+c);}
+            while(list.Count<n&&pool.Count>0)
+            {
+                var picked=Pick(pool);
+                pool.RemoveAll(x=>x==picked);   // đã rút thì bỏ mọi bản sao khỏi túi: không trùng lá
+                list.Add("card:"+picked);
+            }
             if(BeatMode&&list.Count>0&&!list.Any(x=>data.Card(x.Substring(5)).group=="Kiếm"))
             {
                 var swords=data.cards.Where(c=>c.group=="Kiếm").Select(c=>c.id).ToList();
-                list[list.Count-1]="card:"+Pick(swords); // always at least one attack card on offer
+                list[list.Count-1]="card:"+Pick(swords);
             }
             return list.ToArray();
+        }
+        /// <summary>
+        /// "Túi bốc thăm": mỗi lá bài được bỏ vào túi nhiều bản sao tuỳ độ hiếm; càng nhiều bản sao càng dễ bốc trúng.
+        /// Khung 5 Nhịp: lá Kiếm 4 bản, lá Khí 2, lá khác 1, bài chỉ có ở 5 Nhịp 3 (thử nghiệm cho thấy trước đây ra quá nhiều bài Bộ/Thủ).
+        /// Chế độ cũ: lá thường 2 bản, lá hiếm 1 bản, và không có bài chỉ-5-Nhịp.
+        /// </summary>
+        List<string> CardPool()
+        {
+            var pool=new List<string>();
+            foreach(var card in data.cards)
+            {
+                int copies;
+                if(BeatMode)
+                {
+                    copies=card.group=="Kiếm"?4:card.group=="Khí"?2:1;
+                    if(BeatEngine.BeatOnly(card.id))copies=3;
+                }
+                else
+                {
+                    if(BeatEngine.BeatOnly(card.id))continue;
+                    copies=card.rarity=="rare"?1:2;
+                }
+                for(int k=0;k<copies;k++)pool.Add(card.id);
+            }
+            return pool;
         }
         List<string> ItemPool(params string[] rarities)
         {
             bool swordFull=Inventory.Swords(data,run)>=2;
             return data.items.Where(i=>rarities.Contains(i.rarity)&&!Owns(i.id)&&!(swordFull&&i.tag=="sword")).Select(i=>i.id).ToList();
         }
-        // 5-beat frame: roll from the 66-item catalogue by chapter drop table; bump raises the tier (elite +1, boss +2).
+        /// <summary>
+        /// Rút n món đồ khác nhau từ danh mục 66 món của khung 5 Nhịp (trả về dạng "item:mã").
+        /// Mỗi món: (1) quay bậc hiếm theo bảng rơi của chương (ch.1 ra nhiều bậc thấp, chương sau bậc cao hơn),
+        /// (2) cộng thêm <paramref name="bump"/> bậc (tinh anh +1, thủ lĩnh +2), tối đa bậc 6, (3) chọn ngẫu nhiên một món cùng bậc
+        /// chưa có trong danh sách. Tối đa 200 lần thử để không bao giờ lặp vô hạn khi hết món.
+        /// </summary>
         public string[] V3Items(int n,int bump)
         {
-            var w=ItemsV3.Drop[Mathf.Clamp(run.chapter,0,4)];
-            var list=new List<string>();int guard=0;
+            var dropWeights=ItemsV3.Drop[Mathf.Clamp(run.chapter,0,4)];
+            var list=new List<string>();
+            int guard=0;
             while(list.Count<n&&guard++<200)
             {
-                int tot=w.Sum(),k=Roll(tot),t=0;
-                while(k>=w[t]){k-=w[t];t++;}
-                t=Math.Min(6,t+bump);
-                var pool=ItemsV3.All.Where(v=>v.tier==t&&!list.Contains(ItemsV3.Id(v.n))&&!(v.n==61&&Owns(ItemsV3.Id(61)))).ToList();
+                // quay bậc: trừ dần trọng số cho tới khi rơi vào một bậc
+                int total=dropWeights.Sum(),roll=Roll(total),tier=0;
+                while(roll>=dropWeights[tier]){roll-=dropWeights[tier];tier++;}
+                tier=Math.Min(6,tier+bump);
+                var pool=ItemsV3.All.Where(v=>v.tier==tier&&!list.Contains(ItemsV3.Id(v.n))&&!(v.n==61&&Owns(ItemsV3.Id(61)))).ToList();
                 if(pool.Count==0)continue;
                 list.Add(ItemsV3.Id(Pick(pool).n));
             }
@@ -380,6 +555,10 @@ namespace HoaSon
             while(list.Count<n&&pool.Count>0){var i=Pick(pool);pool.Remove(i);list.Add("item:"+i);}
             return list.ToArray();
         }
+        /// <summary>
+        /// Mở màn phần thưởng với một hoặc nhiều "nhóm" lựa chọn (ví dụ nhóm đồ rồi nhóm bài); nhóm rỗng bị bỏ qua.
+        /// Không có nhóm nào thì coi như xong và sang tầng kế.
+        /// </summary>
         public void Offer(params string[][] groups)
         {
             rewardGroups=groups.Where(g=>g!=null&&g.Length>0).ToList();
@@ -387,95 +566,157 @@ namespace HoaSon
             rewards=rewardGroups[0];
             screen="reward";
         }
+        /// <summary>
+        /// Xét kết quả trận đấu; gọi sau mỗi lần Xuất Chiêu. Ba khả năng:
+        ///   • Học Kiếm (màn hướng dẫn): không bao giờ thua, xong khi hạ được đối thủ tập (<see cref="CheckTutorialFight"/>);
+        ///   • hết Sinh lực: Ngọc Phù Hộ Mệnh cứu một lần, không thì thua (<see cref="OnHeroDown"/>);
+        ///   • hạ hết kẻ địch: tính thưởng theo loại trận (<see cref="OnFightWon"/>).
+        /// </summary>
         public void CheckCombat()
         {
             if(screen!="combat")return;
-            if(tutorial!=null)
-            {
-                if(battle.s.hp<=0){battle.s.hp=30;beat.Log("Học Kiếm: sư huynh đỡ bạn dậy, hồi 30 Sinh lực.");}
-                if(battle.s.enemies.All(e=>e.hp<=0)){tutorial.won=true;meta.tutorial=1;SaveMeta();ForceBeat=false;screen="tutorial_end";}
-                return;
-            }
+            if(tutorial!=null){CheckTutorialFight();return;}
+            if(battle.s.hp<=0){OnHeroDown();return;}
+            if(battle.s.enemies.All(e=>e.hp<=0))OnFightWon();
+        }
+        /// <summary>Học Kiếm: ngã thì sư huynh đỡ dậy (hồi 30); hạ đối thủ tập thì ghi nhận đã học xong và sang màn kết thúc.</summary>
+        void CheckTutorialFight()
+        {
             if(battle.s.hp<=0)
             {
-                var charm=run.gear.FirstOrDefault(g=>g.id=="amulet"&&g.x>=0);
-                if(charm!=null)
-                {
-                    run.gear.Remove(charm);
-                    battle.s.hp=15;
-                    battle.Log("Ngọc Phù Hộ Mệnh vỡ: hồi 15 Sinh lực.");
-                    notice="Ngọc Phù Hộ Mệnh đã vỡ.";
-                    return;
-                }
-                run.hp=0;
-                End(false);
-                return;
+                battle.s.hp=30;
+                beat.Log("Học Kiếm: sư huynh đỡ bạn dậy, hồi 30 Sinh lực.");
             }
             if(battle.s.enemies.All(e=>e.hp<=0))
             {
-                run.hp=Math.Min(run.maxHp,battle.s.hp);
-                run.rng=battle.s.rng;
-                run.wins++;
-                string v3note=BeatMode?ItemsV3.AfterWin(data,run,beat):"";
-                if(bossFight)
-                {
-                    meta.bosses++;
-                    SaveMeta();
-                    if(run.chapter>=data.chapters.Length-1){End(true);return;}
-                    int bs=BeatMode?ItemsV3.GoldGain(data,run,35,beat):35;
-                    run.silver+=bs;
-                    run.silver+=30;
-                    run.maxHp+=BossMaxHpGain;
-                    run.hp+=BossMaxHpGain;
-                    string grid=run.expansion<3?" · Hành Trang mở rộng":"";
-                    if(run.expansion<3)run.expansion++;
-                    notice="Hạ thủ lĩnh: +"+bs+" Bạc, +30 Bạc, +"+BossMaxHpGain+" Sinh lực tối đa"+(BeatMode?" · Balo lớn thêm ở chương sau":grid)+"."+(v3note!=""?" "+v3note+".":"");
-                    rewardTitle="Chiến lợi phẩm thủ lĩnh";
-                    Offer(Legendary(2),Cards(3));
-                    return;
-                }
-                if(node=="elite")
-                {
-                    int silver=25+Roll(11);
-                    if(BeatMode)silver=ItemsV3.GoldGain(data,run,silver,beat);
-                    run.silver+=silver;
-                    run.silver+=15;
-                    run.elites++;
-                    bool potion=Roll(100)<60&&Inventory.AddPotion(data,run,Roll(4));
-                    notice="Hạ tinh anh: +"+silver+" Bạc, +15 Bạc"+(potion?", +1 dược phẩm":"")+"."+(v3note!=""?" "+v3note+".":"");
-                    rewardTitle="Chiến lợi phẩm tinh anh";
-                    if(hardElite){hardElite=false;rewardTitle="Cao thủ ẩn danh tâm phục";Offer(Items(3,true),new[]{"item:"+TierItem(4)},Cards(3));return;}
-                    Offer(Items(3,true),Cards(3));
-                    return;
-                }
-                int gain=12+Roll(7)+bonusSilver;
-                if(BeatMode)gain=ItemsV3.GoldGain(data,run,gain,beat);
-                run.silver+=gain;
-                bool p2=Roll(100)<35&&Inventory.AddPotion(data,run,Roll(4));
-                notice="Thắng trận: +"+gain+" Bạc"+(p2?", +1 dược phẩm":"")+"."+(v3note!=""?" "+v3note+".":"");
-                rewardTitle="Chiến thắng";
-                if(BeatMode&&Roll(2)==0)Offer(Items(3,false),Cards(3)); // 5-beat frame: half the fights also offer an item
-                else Offer(Cards(3));
+                tutorial.won=true;
+                meta.tutorial=1;
+                SaveMeta();
+                ForceBeat=false;
+                screen="tutorial_end";
             }
         }
+        /// <summary>Hết Sinh lực: nếu có Ngọc Phù Hộ Mệnh trong balo thì nó vỡ và cứu (hồi 15), nếu không chuyến đi kết thúc (thua).</summary>
+        void OnHeroDown()
+        {
+            var charm=run.gear.FirstOrDefault(g=>g.id=="amulet"&&g.x>=0);   // x>=0: món đang nằm trong balo (không phải trong kho chờ)
+            if(charm!=null)
+            {
+                run.gear.Remove(charm);
+                battle.s.hp=15;
+                battle.Log("Ngọc Phù Hộ Mệnh vỡ: hồi 15 Sinh lực.");
+                notice="Ngọc Phù Hộ Mệnh đã vỡ.";
+                return;
+            }
+            run.hp=0;
+            End(false);
+        }
+        /// <summary>
+        /// Thắng trận: (1) mang Sinh lực và hạt giống ngẫu nhiên từ trận về lượt chơi, tính hiệu ứng "sau thắng" của đồ (khung 5 Nhịp),
+        /// (2) phát thưởng riêng cho từng loại trận: thủ lĩnh, tinh anh hoặc trận thường.
+        /// </summary>
+        void OnFightWon()
+        {
+            run.hp=Math.Min(run.maxHp,battle.s.hp);
+            run.rng=battle.s.rng;
+            run.wins++;
+            string itemNote=BeatMode?ItemsV3.AfterWin(data,run,beat):"";
+            string noteSuffix=itemNote!=""?" "+itemNote+".":"";   // đoạn ghi chú nối vào cuối thông báo thưởng
+            if(bossFight)RewardBossWin(noteSuffix);
+            else if(node=="elite")RewardEliteWin(noteSuffix);
+            else RewardNormalWin(noteSuffix);
+        }
+        /// <summary>
+        /// Thưởng hạ thủ lĩnh: +65 Bạc (35 có thể tăng nhờ đồ, +30 cố định), tăng Sinh lực tối đa, mở rộng Hành Trang (chế độ cũ),
+        /// rồi chọn 1 trong 2 đồ Vàng và 3 lá bài. Hạ thủ lĩnh cuối cùng = thắng cả chuyến đi.
+        /// </summary>
+        void RewardBossWin(string noteSuffix)
+        {
+            meta.bosses++;
+            SaveMeta();
+            if(run.chapter>=data.chapters.Length-1){End(true);return;}
+            int bossSilver=BeatMode?ItemsV3.GoldGain(data,run,35,beat):35;
+            run.silver+=bossSilver;
+            run.silver+=30;
+            run.maxHp+=BossMaxHpGain;
+            run.hp+=BossMaxHpGain;
+            string gridNote=run.expansion<3?" · Hành Trang mở rộng":"";
+            if(run.expansion<3)run.expansion++;
+            notice="Hạ thủ lĩnh: +"+bossSilver+" Bạc, +30 Bạc, +"+BossMaxHpGain+" Sinh lực tối đa"
+                +(BeatMode?" · Balo lớn thêm ở chương sau":gridNote)+"."+noteSuffix;
+            rewardTitle="Chiến lợi phẩm thủ lĩnh";
+            Offer(Legendary(2),Cards(3));
+        }
+        /// <summary>
+        /// Thưởng hạ tinh anh: 25–35 Bạc + 15, 60% có thêm một chai thuốc, rồi chọn đồ và bài.
+        /// Riêng "cao thủ ẩn danh" (sự kiện 14) thì thêm một món Vàng.
+        /// </summary>
+        void RewardEliteWin(string noteSuffix)
+        {
+            int silver=25+Roll(11);
+            if(BeatMode)silver=ItemsV3.GoldGain(data,run,silver,beat);
+            run.silver+=silver;
+            run.silver+=15;
+            run.elites++;
+            bool gotPotion=Roll(100)<60&&Inventory.AddPotion(data,run,Roll(4));
+            notice="Hạ tinh anh: +"+silver+" Bạc, +15 Bạc"+(gotPotion?", +1 dược phẩm":"")+"."+noteSuffix;
+            rewardTitle="Chiến lợi phẩm tinh anh";
+            if(hardElite)
+            {
+                hardElite=false;
+                rewardTitle="Cao thủ ẩn danh tâm phục";
+                Offer(Items(3,true),new[]{"item:"+TierItem(4)},Cards(3));
+                return;
+            }
+            Offer(Items(3,true),Cards(3));
+        }
+        /// <summary>Thưởng trận thường: 12–18 Bạc, 35% có thuốc, chọn 1 trong 3 bài; khung 5 Nhịp có 50% thêm lựa chọn đồ.</summary>
+        void RewardNormalWin(string noteSuffix)
+        {
+            int silver=12+Roll(7)+bonusSilver;
+            if(BeatMode)silver=ItemsV3.GoldGain(data,run,silver,beat);
+            run.silver+=silver;
+            bool gotPotion=Roll(100)<35&&Inventory.AddPotion(data,run,Roll(4));
+            notice="Thắng trận: +"+silver+" Bạc"+(gotPotion?", +1 dược phẩm":"")+"."+noteSuffix;
+            rewardTitle="Chiến thắng";
+            if(BeatMode&&Roll(2)==0)Offer(Items(3,false),Cards(3));
+            else Offer(Cards(3));
+        }
+        /// <summary>
+        /// Người chơi chọn một phần thưởng. <paramref name="id"/> có dạng "card:mã", "item:mã", "potion:số", "silver",
+        /// hoặc "" (bỏ qua; ở khung 5 Nhịp bỏ qua một nhóm bài được 12 Bạc vì bộ bài gọn thì dễ rút trúng chiêu).
+        /// Sau đó: còn nhóm thưởng kế thì hiện nhóm đó, hết thì sang tầng kế (<see cref="Complete"/>).
+        /// </summary>
         public void Reward(string id)
         {
             if(id.StartsWith("card:"))run.deck.Add(new Card(id.Substring(5)));
             if(id.StartsWith("item:"))
             {
-                var g=new Gear(id.Substring(5));
-                run.gear.Add(g);OnGain(g);
-                notice=data.Item(g.id).name+(Inventory.AutoPlace(data,run,g)?" đã vào Hành Trang.":" nằm trong kho chờ xếp.");
+                var gear=new Gear(id.Substring(5));
+                run.gear.Add(gear);
+                OnGain(gear);
+                notice=data.Item(gear.id).name+(Inventory.AutoPlace(data,run,gear)?" đã vào Hành Trang.":" nằm trong kho chờ xếp.");
             }
             if(id.StartsWith("potion:"))Inventory.AddPotion(data,run,int.Parse(id.Substring(7)));
             if(id=="silver")run.silver+=25;
-            if(id==""&&BeatMode&&rewards!=null&&rewards.Length>0&&rewards[0].StartsWith("card:")){run.silver+=SkipCardSilver;notice="Bỏ qua thẻ: +"+SkipCardSilver+" Bạc (bộ bài gọn rút trúng chiêu dễ hơn).";}
+
+            bool skippedCards=id==""&&BeatMode&&rewards!=null&&rewards.Length>0&&rewards[0].StartsWith("card:");
+            if(skippedCards)
+            {
+                run.silver+=SkipCardSilver;
+                notice="Bỏ qua thẻ: +"+SkipCardSilver+" Bạc (bộ bài gọn rút trúng chiêu dễ hơn).";
+            }
+
             if(rewardGroups.Count>0)rewardGroups.RemoveAt(0);
             if(rewardGroups.Count>0){rewards=rewardGroups[0];return;}
             rewards=new string[0];
             Complete();
         }
         public void SkipRewards(){while(screen=="reward")Reward("");}
+        /// <summary>
+        /// Hoàn thành nút hiện tại và quay về bản đồ. Vừa xong thủ lĩnh thì sang chương mới (hồi một ít Sinh lực, sinh bản đồ mới),
+        /// ngược lại thì xuống tầng kế. Luôn lưu game ở ranh giới này, nên thoát giữa chừng sẽ khôi phục tại đây.
+        /// </summary>
         public void Complete()
         {
             if(node=="boss")
@@ -492,30 +733,82 @@ namespace HoaSon
             screen="map";
             Save();
         }
-        // ------------------------------------------------------------------ shop, rest, mentor
-        public int CardPrice(string id){var c=data.Card(id);return Ascension.Price(run,c.rarity=="rare"?55:c.group=="Kiếm"||c.group=="Thủ"?35:25);}
-        public int ItemPrice(string id){int p=Ascension.Price(run,data.Item(id).price);return BeatMode&&ItemsV3.Is(id)?ItemsV3.ShopPrice(data,run,p):p;}
+        /// <summary>Giá một lá bài ở cửa hàng: hiếm 55, lá Kiếm/Thủ 35, còn lại 25 Bạc; rồi nhân hệ số độ khó (Ascension).</summary>
+        public int CardPrice(string id)
+        {
+            var card=data.Card(id);
+            int basePrice=card.rarity=="rare"?55:card.group=="Kiếm"||card.group=="Thủ"?35:25;
+            return Ascension.Price(run,basePrice);
+        }
+        /// <summary>Giá một món đồ: giá gốc của món nhân hệ số độ khó; đồ 5 Nhịp còn chịu thêm giảm giá của vật phẩm (Túi Gấm Thương Nhân −10%).</summary>
+        public int ItemPrice(string id)
+        {
+            int price=Ascension.Price(run,data.Item(id).price);
+            return BeatMode&&ItemsV3.Is(id)?ItemsV3.ShopPrice(data,run,price):price;
+        }
         public int ExpandPrice{get{return Ascension.Price(run,40+run.expansion*30);}}
         public int RemovePrice{get{return Ascension.Price(run,40);}}
         public int PotionPackPrice{get{return Ascension.Price(run,25);}}
+        // Cửa hàng (15/11): lá bài gộp chung một kệ với vật phẩm. Mỗi ô có ShopCardChance% ra thẻ (tối đa ShopCardMax thẻ), còn lại là vật phẩm.
+        public const int ShopCardChance=25,ShopCardMax=2,ShopExtraSlots=3;
+        public int ShopGoodsSlots{get{return (BeatMode?ItemsV3.ShopSlots(data,run):3)+ShopExtraSlots;}}
+        /// <summary>
+        /// Bày hàng lên KỆ CHUNG của cửa hàng (thẻ và đồ trộn lẫn, thẻ chỉ thỉnh thoảng mới có). Các bước:
+        ///   1. Số ô = <see cref="ShopGoodsSlots"/>; quay xem có bao nhiêu ô là thẻ (<see cref="RollCardCount"/>).
+        ///   2. Lấy đúng số thẻ đó (hàng bán gọi "c"+mã) và lấp phần còn lại bằng đồ (gọi "i"+mã).
+        ///   3. Xáo trộn để thẻ không luôn nằm đầu kệ, rồi ghi vào run.shopStock.
+        /// </summary>
+        void StockGoods()
+        {
+            int slots=ShopGoodsSlots;
+            int cardCount=RollCardCount(slots);
+            // Cards(3) luôn ép lá cuối thành Kiếm nếu chưa có; chỉ lấy các lá đầu để thẻ trong shop không bị lệch.
+            string[] cards=cardCount>0?Cards(3).Take(cardCount).ToArray():new string[0];
+            string[] items=Items(slots-cards.Length,false);
+            var goods=cards.Select(c=>"c"+c.Substring(5)).Concat(items.Select(i=>"i"+i.Substring(5))).ToList();   // Substring(5) bỏ tiền tố "card:"/"item:"
+            Shuffle(goods);
+            run.shopStock.AddRange(goods);
+        }
+        /// <summary>Quay số thẻ trên kệ: mỗi ô thử một lần với xác suất <see cref="ShopCardChance"/>%, dừng khi đủ <see cref="ShopCardMax"/>.</summary>
+        int RollCardCount(int slots)
+        {
+            int cardCount=0;
+            for(int i=0;i<slots;i++)
+                if(cardCount<ShopCardMax&&Roll(100)<ShopCardChance)cardCount++;
+            return cardCount;
+        }
+        /// <summary>Xáo trộn danh sách tại chỗ (Fisher–Yates) bằng bộ ngẫu nhiên của lượt chơi, nên cùng seed cho cùng thứ tự.</summary>
+        void Shuffle<T>(IList<T> list)
+        {
+            for(int i=list.Count-1;i>0;i--)
+            {
+                int j=Roll(i+1);
+                T tmp=list[i];list[i]=list[j];list[j]=tmp;
+            }
+        }
+        /// <summary>
+        /// Làm mới toàn bộ hàng khi bước vào cửa hàng: kệ chung thẻ + đồ, ba kiếm pháp (khung 5 Nhịp), và đặt lại số lần Đổi hàng.
+        /// Hàng lưu trong run.shopStock dưới dạng chuỗi có tiền tố: "c…" thẻ, "i…" đồ, "m…" kiếm pháp.
+        /// </summary>
         public void Stock()
         {
             run.shopStock.Clear();
-            var cards=Cards(5);
-            run.shopStock.AddRange(cards.Select(c=>"c"+c.Substring(5)));
-            run.shopStock.AddRange(Items(BeatMode?ItemsV3.ShopSlots(data,run):3,false).Select(i=>"i"+i.Substring(5)));
+            StockGoods();
             if(BeatMode)StockMoves();
             run.rerolls=0;
         }
-        // Shop reroll (5-beat frame): replaces the unsold items, price grows each time this visit.
+        /// <summary>
+        /// Đổi hàng (khung 5 Nhịp): trả tiền để thay TOÀN BỘ kệ thẻ + đồ bằng hàng mới (kiếm pháp giữ nguyên).
+        /// Giá tăng dần mỗi lần đổi trong cùng một lần ghé. Trả về false nếu không đủ Bạc.
+        /// </summary>
         public bool Reroll()
         {
             int price=ItemsV3.RerollPrice(data,run);
             if(!Pay(price))return false;
             run.rerolls++;
-            run.shopStock.RemoveAll(x=>x[0]=='i');
-            run.shopSold.RemoveAll(x=>x[0]=='i');
-            run.shopStock.AddRange(Items(ItemsV3.ShopSlots(data,run),false).Select(i=>"i"+i.Substring(5)));
+            run.shopStock.RemoveAll(x=>x[0]=='i'||x[0]=='c');
+            run.shopSold.RemoveAll(x=>x[0]=='i'||x[0]=='c');
+            StockGoods();
             notice="Đổi hàng"+(price>0?" · −"+price+" Bạc":" miễn phí")+".";
             return true;
         }
@@ -555,33 +848,65 @@ namespace HoaSon
             if(ids.Count==0&&BeatMode){StockMoves();ids=run.shopStock.Where(x=>x[0]=='m').Select(x=>x.Substring(1)).ToList();}
             return ids.Select(id=>data.moves.FirstOrDefault(m=>m.id==id)).Where(m=>m!=null).ToList();
         }
+        /// <summary>
+        /// Chọn 3 kiếm pháp để bán: hai cái ngẫu nhiên chưa học; cái thứ ba có 35% là tuyệt kỹ (nếu còn),
+        /// không thì lại là một kiếm pháp thường.
+        /// </summary>
         void StockMoves()
         {
-            var pool=data.moves.Where(m=>!KnowsMove(m)&&!m.ultimate).ToList();var ult=data.moves.Where(m=>m.ultimate&&!KnowsMove(m)).ToList();
-            var pick=new List<MoveDef>();
-            for(int i=0;i<2&&pool.Count>0;i++){var m=pool[Roll(pool.Count)];pick.Add(m);pool.Remove(m);}
-            if(ult.Count>0&&Roll(100)<35)pick.Add(ult[Roll(ult.Count)]);else if(pool.Count>0)pick.Add(pool[Roll(pool.Count)]);
-            run.shopStock.AddRange(pick.Select(m=>"m"+m.id));
+            var normal=data.moves.Where(m=>!KnowsMove(m)&&!m.ultimate).ToList();
+            var ultimates=data.moves.Where(m=>m.ultimate&&!KnowsMove(m)).ToList();
+            var picks=new List<MoveDef>();
+            for(int i=0;i<2&&normal.Count>0;i++)
+            {
+                var move=normal[Roll(normal.Count)];
+                picks.Add(move);
+                normal.Remove(move);
+            }
+            if(ultimates.Count>0&&Roll(100)<35)picks.Add(ultimates[Roll(ultimates.Count)]);
+            else if(normal.Count>0)picks.Add(normal[Roll(normal.Count)]);
+            run.shopStock.AddRange(picks.Select(m=>"m"+m.id));
         }
         void LearnFree(MoveDef m){if(m.ultimate)run.ultimate=m.id;else if(!run.learned.Contains(m.id))run.learned.Add(m.id);}
+        /// <summary>Mua (học) một kiếm pháp bằng Bạc. Ở cửa hàng thì đánh dấu đã bán; ở thầy kiếm thì không (thầy dạy hết).</summary>
         public bool BuyMove(string id,bool mentor)
         {
-            var m=data.Move(id);if(KnowsMove(m))return false;int price=MovePrice(m,mentor);
+            var move=data.Move(id);
+            if(KnowsMove(move))return false;
+            int price=MovePrice(move,mentor);
             if(!Pay(price))return false;
             if(BeatMode)ItemsV3.OnSpend(data,run,price);
-            LearnFree(m);if(!mentor)run.shopSold.Add("m"+id);
-            notice="Đã học "+m.name+" (−"+price+" Bạc).";Save();return true;
+            LearnFree(move);
+            if(!mentor)run.shopSold.Add("m"+id);
+            notice="Đã học "+move.name+" (−"+price+" Bạc).";
+            Save();
+            return true;
         }
-        // returns the roll in [0,1); win when roll < chance
+        /// <summary>
+        /// "Vòng quay": thiếu Bạc thì đặt cược một khoản bất kỳ để thử học kiếm pháp. Xác suất thắng = cược ÷ giá × 0,9 (tối đa 90%).
+        /// Thắng thì học được; thua thì mất khoản cược. <paramref name="roll"/> ra một số trong [0,1) để giao diện đặt kim quay đúng chỗ;
+        /// thắng khi roll &lt; chance.
+        /// </summary>
         public bool Gamble(string id,bool mentor,int stake,out float roll,out float chance)
         {
-            var m=data.Move(id);int price=MovePrice(m,mentor);roll=1;chance=WheelChance(stake,price);
-            if(KnowsMove(m)||stake<1||stake>run.silver)return false;
-            run.silver-=stake;if(BeatMode)ItemsV3.OnSpend(data,run,stake);
-            roll=Roll(100000)/100000f;bool win=roll<chance;
-            if(win){LearnFree(m);if(!mentor)run.shopSold.Add("m"+id);notice="Vòng quay trúng! Lĩnh hội "+m.name+" với "+stake+" Bạc.";}
+            var move=data.Move(id);
+            int price=MovePrice(move,mentor);
+            roll=1;
+            chance=WheelChance(stake,price);
+            if(KnowsMove(move)||stake<1||stake>run.silver)return false;
+            run.silver-=stake;
+            if(BeatMode)ItemsV3.OnSpend(data,run,stake);
+            roll=Roll(100000)/100000f;
+            bool win=roll<chance;
+            if(win)
+            {
+                LearnFree(move);
+                if(!mentor)run.shopSold.Add("m"+id);
+                notice="Vòng quay trúng! Lĩnh hội "+move.name+" với "+stake+" Bạc.";
+            }
             else notice="Vòng quay trượt: mất "+stake+" Bạc.";
-            Save();return win;
+            Save();
+            return win;
         }
         public bool Learn(string id)
         {
@@ -795,6 +1120,7 @@ namespace HoaSon
             tutorial=null;ForceBeat=false;
             if(run!=null&&!run.active){run=null;battle=null;beat=null;}
         }
+        /// <summary>Trừ n Bạc. Không đủ thì không trừ gì, báo "Không đủ Bạc." và trả về false.</summary>
         public bool Pay(int n)
         {
             if(run.silver<n)
@@ -805,6 +1131,11 @@ namespace HoaSon
             run.silver-=n;
             return true;
         }
+        /// <summary>
+        /// Mua một món ở cửa hàng. <paramref name="id"/> là mã trong kệ ("c…", "i…", "m…") để đánh dấu đã bán;
+        /// <paramref name="action"/> là việc thực sự nhận hàng (thêm bài vào bộ bài, đồ vào balo...). Thứ tự: chưa bán? → đủ Bạc? →
+        /// trừ Bạc → đánh dấu đã bán → nhận hàng. Trả về true nếu mua được.
+        /// </summary>
         public bool Buy(string id,int cost,Action action)
         {
             if(run.shopSold.Contains(id))return false;
