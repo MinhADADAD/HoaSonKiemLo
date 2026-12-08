@@ -27,3 +27,15 @@ Tools/sim-beat/t/BuildGameT.cs
 Tools/sim-beat/t/BalanceTests.cs
 Tools/sim-beat/t/CombatUpgradeTests.cs
 Tools/sim-beat/t/CardTests.cs
+# --- 09/12/2026: kho GitHub chỉ giữ mã nguồn (không đưa ghi chú, nhật ký, ảnh xem trước, tệp lệnh lên) ---
+*.md
+*.log
+/*.cmd
+/*.html
+/*.svg
+/*.bundle
+/*.zip
+Tools/_preview/
+Tools/_raw/
+__pycache__/
+*.pyc
